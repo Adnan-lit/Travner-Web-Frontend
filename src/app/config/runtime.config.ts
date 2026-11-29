@@ -9,7 +9,7 @@
 export interface RuntimeConfig {
   /** Origin prefix added before endpoint paths such as `/api/auth/login`. */
   apiBaseUrl: string;
-  /** SockJS handshake URL. Defaults to `${apiBaseUrl}/ws`. */
+  /** STOMP WebSocket URL (http(s), ws(s) or a path). Defaults to `${apiBaseUrl}/ws`. */
   wsUrl: string;
 }
 
@@ -27,9 +27,20 @@ export function getApiBaseUrl(): string {
   return currentConfig.apiBaseUrl;
 }
 
-/** Current SockJS URL. */
+/** Current WebSocket URL as configured. */
 export function getWebSocketUrl(): string {
   return currentConfig.wsUrl;
+}
+
+/**
+ * Absolute ws:// or wss:// URL for the STOMP client. Relative paths resolve
+ * against the page origin, and http(s) schemes map to ws(s).
+ */
+export function getBrokerUrl(base: string = window.location.href): string {
+  const url = new URL(currentConfig.wsUrl, base);
+  if (url.protocol === 'http:') url.protocol = 'ws:';
+  if (url.protocol === 'https:') url.protocol = 'wss:';
+  return url.toString();
 }
 
 /** Override the runtime config, e.g. from `/assets/config.json` or a test. */

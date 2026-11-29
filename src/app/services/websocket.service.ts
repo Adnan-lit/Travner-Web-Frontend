@@ -3,8 +3,7 @@ import { Injectable, OnDestroy, DestroyRef, inject } from '@angular/core';
 import { BehaviorSubject, Observable, Subscription, filter, skip } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Client, IMessage } from '@stomp/stompjs';
-import SockJS from 'sockjs-client';
-import { getWebSocketUrl } from '../config/runtime.config';
+import { getBrokerUrl } from '../config/runtime.config';
 import { ChatMessage, TypingIndicator } from '../models/chat.model';
 import { ChatService } from './chat.service';
 import { AuthService } from './auth.service';
@@ -18,8 +17,6 @@ export class WebSocketService implements OnDestroy {
   private readonly destroyRef = inject(DestroyRef);
   private subscribedConversations = new Set<string>();
   private tokenSubscription?: Subscription;
-
-  private readonly WS_URL = getWebSocketUrl();
 
   constructor(
     private chatService: ChatService,
@@ -37,12 +34,15 @@ export class WebSocketService implements OnDestroy {
     this.watchTokenForReconnect();
 
     try {
-      const socket = new SockJS(this.WS_URL);
-      this.stompClient = new Client({
-        webSocketFactory: () => socket,
+      const client = new Client({
+        brokerURL: getBrokerUrl(),
+        // Refresh the token on every (re)connect attempt, not just the first.
         // STOMP debug output includes CONNECT frames with authorization headers.
-        connectHeaders: this.getAuthHeaders(),
+        beforeConnect: () => {
+          client.connectHeaders = this.getAuthHeaders();
+        },
       });
+      this.stompClient = client;
 
       this.stompClient.onConnect = () => {
         this.connectionStatus.next(true);

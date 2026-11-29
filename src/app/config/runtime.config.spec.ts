@@ -2,6 +2,7 @@ import {
   RUNTIME_CONFIG_URL,
   configureRuntimeConfig,
   getApiBaseUrl,
+  getBrokerUrl,
   getWebSocketUrl,
   loadRuntimeConfig,
   resetRuntimeConfig,
@@ -26,6 +27,18 @@ describe('runtime.config', () => {
 
     configureRuntimeConfig({ apiBaseUrl: 'https://preview.example/' });
     expect(getWebSocketUrl()).toBe('https://preview.example/ws');
+  });
+
+  it('derives an absolute ws(s) broker URL', () => {
+    resetRuntimeConfig();
+    expect(getBrokerUrl('https://travner.vercel.app/chat')).toBe('wss://travner.vercel.app/ws');
+    expect(getBrokerUrl('http://localhost:4200/')).toBe('ws://localhost:4200/ws');
+
+    configureRuntimeConfig({ wsUrl: 'https://travner-api.onrender.com/ws' });
+    expect(getBrokerUrl('https://travner.vercel.app/')).toBe('wss://travner-api.onrender.com/ws');
+
+    configureRuntimeConfig({ wsUrl: 'wss://chat.example/ws' });
+    expect(getBrokerUrl('https://travner.vercel.app/')).toBe('wss://chat.example/ws');
   });
 
   it('loads deployment config with caching disabled', async () => {

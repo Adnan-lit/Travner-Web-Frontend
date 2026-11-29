@@ -51,9 +51,8 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<vo
     return route.fallback();
   });
 
-  // SockJS/STOMP is not part of the SPA API contract. Abort its HTTP handshake
-  // and any raw WebSocket upgrade so tests never contact a developer's backend.
-  await page.route('**/ws**', (route) => route.abort());
+  // STOMP is not part of the SPA API contract. Close any WebSocket upgrade so
+  // tests never contact a developer's backend.
   await page.routeWebSocket('**/ws**', (ws) => ws.close());
 
   await page.route('**/api/**', async (route: Route) => {

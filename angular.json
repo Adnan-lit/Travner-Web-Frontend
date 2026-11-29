@@ -50,7 +50,6 @@
               ],
               "outputHashing": "all",
               "allowedCommonJsDependencies": [
-                "sockjs-client",
                 "@stomp/stompjs"
               ],
               "optimization": {
@@ -93,8 +92,7 @@
           "options": {
             "polyfills": [
               "zone.js",
-              "zone.js/testing",
-              "src/karma-globals.ts"
+              "zone.js/testing"
             ],
             "tsConfig": "tsconfig.spec.json",
             "assets": [
