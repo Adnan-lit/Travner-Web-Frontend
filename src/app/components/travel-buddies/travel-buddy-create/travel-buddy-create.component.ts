@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import {
   AbstractControl,
@@ -35,6 +35,9 @@ function dateRangeValidator(group: AbstractControl): ValidationErrors | null {
   styleUrls: ['./travel-buddy-create.component.css'],
 })
 export class TravelBuddyCreateComponent {
+  private readonly travelBuddyService = inject(TravelBuddyService);
+  private readonly router = inject(Router);
+
   private readonly failureMessage = 'Could not create your travel buddy request. Please try again.';
 
   readonly form = new FormGroup(
@@ -63,11 +66,6 @@ export class TravelBuddyCreateComponent {
 
   submitting = false;
   error: string | null = null;
-
-  constructor(
-    private readonly travelBuddyService: TravelBuddyService,
-    private readonly router: Router,
-  ) {}
 
   onSubmit(): void {
     if (this.submitting) {

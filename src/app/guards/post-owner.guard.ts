@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { CanActivate, Router } from '@angular/router';
 import { AuthService } from '../services/auth.service';
 import { ActivatedRouteSnapshot } from '@angular/router';
@@ -8,10 +8,8 @@ import { Observable, of } from 'rxjs';
   providedIn: 'root',
 })
 export class PostOwnerGuard implements CanActivate {
-  constructor(
-    private authService: AuthService,
-    private router: Router,
-  ) {}
+  private authService = inject(AuthService);
+  private router = inject(Router);
 
   canActivate(route: ActivatedRouteSnapshot): Observable<boolean> {
     // Check if user is authenticated

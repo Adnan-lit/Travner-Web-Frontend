@@ -1,8 +1,17 @@
+import { provideHttpClient } from '@angular/common/http';
+import { TestBed } from '@angular/core/testing';
 import { configureRuntimeConfig, resetRuntimeConfig } from '../config/runtime.config';
 import { MediaService } from './media.service';
 
 describe('MediaService.validateFile', () => {
-  const service = new MediaService(null as any);
+  // getMediaUrl reads the runtime config at construction, so build fresh instances.
+  const create = () => TestBed.runInInjectionContext(() => new MediaService());
+  let service: MediaService;
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({ providers: [provideHttpClient()] });
+    service = create();
+  });
 
   afterEach(() => resetRuntimeConfig());
 
@@ -32,7 +41,7 @@ describe('MediaService.validateFile', () => {
     expect(service.getMediaUrl('a.png')).toBe('/api/media/files/a.png');
 
     configureRuntimeConfig({ apiBaseUrl: 'https://preview.example' });
-    const configured = new MediaService(null as any);
+    const configured = create();
 
     expect(configured.getMediaUrl('a.png')).toBe('https://preview.example/api/media/files/a.png');
     expect(configured.getMediaUrlById('m1')).toBe('https://preview.example/api/media/m1');

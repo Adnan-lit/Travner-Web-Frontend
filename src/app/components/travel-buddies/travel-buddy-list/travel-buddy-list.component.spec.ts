@@ -15,9 +15,7 @@ describe('TravelBuddyListComponent', () => {
         { provide: ChangeDetectorRef, useValue: { markForCheck: () => undefined } },
       ],
     });
-    component = TestBed.runInInjectionContext(
-      () => new TravelBuddyListComponent(TestBed.inject(TravelBuddyService), TestBed.inject(Router)),
-    );
+    component = TestBed.runInInjectionContext(() => new TravelBuddyListComponent());
   });
 
   it('keeps duplicate string values distinct for trackBy', () => {

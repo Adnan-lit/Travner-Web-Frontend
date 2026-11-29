@@ -16,6 +16,8 @@ import { ApiResponse } from '../../../models/api-response.model';
   styleUrls: ['./user-profile.component.css'],
 })
 export class UserProfileComponent implements OnInit {
+  private readonly authService = inject(AuthService);
+
   private readonly formBuilder = inject(FormBuilder);
 
   readonly profileForm = this.formBuilder.group({
@@ -32,8 +34,6 @@ export class UserProfileComponent implements OnInit {
   successMessage = '';
 
   private readonly destroyRef = inject(DestroyRef);
-
-  constructor(private readonly authService: AuthService) {}
 
   ngOnInit(): void {
     this.user = this.authService.getCurrentUser();

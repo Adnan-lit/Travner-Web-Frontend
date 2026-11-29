@@ -1,5 +1,5 @@
 import { logger } from '../core/logging/logger';
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, BehaviorSubject } from 'rxjs';
 import { map, catchError } from 'rxjs/operators';
@@ -25,6 +25,8 @@ export interface AIChatSession {
   providedIn: 'root',
 })
 export class AIChatService {
+  private http = inject(HttpClient);
+
   // Free models available on OpenRouter
   private readonly FREE_MODELS = [
     'mistralai/mistral-7b-instruct:free',
@@ -39,7 +41,7 @@ export class AIChatService {
 
   public sessions$ = this.sessionsSubject.asObservable();
 
-  constructor(private http: HttpClient) {
+  constructor() {
     this.loadSessions();
   }
 

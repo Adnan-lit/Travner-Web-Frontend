@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
@@ -16,6 +16,9 @@ const CREATE_ERROR = 'Could not create the local guide. Please try again.';
   styleUrls: ['./local-guide-create.component.css'],
 })
 export class LocalGuideCreateComponent {
+  private readonly localGuideService = inject(LocalGuideService);
+  private readonly router = inject(Router);
+
   readonly guideForm = new FormGroup({
     location: new FormControl('', {
       nonNullable: true,
@@ -51,11 +54,6 @@ export class LocalGuideCreateComponent {
 
   submitting = false;
   errorMessage: string | null = null;
-
-  constructor(
-    private readonly localGuideService: LocalGuideService,
-    private readonly router: Router,
-  ) {}
 
   onSubmit(): void {
     this.errorMessage = null;

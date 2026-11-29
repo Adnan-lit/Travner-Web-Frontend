@@ -1,5 +1,5 @@
 import { logger } from '../core/logging/logger';
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable, of } from 'rxjs';
 import { catchError } from 'rxjs/operators';
@@ -13,12 +13,10 @@ import { MediaService, MediaFile } from './media.service';
   providedIn: 'root',
 })
 export class PostService {
-  private readonly API_BASE_URL = getApiBaseUrl();
+  private http = inject(HttpClient);
+  private mediaService = inject(MediaService);
 
-  constructor(
-    private http: HttpClient,
-    private mediaService: MediaService,
-  ) {}
+  private readonly API_BASE_URL = getApiBaseUrl();
 
   /**
    * Get all published posts with pagination and sorting

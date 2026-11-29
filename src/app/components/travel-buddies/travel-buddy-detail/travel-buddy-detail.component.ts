@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { ActivatedRoute, RouterLink } from '@angular/router';
@@ -16,6 +16,9 @@ type TravelBuddyDetail = TravelBuddy & { description?: string };
   styleUrls: ['./travel-buddy-detail.component.css'],
 })
 export class TravelBuddyDetailComponent implements OnInit {
+  private readonly route = inject(ActivatedRoute);
+  private readonly travelBuddyService = inject(TravelBuddyService);
+
   private readonly loadErrorMessage = 'Unable to load this travel buddy request. Please try again.';
 
   readonly statusLabels: Record<TravelBuddy['status'], string> = {
@@ -29,11 +32,6 @@ export class TravelBuddyDetailComponent implements OnInit {
   loading = true;
   error: string | null = null;
   notFound = false;
-
-  constructor(
-    private readonly route: ActivatedRoute,
-    private readonly travelBuddyService: TravelBuddyService,
-  ) {}
 
   ngOnInit(): void {
     const id = this.route.snapshot.paramMap.get('id');

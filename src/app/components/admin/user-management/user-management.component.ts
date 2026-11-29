@@ -32,6 +32,9 @@ interface UserStats {
   styleUrls: ['./user-management.component.css'],
 })
 export class UserManagementComponent implements OnInit {
+  private adminService = inject(AdminService);
+  private authService = inject(AuthService);
+
   currentUser: User | null = null;
   users: AdminUser[] = [];
   userStats: UserStats = {
@@ -68,10 +71,7 @@ export class UserManagementComponent implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
   private searchSubject$ = new Subject<string>();
 
-  constructor(
-    private adminService: AdminService,
-    private authService: AuthService,
-  ) {
+  constructor() {
     // Debounce search input
     this.searchSubject$
       .pipe(debounceTime(300), distinctUntilChanged(), takeUntilDestroyed(this.destroyRef))

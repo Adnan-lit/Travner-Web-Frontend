@@ -40,6 +40,9 @@ interface OrderStats {
   styleUrls: ['./order-management.component.css'],
 })
 export class OrderManagementComponent implements OnInit {
+  private marketplaceService = inject(MarketplaceService);
+  private authService = inject(AuthService);
+
   currentUser: User | null = null;
   orders: Order[] = [];
   orderStats: OrderStats = {
@@ -81,11 +84,6 @@ export class OrderManagementComponent implements OnInit {
   newStatus: string = '';
 
   private readonly destroyRef = inject(DestroyRef);
-
-  constructor(
-    private marketplaceService: MarketplaceService,
-    private authService: AuthService,
-  ) {}
 
   ngOnInit(): void {
     this.authService.currentUser$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((user) => {

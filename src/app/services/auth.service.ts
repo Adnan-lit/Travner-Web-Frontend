@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { BehaviorSubject, Observable, of, throwError } from 'rxjs';
 import { catchError, finalize, map, shareReplay, tap } from 'rxjs/operators';
@@ -31,6 +31,9 @@ interface AuthResponseData {
   providedIn: 'root',
 })
 export class AuthService {
+  private http = inject(HttpClient);
+  private router = inject(Router);
+
   private readonly API_BASE_URL = getApiBaseUrl();
 
   private accessTokenSubject = new BehaviorSubject<string | null>(null);
@@ -46,11 +49,6 @@ export class AuthService {
 
   /** Single-flight refresh so parallel 401s trigger only one rotation. */
   private refreshInFlight$: Observable<AuthResponseData> | null = null;
-
-  constructor(
-    private http: HttpClient,
-    private router: Router,
-  ) {}
 
   // ------------------------------------------------------------------
   // Session lifecycle

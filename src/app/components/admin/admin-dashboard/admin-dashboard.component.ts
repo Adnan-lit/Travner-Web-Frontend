@@ -67,6 +67,8 @@ interface SystemHealth {
   styleUrls: ['./admin-dashboard.component.css'],
 })
 export class AdminDashboardComponent implements OnInit {
+  private http = inject(HttpClient);
+
   private readonly destroyRef = inject(DestroyRef);
 
   loading = false;
@@ -76,8 +78,6 @@ export class AdminDashboardComponent implements OnInit {
   filteredUsers: User[] = [];
   userSearch = '';
   selectedRole = '';
-
-  constructor(private http: HttpClient) {}
 
   ngOnInit(): void {
     this.loadDashboardData();

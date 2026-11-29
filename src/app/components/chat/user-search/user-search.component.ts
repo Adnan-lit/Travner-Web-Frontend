@@ -280,6 +280,8 @@ import { User } from '../../../models/common.model';
   ],
 })
 export class UserSearchComponent implements OnInit {
+  private userService = inject(UserService);
+
   @Output() userSelected = new EventEmitter<User>();
   @Output() closeSearch = new EventEmitter<void>();
 
@@ -288,8 +290,6 @@ export class UserSearchComponent implements OnInit {
   isLoading = false;
 
   private readonly destroyRef = inject(DestroyRef);
-
-  constructor(private userService: UserService) {}
 
   ngOnInit(): void {
     // Setup search with debounce

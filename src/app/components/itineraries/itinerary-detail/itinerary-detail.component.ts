@@ -1,5 +1,5 @@
 import { logger } from '../../../core/logging/logger';
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ItineraryService } from '../../../services/itinerary.service';
@@ -13,15 +13,13 @@ import { Itinerary } from '../../../models/location.model';
   styleUrls: ['./itinerary-detail.component.css'],
 })
 export class ItineraryDetailComponent implements OnInit {
+  private route = inject(ActivatedRoute);
+  private router = inject(Router);
+  private itineraryService = inject(ItineraryService);
+
   itinerary: Itinerary | null = null;
   loading = true;
   error: string | null = null;
-
-  constructor(
-    private route: ActivatedRoute,
-    private router: Router,
-    private itineraryService: ItineraryService,
-  ) {}
 
   ngOnInit(): void {
     const id = this.route.snapshot.paramMap.get('id');

@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
@@ -15,15 +15,13 @@ const LOAD_ERROR = 'Could not load this local guide. Please try again.';
   styleUrls: ['./local-guide-detail.component.css'],
 })
 export class LocalGuideDetailComponent implements OnInit {
+  private readonly route = inject(ActivatedRoute);
+  private readonly localGuideService = inject(LocalGuideService);
+
   guide: LocalGuide | null = null;
   loading = false;
   notFound = false;
   errorMessage: string | null = null;
-
-  constructor(
-    private readonly route: ActivatedRoute,
-    private readonly localGuideService: LocalGuideService,
-  ) {}
 
   ngOnInit(): void {
     this.loadGuide();

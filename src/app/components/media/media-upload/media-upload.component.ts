@@ -174,6 +174,8 @@ export interface MediaUploadItem {
   styleUrls: ['./media-upload.component.css'],
 })
 export class MediaUploadComponent implements OnInit {
+  private mediaService = inject(MediaService);
+
   @Input() entityId?: string;
   @Input() entityType: string = 'post';
   @Input() maxFiles: number = 10;
@@ -192,8 +194,6 @@ export class MediaUploadComponent implements OnInit {
   totalFiles = 0;
 
   private readonly destroyRef = inject(DestroyRef);
-
-  constructor(private mediaService: MediaService) {}
 
   ngOnInit(): void {}
 

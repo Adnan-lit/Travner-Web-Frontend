@@ -1,5 +1,5 @@
 import { logger } from '../../../core/logging/logger';
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, OnInit, OnDestroy, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { Subscription } from 'rxjs';
@@ -196,16 +196,14 @@ import { Cart } from '@app/models/marketplace.model';
   ],
 })
 export class CartSummaryComponent implements OnInit, OnDestroy {
+  private marketplaceService = inject(MarketplaceService);
+  private authService = inject(AuthService);
+
   cart: Cart | null = null;
   isAuthenticated = false;
   isVisible = true;
   itemCount = 0;
   private subscriptions: Subscription[] = [];
-
-  constructor(
-    private marketplaceService: MarketplaceService,
-    private authService: AuthService,
-  ) {}
 
   ngOnInit(): void {
     // Subscribe to authentication status

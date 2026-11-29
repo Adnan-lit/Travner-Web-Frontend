@@ -1,5 +1,5 @@
 import { logger } from '../core/logging/logger';
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { CanActivate, Router, ActivatedRouteSnapshot, RouterStateSnapshot } from '@angular/router';
 import { AuthService } from '../services/auth.service';
 import { Observable } from 'rxjs';
@@ -9,10 +9,8 @@ import { map, take } from 'rxjs/operators';
   providedIn: 'root',
 })
 export class NoAuthGuard implements CanActivate {
-  constructor(
-    private authService: AuthService,
-    private router: Router,
-  ) {}
+  private authService = inject(AuthService);
+  private router = inject(Router);
 
   canActivate(route: ActivatedRouteSnapshot, state: RouterStateSnapshot): Observable<boolean> {
     logger.debug('🔐 NoAuthGuard: Checking if user should access auth pages:', state.url);

@@ -1,5 +1,5 @@
 import { logger } from '../../../core/logging/logger';
-import { Component, EventEmitter, Input, Output, OnChanges, SimpleChanges } from '@angular/core';
+import { Component, EventEmitter, Input, Output, OnChanges, SimpleChanges, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { FormsModule } from '@angular/forms';
@@ -132,6 +132,8 @@ export type PostFormMode = 'create' | 'edit';
   styleUrls: ['../post-create/post-create.component.css'],
 })
 export class PostFormComponent implements OnChanges {
+  private fb = inject(FormBuilder);
+
   @Input() mode: PostFormMode = 'create';
   @Input() initial: Post | null = null;
   @Input() saving = false;
@@ -153,7 +155,7 @@ export class PostFormComponent implements OnChanges {
   previews: { file: File; url: string; type: 'image' | 'video' }[] = [];
   uploadedMedia: MediaFile[] = [];
 
-  constructor(private fb: FormBuilder) {
+  constructor() {
     this.form = this.fb.group({
       title: ['', [Validators.required, Validators.minLength(3), Validators.maxLength(100)]],
       content: ['', [Validators.required, Validators.minLength(10)]],

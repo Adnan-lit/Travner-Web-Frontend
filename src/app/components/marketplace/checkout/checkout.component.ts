@@ -1,5 +1,5 @@
 import { logger } from '../../../core/logging/logger';
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { Cart, CustomerInfo, CartResponse } from '../../../models/marketplace.model';
@@ -16,19 +16,19 @@ import { NgIf, NgFor } from '@angular/common';
   styleUrls: ['./checkout.component.css'],
 })
 export class CheckoutComponent implements OnInit {
+  private marketplaceService = inject(MarketplaceService);
+  private toastService = inject(ToastService);
+  private authService = inject(AuthService);
+  private router = inject(Router);
+  private fb = inject(FormBuilder);
+
   cart: Cart | null = null;
   checkoutForm: FormGroup;
   loading = true;
   submitting = false;
   error: string | null = null;
 
-  constructor(
-    private marketplaceService: MarketplaceService,
-    private toastService: ToastService,
-    private authService: AuthService,
-    private router: Router,
-    private fb: FormBuilder,
-  ) {
+  constructor() {
     this.checkoutForm = this.fb.group({
       fullName: ['', [Validators.required, Validators.minLength(2)]],
       email: ['', [Validators.required, Validators.email]],

@@ -1,5 +1,5 @@
 import { logger } from '../core/logging/logger';
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { BehaviorSubject, Observable, map, tap, catchError, of } from 'rxjs';
 import {
@@ -18,6 +18,8 @@ import { getApiBaseUrl } from '../config/runtime.config';
   providedIn: 'root',
 })
 export class ChatService {
+  private http = inject(HttpClient);
+
   private readonly API_BASE_URL = getApiBaseUrl();
 
   // BehaviorSubjects for real-time data
@@ -29,8 +31,6 @@ export class ChatService {
   public conversations$ = this.conversationsSubject.asObservable();
   public messages$ = this.messagesSubject.asObservable();
   public typingIndicators$ = this.typingIndicatorsSubject.asObservable();
-
-  constructor(private http: HttpClient) {}
 
   /**
    * Get user's conversations

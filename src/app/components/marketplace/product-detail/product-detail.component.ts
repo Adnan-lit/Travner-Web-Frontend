@@ -1,5 +1,5 @@
 import { logger } from '../../../core/logging/logger';
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Product } from '../../../models/marketplace.model';
 import { MarketplaceService } from '../../../services/marketplace.service';
@@ -17,19 +17,17 @@ import { CartSummaryComponent } from '../cart-summary/cart-summary.component';
   styleUrls: ['./product-detail.component.css'],
 })
 export class ProductDetailComponent implements OnInit {
+  private route = inject(ActivatedRoute);
+  private router = inject(Router);
+  private marketplaceService = inject(MarketplaceService);
+  private toastService = inject(ToastService);
+  private authService = inject(AuthService);
+
   product: Product | null = null;
   loading = true;
   error: string | null = null;
   selectedImageIndex = 0;
   quantity = 1;
-
-  constructor(
-    private route: ActivatedRoute,
-    private router: Router,
-    private marketplaceService: MarketplaceService,
-    private toastService: ToastService,
-    private authService: AuthService,
-  ) {}
 
   ngOnInit(): void {
     const productId = this.route.snapshot.paramMap.get('id');

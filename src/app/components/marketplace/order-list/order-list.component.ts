@@ -1,5 +1,5 @@
 import { logger } from '../../../core/logging/logger';
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { Order } from '../../../models/marketplace.model';
 import { MarketplaceService } from '../../../services/marketplace.service';
@@ -16,6 +16,11 @@ import { FormsModule } from '@angular/forms';
   styleUrls: ['./order-list.component.css'],
 })
 export class OrderListComponent implements OnInit {
+  private marketplaceService = inject(MarketplaceService);
+  private toastService = inject(ToastService);
+  private authService = inject(AuthService);
+  router = inject(Router);
+
   orders: Order[] = [];
   loading = true;
   error: string | null = null;
@@ -28,13 +33,6 @@ export class OrderListComponent implements OnInit {
 
   // Status filter
   statusFilter: Order['status'] | 'ALL' = 'ALL';
-
-  constructor(
-    private marketplaceService: MarketplaceService,
-    private toastService: ToastService,
-    private authService: AuthService,
-    public router: Router,
-  ) {}
 
   ngOnInit(): void {
     if (!this.authService.isAuthenticated()) {

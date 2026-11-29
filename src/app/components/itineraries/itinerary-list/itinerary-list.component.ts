@@ -1,5 +1,5 @@
 import { logger } from '../../../core/logging/logger';
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -14,6 +14,9 @@ import { Itinerary, ItinerarySearchParams } from '../../../models/location.model
   styleUrls: ['./itinerary-list.component.css'],
 })
 export class ItineraryListComponent implements OnInit {
+  private itineraryService = inject(ItineraryService);
+  private router = inject(Router);
+
   itineraries: Itinerary[] = [];
   loading = false;
   error: string | null = null;
@@ -37,11 +40,6 @@ export class ItineraryListComponent implements OnInit {
   currentPage = 0;
   totalPages = 0;
   totalElements = 0;
-
-  constructor(
-    private itineraryService: ItineraryService,
-    private router: Router,
-  ) {}
 
   ngOnInit(): void {
     this.loadItineraries();

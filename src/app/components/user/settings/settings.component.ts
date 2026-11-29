@@ -13,6 +13,8 @@ import { User } from '../../../models/common.model';
   styleUrls: ['./settings.component.css'],
 })
 export class SettingsComponent implements OnInit {
+  private readonly authService = inject(AuthService);
+
   private readonly formBuilder = inject(FormBuilder);
 
   readonly passwordForm = this.formBuilder.group({
@@ -25,8 +27,6 @@ export class SettingsComponent implements OnInit {
   saving = false;
   errorMessage = '';
   successMessage = '';
-
-  constructor(private readonly authService: AuthService) {}
 
   ngOnInit(): void {
     this.currentUser = this.authService.getCurrentUser();

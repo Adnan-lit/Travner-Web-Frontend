@@ -1,5 +1,5 @@
 import { logger } from '../../core/logging/logger';
-import { Component, OnInit, OnDestroy, AfterViewInit, ElementRef, Renderer2 } from '@angular/core';
+import { Component, OnInit, OnDestroy, AfterViewInit, ElementRef, Renderer2, inject } from '@angular/core';
 import {
   FormBuilder,
   FormGroup,
@@ -20,6 +20,12 @@ import { AuthService } from '../../services/auth.service';
   styleUrl: './signup.component.css',
 })
 export class SignupComponent implements OnInit, OnDestroy, AfterViewInit {
+  private formBuilder = inject(FormBuilder);
+  private router = inject(Router);
+  private el = inject(ElementRef);
+  private renderer = inject(Renderer2);
+  private authService = inject(AuthService);
+
   signupForm!: FormGroup;
   isLoading = false;
   showPassword = false;
@@ -28,14 +34,6 @@ export class SignupComponent implements OnInit, OnDestroy, AfterViewInit {
   successMessage = '';
   private particles: HTMLElement[] = [];
   showHints = false;
-
-  constructor(
-    private formBuilder: FormBuilder,
-    private router: Router,
-    private el: ElementRef,
-    private renderer: Renderer2,
-    private authService: AuthService,
-  ) {}
 
   ngOnInit(): void {
     this.initializeForm();

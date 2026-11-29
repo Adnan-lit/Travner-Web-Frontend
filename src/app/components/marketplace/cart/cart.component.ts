@@ -1,5 +1,5 @@
 import { logger } from '../../../core/logging/logger';
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { Cart, CartItem } from '@app/models/marketplace.model';
 import { MarketplaceService } from '@services/marketplace.service';
@@ -17,17 +17,15 @@ import { ImageUtil } from '@app/utils/image.util';
   styleUrls: ['./cart.component.css'],
 })
 export class CartComponent implements OnInit {
+  private marketplaceService = inject(MarketplaceService);
+  private toastService = inject(ToastService);
+  private authService = inject(AuthService);
+  private router = inject(Router);
+
   cart: Cart | null = null;
   loading = true;
   error: string | null = null;
   updatingItemIds: Set<string> = new Set();
-
-  constructor(
-    private marketplaceService: MarketplaceService,
-    private toastService: ToastService,
-    private authService: AuthService,
-    private router: Router,
-  ) {}
 
   ngOnInit(): void {
     this.loadCart();

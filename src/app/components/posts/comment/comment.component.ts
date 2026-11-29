@@ -1,5 +1,5 @@
 import { logger } from '../../../core/logging/logger';
-import { Component, Input, Output, EventEmitter } from '@angular/core';
+import { Component, Input, Output, EventEmitter, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { Comment, CommentCreate } from '../../../models/post.model';
@@ -279,6 +279,10 @@ import { CommentService } from '../../../services/comment.service';
   ],
 })
 export class CommentComponent {
+  private formBuilder = inject(FormBuilder);
+  private commentService = inject(CommentService);
+  private authService = inject(AuthService);
+
   @Input() comment: Comment | null = null;
   @Input() postId: string = '';
   @Input() isReply: boolean = false;
@@ -302,11 +306,7 @@ export class CommentComponent {
   showReplyForm: boolean = false;
   submittingReply: boolean = false;
 
-  constructor(
-    private formBuilder: FormBuilder,
-    private commentService: CommentService,
-    private authService: AuthService,
-  ) {
+  constructor() {
     this.commentForm = this.formBuilder.group({
       content: ['', [Validators.required, Validators.minLength(3)]],
     });

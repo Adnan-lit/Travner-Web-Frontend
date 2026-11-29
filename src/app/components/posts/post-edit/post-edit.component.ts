@@ -1,5 +1,5 @@
 import { logger } from '../../../core/logging/logger';
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
@@ -63,20 +63,18 @@ import { PostFormComponent } from '../post-form/post-form.component';
   styleUrls: ['../post-create/post-create.component.css'],
 })
 export class PostEditComponent implements OnInit {
+  private route = inject(ActivatedRoute);
+  private postService = inject(PostService);
+  private router = inject(Router);
+  private auth = inject(AuthService);
+  private toast = inject(ToastService);
+  private mediaService = inject(MediaService);
+
   postId: string | null = null;
   post: Post | null = null;
   loaded = false;
   saving = false;
   error: string | null = null;
-
-  constructor(
-    private route: ActivatedRoute,
-    private postService: PostService,
-    private router: Router,
-    private auth: AuthService,
-    private toast: ToastService,
-    private mediaService: MediaService,
-  ) {}
 
   ngOnInit(): void {
     this.postId = this.route.snapshot.paramMap.get('id');

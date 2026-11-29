@@ -1,5 +1,5 @@
 import { logger } from '../../../core/logging/logger';
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule, FormsModule } from '@angular/forms';
@@ -741,6 +741,13 @@ import { ToastService } from '../../../services/toast.service';
   ],
 })
 export class PostDetailComponent implements OnInit {
+  private route = inject(ActivatedRoute);
+  private postService = inject(PostService);
+  private authService = inject(AuthService);
+  private formBuilder = inject(FormBuilder);
+  private router = inject(Router);
+  private toast = inject(ToastService);
+
   postId: string | null = null;
   post: Post | null = null;
   media: Media[] = [];
@@ -767,15 +774,6 @@ export class PostDetailComponent implements OnInit {
   commentPageSize = 10;
   totalCommentPages = 0;
   totalCommentElements = 0;
-
-  constructor(
-    private route: ActivatedRoute,
-    private postService: PostService,
-    private authService: AuthService,
-    private formBuilder: FormBuilder,
-    private router: Router,
-    private toast: ToastService,
-  ) {}
 
   ngOnInit(): void {
     // Show feedback when redirected from guard

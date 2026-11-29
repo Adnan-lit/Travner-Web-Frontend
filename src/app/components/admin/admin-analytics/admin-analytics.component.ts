@@ -722,6 +722,10 @@ interface ChartData {
   ],
 })
 export class AdminAnalyticsComponent implements OnInit {
+  private adminService = inject(AdminService);
+  private authService = inject(AuthService);
+  private marketplaceService = inject(MarketplaceService);
+
   analyticsData: AnalyticsData | null = null;
   isLoading = false;
   autoRefresh = false;
@@ -729,12 +733,6 @@ export class AdminAnalyticsComponent implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
   private readonly refreshStop$ = new Subject<void>();
   private refreshInterval$ = interval(30000);
-
-  constructor(
-    private adminService: AdminService,
-    private authService: AuthService,
-    private marketplaceService: MarketplaceService,
-  ) {}
 
   ngOnInit(): void {
     this.loadAnalyticsData();

@@ -12,16 +12,14 @@ import { AuthService } from './auth.service';
   providedIn: 'root',
 })
 export class WebSocketService implements OnDestroy {
+  private chatService = inject(ChatService);
+  private authService = inject(AuthService);
+
   private stompClient: Client | null = null;
   private connectionStatus = new BehaviorSubject<boolean>(false);
   private readonly destroyRef = inject(DestroyRef);
   private subscribedConversations = new Set<string>();
   private tokenSubscription?: Subscription;
-
-  constructor(
-    private chatService: ChatService,
-    private authService: AuthService,
-  ) {}
 
   /**
    * Connect to WebSocket server

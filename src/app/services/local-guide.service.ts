@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { getApiBaseUrl } from '../config/runtime.config';
@@ -13,9 +13,9 @@ import {
   providedIn: 'root',
 })
 export class LocalGuideService {
-  private apiUrl = `${getApiBaseUrl()}/api/local-guides`;
+  private http = inject(HttpClient);
 
-  constructor(private http: HttpClient) {}
+  private apiUrl = `${getApiBaseUrl()}/api/local-guides`;
 
   // Get all local guides with search and pagination
   getLocalGuides(params?: LocalGuideSearchParams): Observable<LocalGuideListResponse> {

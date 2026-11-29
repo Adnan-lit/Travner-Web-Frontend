@@ -15,6 +15,9 @@ import { LocalGuide, LocalGuideSearchParams } from '../../../models/location.mod
   styleUrls: ['./local-guide-list.component.css'],
 })
 export class LocalGuideListComponent implements OnInit {
+  private localGuideService = inject(LocalGuideService);
+  private router = inject(Router);
+
   localGuides: LocalGuide[] = [];
   loading = false;
   error: string | null = null;
@@ -42,11 +45,6 @@ export class LocalGuideListComponent implements OnInit {
   totalElements = 0;
 
   private readonly cdr = inject(ChangeDetectorRef);
-
-  constructor(
-    private localGuideService: LocalGuideService,
-    private router: Router,
-  ) {}
 
   ngOnInit(): void {
     this.loadLocalGuides();

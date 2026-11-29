@@ -28,6 +28,10 @@ interface PostWithExtras extends Post {
   styleUrls: ['./post-list.component.css'],
 })
 export class PostListComponent implements OnInit {
+  private postService = inject(PostService);
+  private authService = inject(AuthService);
+  private mediaService = inject(MediaService);
+
   posts: PostWithExtras[] = [];
   filteredPosts: PostWithExtras[] = [];
   isLoading = true;
@@ -52,12 +56,6 @@ export class PostListComponent implements OnInit {
   showMediaViewer = false;
   mediaViewerItems: any[] = [];
   mediaViewerIndex = 0;
-
-  constructor(
-    private postService: PostService,
-    private authService: AuthService,
-    private mediaService: MediaService,
-  ) {}
 
   ngOnInit(): void {
     this.authService.currentUser$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((user) => {

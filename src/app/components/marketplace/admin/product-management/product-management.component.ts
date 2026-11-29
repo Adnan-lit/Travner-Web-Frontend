@@ -1,5 +1,5 @@
 import { logger } from '../../../../core/logging/logger';
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { Component, OnInit, ViewChild, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import {
@@ -26,6 +26,13 @@ import { MediaUploadComponent } from '../../../media/media-upload/media-upload.c
   styleUrls: ['./product-management.component.css'],
 })
 export class ProductManagementComponent implements OnInit {
+  private marketplaceService = inject(MarketplaceService);
+  mediaService = inject(MediaService);
+  private toastService = inject(ToastService);
+  private authService = inject(AuthService);
+  private router = inject(Router);
+  private fb = inject(FormBuilder);
+
   @ViewChild(MediaUploadComponent) mediaUploadComponent?: MediaUploadComponent;
 
   products: Product[] = [];
@@ -51,14 +58,7 @@ export class ProductManagementComponent implements OnInit {
   // Media upload properties
   uploadedMedia: MediaFile[] = [];
 
-  constructor(
-    private marketplaceService: MarketplaceService,
-    public mediaService: MediaService,
-    private toastService: ToastService,
-    private authService: AuthService,
-    private router: Router,
-    private fb: FormBuilder,
-  ) {
+  constructor() {
     this.productForm = this.fb.group({
       title: ['', [Validators.required, Validators.minLength(3)]],
       description: ['', [Validators.required, Validators.minLength(10)]],

@@ -124,6 +124,12 @@ import { MediaUploadComponent } from '../../media/media-upload/media-upload.comp
   styleUrls: ['./post-create.component.css'],
 })
 export class PostCreateComponent implements OnInit {
+  private fb = inject(FormBuilder);
+  private postService = inject(PostService);
+  private authService = inject(AuthService);
+  private router = inject(Router);
+  private mediaService = inject(MediaService);
+
   postForm: FormGroup;
   isSubmitting = false;
   errorMessage = '';
@@ -131,13 +137,7 @@ export class PostCreateComponent implements OnInit {
 
   private readonly destroyRef = inject(DestroyRef);
 
-  constructor(
-    private fb: FormBuilder,
-    private postService: PostService,
-    private authService: AuthService,
-    private router: Router,
-    private mediaService: MediaService,
-  ) {
+  constructor() {
     this.postForm = this.fb.group({
       title: ['', [Validators.required, Validators.minLength(3), Validators.maxLength(100)]],
       content: ['', [Validators.required, Validators.minLength(10)]],

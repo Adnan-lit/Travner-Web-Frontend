@@ -23,6 +23,10 @@ interface UserStats {
   styleUrls: ['./dashboard.component.css'],
 })
 export class DashboardComponent implements OnInit {
+  private authService = inject(AuthService);
+  private postService = inject(PostService);
+  private userService = inject(UserService);
+
   currentUser: User | null = null;
   isLoading = true;
   recentPosts: Post[] = [];
@@ -33,12 +37,6 @@ export class DashboardComponent implements OnInit {
   };
 
   private readonly destroyRef = inject(DestroyRef);
-
-  constructor(
-    private authService: AuthService,
-    private postService: PostService,
-    private userService: UserService,
-  ) {}
 
   ngOnInit(): void {
     this.authService.currentUser$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((user) => {

@@ -1,5 +1,5 @@
 import { logger } from '../../../core/logging/logger';
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Order } from '../../../models/marketplace.model';
 import { ApiResponse } from '../../../models/api-response.model';
@@ -17,17 +17,15 @@ import { FormsModule } from '@angular/forms';
   styleUrls: ['./order-detail.component.css'],
 })
 export class OrderDetailComponent implements OnInit {
+  private route = inject(ActivatedRoute);
+  router = inject(Router);
+  private marketplaceService = inject(MarketplaceService);
+  private toastService = inject(ToastService);
+  private authService = inject(AuthService);
+
   order: Order | null = null;
   loading = true;
   error: string | null = null;
-
-  constructor(
-    private route: ActivatedRoute,
-    public router: Router,
-    private marketplaceService: MarketplaceService,
-    private toastService: ToastService,
-    private authService: AuthService,
-  ) {}
 
   ngOnInit(): void {
     if (!this.authService.isAuthenticated()) {

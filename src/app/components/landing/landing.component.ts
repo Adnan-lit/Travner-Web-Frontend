@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, AfterViewInit } from '@angular/core';
+import { Component, OnInit, OnDestroy, AfterViewInit, inject } from '@angular/core';
 import { CommonModule, NgOptimizedImage } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
@@ -12,11 +12,11 @@ import { User } from '../../models/common.model';
   styleUrls: ['./landing.component.css'],
 })
 export class LandingComponent implements OnInit, AfterViewInit, OnDestroy {
+  private authService = inject(AuthService);
+
   currentUser: User | null = null;
   isAuthenticated = false;
   private particleInterval: any;
-
-  constructor(private authService: AuthService) {}
 
   ngOnInit(): void {
     this.authService.currentUser$.subscribe((user) => {

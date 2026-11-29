@@ -1,5 +1,5 @@
 import { logger } from '../core/logging/logger';
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { catchError } from 'rxjs/operators';
@@ -11,9 +11,9 @@ import { Comment, CreateCommentRequest } from '../models/common.model';
   providedIn: 'root',
 })
 export class CommentService {
-  private readonly API_BASE_URL = getApiBaseUrl();
+  private http = inject(HttpClient);
 
-  constructor(private http: HttpClient) {}
+  private readonly API_BASE_URL = getApiBaseUrl();
 
   /**
    * Get comments for a post with pagination

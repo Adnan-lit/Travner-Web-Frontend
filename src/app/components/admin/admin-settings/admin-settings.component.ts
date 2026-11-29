@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { finalize } from 'rxjs/operators';
 import { AdminService } from '../../../services/admin.service';
@@ -21,13 +21,13 @@ interface SystemHealth {
   styleUrls: ['./admin-settings.component.css'],
 })
 export class AdminSettingsComponent implements OnInit {
+  private readonly adminService = inject(AdminService);
+
   health: SystemHealth | null = null;
   loadingHealth = false;
   clearingCache = false;
   errorMessage = '';
   successMessage = '';
-
-  constructor(private readonly adminService: AdminService) {}
 
   ngOnInit(): void {
     this.loadHealth();

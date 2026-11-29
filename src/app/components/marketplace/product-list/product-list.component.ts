@@ -177,6 +177,13 @@ import { CartSummaryComponent } from '../cart-summary/cart-summary.component';
   styleUrls: ['./product-list.component.css'],
 })
 export class ProductListComponent implements OnInit, OnDestroy {
+  private marketplaceService = inject(MarketplaceService);
+  private fb = inject(FormBuilder);
+  private route = inject(ActivatedRoute);
+  private router = inject(Router);
+  private toastService = inject(ToastService);
+  private auth = inject(AuthService);
+
   products: Product[] = [];
   loading = false;
   error: string | null = null;
@@ -197,14 +204,7 @@ export class ProductListComponent implements OnInit, OnDestroy {
   // Available categories for filter
   categories: string[] = ['electronics', 'gadgets', 'home', 'fashion', 'books', 'sports', 'toys', 'other'];
 
-  constructor(
-    private marketplaceService: MarketplaceService,
-    private fb: FormBuilder,
-    private route: ActivatedRoute,
-    private router: Router,
-    private toastService: ToastService,
-    private auth: AuthService,
-  ) {
+  constructor() {
     this.searchForm = this.fb.group({
       query: [''],
       category: [''],

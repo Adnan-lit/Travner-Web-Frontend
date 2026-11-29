@@ -1,5 +1,5 @@
 import { logger } from '../../../core/logging/logger';
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -14,6 +14,9 @@ import { ItineraryCreate } from '../../../models/location.model';
   styleUrls: ['./itinerary-create.component.css'],
 })
 export class ItineraryCreateComponent implements OnInit {
+  private itineraryService = inject(ItineraryService);
+  router = inject(Router);
+
   itinerary: ItineraryCreate = {
     title: '',
     description: '',
@@ -33,11 +36,6 @@ export class ItineraryCreateComponent implements OnInit {
   loading = false;
   error: string | null = null;
   tagInput = '';
-
-  constructor(
-    private itineraryService: ItineraryService,
-    public router: Router,
-  ) {}
 
   ngOnInit(): void {
     logger.debug('🧳 ItineraryCreateComponent ngOnInit called');

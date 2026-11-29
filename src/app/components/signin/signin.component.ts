@@ -1,5 +1,5 @@
 import { logger } from '../../core/logging/logger';
-import { Component, OnInit, OnDestroy, AfterViewInit, ElementRef, Renderer2 } from '@angular/core';
+import { Component, OnInit, OnDestroy, AfterViewInit, ElementRef, Renderer2, inject } from '@angular/core';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { Router, RouterModule, ActivatedRoute } from '@angular/router';
 import { CommonModule } from '@angular/common';
@@ -13,6 +13,13 @@ import { AuthService } from '../../services/auth.service';
   styleUrl: './signin.component.css',
 })
 export class SigninComponent implements OnInit, OnDestroy, AfterViewInit {
+  private formBuilder = inject(FormBuilder);
+  private router = inject(Router);
+  private route = inject(ActivatedRoute);
+  private el = inject(ElementRef);
+  private renderer = inject(Renderer2);
+  private authService = inject(AuthService);
+
   signinForm!: FormGroup;
   isLoading = false;
   showPassword = false;
@@ -20,15 +27,6 @@ export class SigninComponent implements OnInit, OnDestroy, AfterViewInit {
   successMessage = '';
   returnUrl = '/dashboard';
   private particles: HTMLElement[] = [];
-
-  constructor(
-    private formBuilder: FormBuilder,
-    private router: Router,
-    private route: ActivatedRoute,
-    private el: ElementRef,
-    private renderer: Renderer2,
-    private authService: AuthService,
-  ) {}
 
   ngOnInit(): void {
     this.initializeForm();

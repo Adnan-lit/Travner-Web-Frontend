@@ -15,6 +15,9 @@ import { TravelBuddy, TravelBuddySearchParams } from '../../../models/location.m
   styleUrls: ['./travel-buddy-list.component.css'],
 })
 export class TravelBuddyListComponent implements OnInit {
+  private travelBuddyService = inject(TravelBuddyService);
+  private router = inject(Router);
+
   travelBuddies: TravelBuddy[] = [];
   loading = false;
   error: string | null = null;
@@ -41,11 +44,6 @@ export class TravelBuddyListComponent implements OnInit {
   totalElements = 0;
 
   private readonly cdr = inject(ChangeDetectorRef);
-
-  constructor(
-    private travelBuddyService: TravelBuddyService,
-    private router: Router,
-  ) {}
 
   ngOnInit(): void {
     this.loadTravelBuddies();

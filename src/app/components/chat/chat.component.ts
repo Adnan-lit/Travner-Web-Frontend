@@ -255,6 +255,13 @@ export class ChatAutosizeViewportDirective implements OnChanges {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ChatComponent implements OnInit, OnDestroy, AfterViewInit {
+  private authService = inject(AuthService);
+  private chatService = inject(ChatService);
+  private webSocketService = inject(WebSocketService);
+  private userService = inject(UserService);
+  private router = inject(Router);
+  private cdr = inject(ChangeDetectorRef);
+
   @ViewChild('messagesContainer') messagesContainer!: ElementRef;
   @ViewChild('messageInput') messageInput!: ElementRef;
   // The conversation viewport is also a CdkVirtualScrollViewport, so resolve the
@@ -287,15 +294,6 @@ export class ChatComponent implements OnInit, OnDestroy, AfterViewInit {
   // Attachments: blob URLs are created from authenticated downloads (P2-03).
   private attachmentUrls = new Map<string, string>();
   private loadingAttachments = new Set<string>();
-
-  constructor(
-    private authService: AuthService,
-    private chatService: ChatService,
-    private webSocketService: WebSocketService,
-    private userService: UserService,
-    private router: Router,
-    private cdr: ChangeDetectorRef,
-  ) {}
 
   ngOnInit(): void {
     if (!this.checkAuthentication()) {

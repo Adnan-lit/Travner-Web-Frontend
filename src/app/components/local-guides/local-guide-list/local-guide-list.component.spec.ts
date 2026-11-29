@@ -15,9 +15,7 @@ describe('LocalGuideListComponent', () => {
         { provide: ChangeDetectorRef, useValue: { markForCheck: () => undefined } },
       ],
     });
-    component = TestBed.runInInjectionContext(
-      () => new LocalGuideListComponent(TestBed.inject(LocalGuideService), TestBed.inject(Router)),
-    );
+    component = TestBed.runInInjectionContext(() => new LocalGuideListComponent());
   });
 
   it('keeps duplicate string values distinct for trackBy', () => {

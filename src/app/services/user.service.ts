@@ -1,5 +1,5 @@
 import { logger } from '../core/logging/logger';
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable, of } from 'rxjs';
 import { map, catchError } from 'rxjs/operators';
@@ -11,9 +11,9 @@ import { ApiResponse, ApiListResponse } from '../models/api-response.model';
   providedIn: 'root',
 })
 export class UserService {
-  private readonly API_BASE_URL = getApiBaseUrl();
+  private http = inject(HttpClient);
 
-  constructor(private http: HttpClient) {}
+  private readonly API_BASE_URL = getApiBaseUrl();
 
   /**
    * Search users by name, username, or email
