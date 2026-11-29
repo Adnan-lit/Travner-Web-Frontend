@@ -8,6 +8,7 @@
   "scripts": {
     "ng": "ng",
     "start": "ng serve --proxy-config proxy.conf.json",
+    "prebuild": "node scripts/write-runtime-config.mjs",
     "build": "ng build --configuration production",
     "build:prod": "ng build --configuration production --optimization=true",
     "vercel-build": "ng build --configuration production",
