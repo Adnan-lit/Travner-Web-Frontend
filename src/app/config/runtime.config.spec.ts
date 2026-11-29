@@ -34,8 +34,8 @@ describe('runtime.config', () => {
     expect(getBrokerUrl('https://travner.vercel.app/chat')).toBe('wss://travner.vercel.app/ws');
     expect(getBrokerUrl('http://localhost:4200/')).toBe('ws://localhost:4200/ws');
 
-    configureRuntimeConfig({ wsUrl: 'https://travner-api.onrender.com/ws' });
-    expect(getBrokerUrl('https://travner.vercel.app/')).toBe('wss://travner-api.onrender.com/ws');
+    configureRuntimeConfig({ wsUrl: 'https://travner-web-backend.onrender.com/ws' });
+    expect(getBrokerUrl('https://travner.vercel.app/')).toBe('wss://travner-web-backend.onrender.com/ws');
 
     configureRuntimeConfig({ wsUrl: 'wss://chat.example/ws' });
     expect(getBrokerUrl('https://travner.vercel.app/')).toBe('wss://chat.example/ws');
