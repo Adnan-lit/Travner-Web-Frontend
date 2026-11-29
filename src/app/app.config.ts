@@ -8,7 +8,6 @@ import {
 } from '@angular/core';
 import { provideRouter, withPreloading } from '@angular/router';
 import { provideHttpClient, withFetch, withInterceptors } from '@angular/common/http';
-import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
 import { firstValueFrom } from 'rxjs';
 
 import { routes } from './app.routes';
@@ -37,7 +36,6 @@ export const appConfig: ApplicationConfig = {
     }),
     { provide: ErrorHandler, useClass: GlobalErrorHandler },
     provideRouter(routes, withPreloading(SelectivePreloadingStrategy)),
-    provideAnimationsAsync(),
     provideAppInitializer(initializeApp),
     provideHttpClient(
       withFetch(),
