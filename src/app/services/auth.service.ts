@@ -7,23 +7,6 @@ import { getApiBaseUrl } from '../config/runtime.config';
 import { ApiResponse } from '../models/api-response.model';
 import { User, SignupRequest, UpdateProfileRequest } from '../models/common.model';
 
-export interface AuthSignupRequest {
-  userName: string;
-  firstName: string;
-  lastName: string;
-  email: string;
-  password: string;
-  bio?: string;
-  location?: string;
-}
-
-export interface SignupResponse {
-  success?: boolean;
-  message?: string;
-  user?: any;
-  [key: string]: any;
-}
-
 /** Public identity returned by the backend's /api/auth endpoints. */
 export interface AuthUser {
   id?: string;

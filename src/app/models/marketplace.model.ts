@@ -143,45 +143,6 @@ export type ProductListResponse = ApiResponse<Product[]> & {
   pagination?: ApiPaginationInfo;
 };
 
-export type ProductResponse = ApiResponse<Product>;
 export type CartResponse = ApiResponse<Cart>;
-export type OrderResponse = ApiResponse<Order>;
-export type OrderListResponse = ApiResponse<Order[]> & {
-  pagination?: ApiPaginationInfo;
-};
 
 // Admin marketplace interfaces
-export interface AdminProductResponse extends Product {
-  status: string;
-  sellerInfo?: {
-    id: string;
-    userName: string;
-    email: string;
-  };
-}
-
-export interface AdminOrderResponse {
-  id: string;
-  userId: string;
-  items: OrderItem[];
-  amountTotal: number;
-  itemCount: number;
-  status: string;
-  paymentStatus?: string;
-  fulfillmentStatus?: string;
-  customerInfo: CustomerInfo;
-  createdAt: string;
-  updatedAt: string;
-}
-
-export interface OrderFilter {
-  status?: string;
-  paymentStatus?: string;
-  fulfillmentStatus?: string;
-  startDate?: string;
-  endDate?: string;
-  page?: number;
-  size?: number;
-  sortBy?: string;
-  sortOrder?: 'asc' | 'desc';
-}

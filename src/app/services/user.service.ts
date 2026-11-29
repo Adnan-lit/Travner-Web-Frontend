@@ -68,36 +68,6 @@ export class UserService {
   }
 
   /**
-   * Get recent chat users (users you've chatted with recently)
-   */
-  getRecentChatUsers(): Observable<User[]> {
-    const endpoint = `${this.API_BASE_URL}/api/chat/users/recent`;
-
-    return this.http.get<ApiResponse<User[]>>(endpoint).pipe(
-      map((response) => response.data || []),
-      catchError((error) => {
-        logger.error('Error fetching recent chat users:', error);
-        return [];
-      }),
-    );
-  }
-
-  /**
-   * Get online users
-   */
-  getOnlineUsers(): Observable<User[]> {
-    const endpoint = `${this.API_BASE_URL}/api/chat/users/online`;
-
-    return this.http.get<ApiResponse<User[]>>(endpoint).pipe(
-      map((response) => response.data || []),
-      catchError((error) => {
-        logger.error('Error fetching online users:', error);
-        return [];
-      }),
-    );
-  }
-
-  /**
    * Update user profile
    */
   updateProfile(profileData: Partial<User>): Observable<User> {

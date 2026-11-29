@@ -26,8 +26,6 @@ describe('app routes (P3-01/P3-02)', () => {
   }
 
   it('routes create and detail paths to the real components', async () => {
-    expect(await loadedComponentName(child('trips/create'))).toBe('TripCreateComponent');
-    expect(await loadedComponentName(child('trips/:id'))).toBe('TripDetailComponent');
     expect(await loadedComponentName(child('travel-buddies/create'))).toBe('TravelBuddyCreateComponent');
     expect(await loadedComponentName(child('travel-buddies/:id'))).toBe('TravelBuddyDetailComponent');
     expect(await loadedComponentName(child('local-guides/create'))).toBe('LocalGuideCreateComponent');
@@ -36,14 +34,7 @@ describe('app routes (P3-01/P3-02)', () => {
   });
 
   it('guards routes that create or manage user-owned data', () => {
-    const guardedPaths = [
-      'trips/create',
-      'travel-buddies/create',
-      'local-guides/create',
-      'itineraries/create',
-      'profile',
-      'settings',
-    ];
+    const guardedPaths = ['travel-buddies/create', 'local-guides/create', 'itineraries/create', 'profile', 'settings'];
 
     guardedPaths.forEach((path) => {
       expect(guardNames(child(path))).toContain('AuthGuard');

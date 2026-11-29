@@ -76,21 +76,6 @@
     </div>
   </div>
 
-  <!-- Dynamic Components Section -->
-  <div class="dynamic-components" *ngIf="!isLoading && !errorMessage">
-    <div class="components-grid">
-      <!-- Activity Feed -->
-      <div class="component-card activity-card">
-        <app-activity-feed [maxActivities]="5"></app-activity-feed>
-      </div>
-
-      <!-- Trending Posts -->
-      <div class="component-card trending-card">
-        <app-trending-posts [maxPosts]="5"></app-trending-posts>
-      </div>
-    </div>
-  </div>
-
   <!-- Posts Grid -->
   <div class="posts-grid" *ngIf="!isLoading && !errorMessage">
     <div

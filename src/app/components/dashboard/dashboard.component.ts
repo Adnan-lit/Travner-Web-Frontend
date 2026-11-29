@@ -4,7 +4,7 @@ import { CommonModule, NgOptimizedImage } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
 import { PostService } from '../../services/post.service';
-import { MarketplaceService } from '../../services/marketplace.service';
+import { UserService } from '../../services/user.service';
 import { User, Post } from '../../models/common.model';
 import { ApiListResponse } from '../../models/api-response.model';
 
@@ -13,9 +13,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 interface UserStats {
   posts: number;
   followers: number;
-  trips: number;
-  likes: number;
-  comments: number;
+  following: number;
 }
 
 @Component({
@@ -31,9 +29,7 @@ export class DashboardComponent implements OnInit {
   userStats: UserStats = {
     posts: 0,
     followers: 0,
-    trips: 0,
-    likes: 0,
-    comments: 0,
+    following: 0,
   };
 
   private readonly destroyRef = inject(DestroyRef);
@@ -41,7 +37,7 @@ export class DashboardComponent implements OnInit {
   constructor(
     private authService: AuthService,
     private postService: PostService,
-    private marketplaceService: MarketplaceService,
+    private userService: UserService,
   ) {}
 
   ngOnInit(): void {
@@ -69,24 +65,16 @@ export class DashboardComponent implements OnInit {
       },
     });
 
-    // Load user's posts for stats
-    this.postService.getUserPosts(this.currentUser.userName, 0, 1).subscribe({
-      next: (response: ApiListResponse<Post>) => {
-        this.userStats.posts = response.pagination?.totalElements || 0;
+    this.userService.getUserStats(this.currentUser.id).subscribe({
+      next: (stats) => {
+        this.userStats = {
+          posts: stats.postsCount,
+          followers: stats.followersCount,
+          following: stats.followingCount,
+        };
       },
-      error: (error: any) => {
-        logger.error('Error loading user posts:', error);
-        // Set fallback value on error
-        this.userStats.posts = 0;
-      },
+      error: (error: any) => logger.error('Error loading user stats:', error),
     });
-
-    // Mock data for demonstration - in real app, these would come from API
-    // Only set mock data for stats not loaded from API
-    this.userStats.followers = Math.floor(Math.random() * 200) + 20;
-    this.userStats.trips = Math.floor(Math.random() * 15) + 2;
-    this.userStats.likes = Math.floor(Math.random() * 500) + 50;
-    this.userStats.comments = Math.floor(Math.random() * 100) + 10;
 
     this.isLoading = false;
   }

@@ -83,39 +83,6 @@
   font-size: var(--text-sm);
 }
 
-/* Dynamic Components Section */
-.dynamic-components {
-  margin-bottom: var(--space-8);
-}
-
-.components-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--space-6);
-  margin-bottom: var(--space-8);
-}
-
-.component-card {
-  background: white;
-  border-radius: var(--radius-xl);
-  box-shadow: var(--shadow-card);
-  overflow: hidden;
-  transition: all 0.3s ease;
-}
-
-.component-card:hover {
-  transform: translateY(-2px);
-  box-shadow: var(--shadow-card-hover);
-}
-
-.activity-card {
-  border-left: 4px solid #667eea;
-}
-
-.trending-card {
-  border-left: 4px solid #ff6b6b;
-}
-
 /* Filters Section */
 .filters-section {
   background: white;
@@ -732,11 +699,6 @@
 }
 
 @media (max-width: 768px) {
-  .components-grid {
-    grid-template-columns: 1fr;
-    gap: var(--space-4);
-  }
-
   .posts-grid {
     grid-template-columns: 1fr;
     gap: var(--space-4);

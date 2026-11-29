@@ -63,26 +63,7 @@ export interface CommentCreate {
   postId: string;
 }
 
-// Search and pagination
-export interface PostSearchParams {
-  page?: number;
-  size?: number;
-  sortBy?: string;
-  direction?: 'asc' | 'desc';
-  query?: string;
-  location?: string;
-  tags?: string[];
-  authorId?: string;
-  status?: string;
-}
-
 // API Response types
-export type PostListResponse = ApiResponse<Post[]> & {
-  pagination: ApiPaginationInfo;
-};
-
-export type PostResponse = ApiResponse<Post>;
-export type CommentResponse = ApiResponse<Comment>;
 export type CommentListResponse = ApiResponse<Comment[]> & {
   pagination: ApiPaginationInfo;
 };
@@ -92,15 +73,4 @@ export interface AdminPost extends Post {
   status: string;
   reportedCount?: number;
   violationType?: string;
-}
-
-export interface PostFilter {
-  status?: string;
-  reported?: boolean;
-  startDate?: string;
-  endDate?: string;
-  page?: number;
-  size?: number;
-  sortBy?: string;
-  sortOrder?: 'asc' | 'desc';
 }

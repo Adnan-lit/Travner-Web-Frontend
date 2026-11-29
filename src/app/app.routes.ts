@@ -125,23 +125,6 @@ export const routes: Routes = [
       },
 
       {
-        path: 'trips',
-        loadComponent: () =>
-          import('./components/trips/trip-list/trip-list.component').then((m) => m.TripListComponent),
-      },
-      {
-        path: 'trips/create',
-        loadComponent: () =>
-          import('./components/trips/trip-create/trip-create.component').then((m) => m.TripCreateComponent),
-        canActivate: [AuthGuard],
-      },
-      {
-        path: 'trips/:id',
-        loadComponent: () =>
-          import('./components/trips/trip-detail/trip-detail.component').then((m) => m.TripDetailComponent),
-      },
-
-      {
         path: 'itineraries',
         loadComponent: () =>
           import('./components/itineraries/itinerary-list/itinerary-list.component').then(

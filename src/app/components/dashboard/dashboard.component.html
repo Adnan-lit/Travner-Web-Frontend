@@ -44,8 +44,8 @@
           </svg>
         </div>
         <div class="stat-info">
-          <div class="stat-number">{{ userStats.trips || 0 }}</div>
-          <div class="stat-label">Trips</div>
+          <div class="stat-number">{{ userStats.following || 0 }}</div>
+          <div class="stat-label">Following</div>
         </div>
       </div>
     </div>
@@ -117,14 +117,14 @@
               <span class="action-desc">Share your travel story</span>
             </div>
           </a>
-          <a routerLink="/trips/create" class="action-item">
+          <a routerLink="/itineraries/create" class="action-item">
             <div class="action-icon">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
               </svg>
             </div>
             <div class="action-content">
-              <span class="action-title">Plan Trip</span>
+              <span class="action-title">Plan Itinerary</span>
               <span class="action-desc">Organize your journey</span>
             </div>
           </a>

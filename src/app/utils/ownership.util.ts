@@ -28,27 +28,3 @@ export function isPostOwner(post: any, currentUser: User | null): boolean {
 
   return false;
 }
-
-/**
- * Check if the current user is the owner of a comment
- * @param comment The comment to check ownership for
- * @param currentUser The current authenticated user
- * @returns boolean indicating if the user owns the comment
- */
-export function isCommentOwner(comment: any, currentUser: User | null): boolean {
-  if (!comment || !currentUser) {
-    return false;
-  }
-
-  // Check if comment has a userId field
-  if (comment.userId) {
-    return comment.userId === currentUser.id;
-  }
-
-  // Check if comment has an author field with an id
-  if (comment.author && comment.author.id) {
-    return comment.author.id === currentUser.id;
-  }
-
-  return false;
-}

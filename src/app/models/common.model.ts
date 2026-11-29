@@ -52,11 +52,6 @@ export interface UpdateProfileRequest {
   profileImageUrl?: string;
 }
 
-export interface ChangePasswordRequest {
-  currentPassword: string;
-  newPassword: string;
-}
-
 export interface Post {
   id: string;
   title: string;
@@ -121,80 +116,15 @@ export interface CreateCommentRequest {
   parentCommentId?: string;
 }
 
-export interface DiagnosticStep {
-  step: string;
-  status: string;
-  data: any;
-}
-
-export interface DiagnosticResults {
-  timestamp: string;
-  status: string;
-  steps: DiagnosticStep[];
-}
-
-export interface UserListResponse {
-  id: string;
-  userName: string;
-  firstName?: string;
-  lastName?: string;
-  email?: string;
-  roles?: string[];
-  active?: boolean;
-  createdAt?: string;
-}
-
-export interface UserFilter {
-  search: string;
-  role: string;
-  sortBy: string;
-  sortOrder: 'asc' | 'desc';
-}
-
 export interface SystemStats {
   totalUsers: number;
+  activeUsers: number;
+  adminUsers: number;
   totalPosts: number;
-  totalActiveUsers: number;
-  totalAdmins: number;
-}
-
-export interface AdminUserResponse {
-  id: string;
-  userName: string;
-  firstName: string;
-  lastName: string;
-  email: string;
-  roles: string[];
-  active: boolean;
-  createdAt: string;
-}
-
-export interface ApiError {
-  message: string;
-  status?: number;
-  error?: string;
-}
-
-export interface CreateUserRequest {
-  userName: string;
-  password: string;
-  firstName: string;
-  lastName: string;
-  email: string;
+  totalProducts: number;
 }
 
 // Public API interfaces
-export interface PublicUser {
-  id: string;
-  userName: string;
-  firstName?: string;
-  lastName?: string;
-  bio?: string | null;
-  profileImageUrl?: string | null;
-  location?: string | null;
-  createdAt?: string;
-}
-
 export interface HealthCheckResponse {
   status: string;
   timestamp: string;
@@ -236,12 +166,6 @@ export interface Conversation {
   updatedAt: string;
 }
 
-export interface CreateConversationRequest {
-  type: 'DIRECT' | 'GROUP';
-  participantIds: string[];
-  title?: string;
-}
-
 export interface Message {
   id: string;
   conversationId: string;
@@ -258,14 +182,6 @@ export interface Message {
   }>;
   isEdited?: boolean;
   status?: 'sent' | 'delivered' | 'read';
-}
-
-export interface AddMembersRequest {
-  memberIds: string[];
-}
-
-export interface MarkReadRequest {
-  lastReadMessageId?: string;
 }
 
 // Media interfaces
@@ -289,10 +205,6 @@ export interface UploadMediaRequest {
 }
 
 // Admin interfaces
-export interface ActivateUserRequest {
-  active: boolean;
-}
-
 export interface AdminPost {
   id: string;
   title: string;

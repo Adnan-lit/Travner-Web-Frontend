@@ -12,16 +12,6 @@ export interface UploadMediaRequest {
   type: 'image' | 'video';
 }
 
-export interface MediaSearchParams {
-  page?: number;
-  size?: number;
-  sortBy?: string;
-  direction?: 'asc' | 'desc';
-  type?: 'image' | 'video';
-  userId?: string;
-}
-
-export type MediaResponse = ApiResponse<Media>;
 export type MediaListResponse = ApiResponse<Media[]> & {
   pagination: ApiPaginationInfo;
 };

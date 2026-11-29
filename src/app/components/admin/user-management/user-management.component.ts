@@ -21,9 +21,7 @@ interface UserStats {
   totalUsers: number;
   activeUsers: number;
   adminUsers: number;
-  bannedUsers: number;
-  newUsersToday: number;
-  newUsersThisWeek: number;
+  inactiveUsers: number;
 }
 
 @Component({
@@ -40,9 +38,7 @@ export class UserManagementComponent implements OnInit {
     totalUsers: 0,
     activeUsers: 0,
     adminUsers: 0,
-    bannedUsers: 0,
-    newUsersToday: 0,
-    newUsersThisWeek: 0,
+    inactiveUsers: 0,
   };
 
   filters: UserFilters = {
@@ -117,15 +113,22 @@ export class UserManagementComponent implements OnInit {
   }
 
   loadUserStats(): void {
-    // Mock user stats (in real app, this would come from backend)
-    this.userStats = {
-      totalUsers: this.pagination.totalElements,
-      activeUsers: Math.floor(this.pagination.totalElements * 0.85),
-      adminUsers: Math.floor(this.pagination.totalElements * 0.02),
-      bannedUsers: Math.floor(this.pagination.totalElements * 0.01),
-      newUsersToday: Math.floor(Math.random() * 10),
-      newUsersThisWeek: Math.floor(Math.random() * 50),
-    };
+    this.adminService
+      .getSystemStats()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (response) => {
+          const stats = response.data;
+          if (!stats) return;
+          this.userStats = {
+            totalUsers: stats.totalUsers,
+            activeUsers: stats.activeUsers,
+            adminUsers: stats.adminUsers,
+            inactiveUsers: Math.max(0, stats.totalUsers - stats.activeUsers),
+          };
+        },
+        error: (error) => logger.error('Error loading user stats:', error),
+      });
   }
 
   onSearchChange(searchTerm: string): void {
