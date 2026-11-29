@@ -1,5 +1,5 @@
 import { Component, OnInit, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { HttpErrorResponse } from '@angular/common/http';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { TravelBuddyService } from '../../../services/travel-buddy.service';
@@ -11,7 +11,7 @@ type TravelBuddyDetail = TravelBuddy & { description?: string };
 @Component({
   selector: 'app-travel-buddy-detail',
   standalone: true,
-  imports: [CommonModule, RouterLink],
+  imports: [RouterLink],
   templateUrl: './travel-buddy-detail.component.html',
   styleUrls: ['./travel-buddy-detail.component.css'],
 })

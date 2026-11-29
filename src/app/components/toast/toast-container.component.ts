@@ -9,29 +9,32 @@ import { ToastService, ToastMessage } from '../../services/toast.service';
   imports: [CommonModule],
   template: `
     <div class="toast-container" role="status" aria-live="polite" aria-atomic="false">
-      <div
-        *ngFor="let toast of toasts"
-        class="toast toast-{{ toast.type }}"
-        [class.show]="true"
-        [attr.role]="toast.type === 'error' ? 'alert' : 'status'"
-      >
-        <div class="toast-content">
-          <i class="toast-icon" [ngClass]="getIconClass(toast.type)" aria-hidden="true"></i>
-          <div class="toast-text">
-            <div class="toast-title" *ngIf="toast.title">{{ toast.title }}</div>
-            <div class="toast-message">{{ toast.message }}</div>
+      @for (toast of toasts; track toast) {
+        <div
+          class="toast toast-{{ toast.type }}"
+          [class.show]="true"
+          [attr.role]="toast.type === 'error' ? 'alert' : 'status'"
+        >
+          <div class="toast-content">
+            <i class="toast-icon" [ngClass]="getIconClass(toast.type)" aria-hidden="true"></i>
+            <div class="toast-text">
+              @if (toast.title) {
+                <div class="toast-title">{{ toast.title }}</div>
+              }
+              <div class="toast-message">{{ toast.message }}</div>
+            </div>
+            <button
+              type="button"
+              class="toast-close"
+              [attr.aria-label]="'Dismiss ' + toast.title + ' notification'"
+              (click)="removeToast(toast.id)"
+            >
+              &times;
+            </button>
           </div>
-          <button
-            type="button"
-            class="toast-close"
-            [attr.aria-label]="'Dismiss ' + toast.title + ' notification'"
-            (click)="removeToast(toast.id)"
-          >
-            &times;
-          </button>
+          <div class="toast-progress" [ngStyle]="getProgressStyle(toast)"></div>
         </div>
-        <div class="toast-progress" [ngStyle]="getProgressStyle(toast)"></div>
-      </div>
+      }
     </div>
   `,
   styles: [

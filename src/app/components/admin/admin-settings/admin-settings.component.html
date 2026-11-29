@@ -9,45 +9,51 @@
     </button>
   </header>
 
-  <p class="message error" role="alert" *ngIf="errorMessage">{{ errorMessage }}</p>
-  <p class="message success" role="status" *ngIf="successMessage">{{ successMessage }}</p>
+  @if (errorMessage) {
+    <p class="message error" role="alert">{{ errorMessage }}</p>
+  }
+  @if (successMessage) {
+    <p class="message success" role="status">{{ successMessage }}</p>
+  }
 
-  <section class="panel" *ngIf="health as currentHealth; else healthUnavailable">
-    <h2>Health</h2>
-    <dl class="health-grid">
-      <div>
-        <dt>Status</dt>
-        <dd>{{ currentHealth.status }}</dd>
-      </div>
-      <div>
-        <dt>Database</dt>
-        <dd>{{ currentHealth.database ? 'Connected' : 'Unavailable' }}</dd>
-      </div>
-      <div>
-        <dt>Storage</dt>
-        <dd>{{ currentHealth.storage ? 'Available' : 'Unavailable' }}</dd>
-      </div>
-      <div>
-        <dt>Cache</dt>
-        <dd>{{ currentHealth.cache ? 'Available' : 'Unavailable' }}</dd>
-      </div>
-      <div>
-        <dt>Uptime</dt>
-        <dd>{{ formatUptime(currentHealth.uptime) }}</dd>
-      </div>
-      <div>
-        <dt>Version</dt>
-        <dd>{{ currentHealth.version }}</dd>
-      </div>
-    </dl>
-  </section>
-
-  <ng-template #healthUnavailable>
-    <section class="panel" *ngIf="!loadingHealth">
+  @if (health; as currentHealth) {
+    <section class="panel">
       <h2>Health</h2>
-      <p class="muted">Health information is not available right now.</p>
+      <dl class="health-grid">
+        <div>
+          <dt>Status</dt>
+          <dd>{{ currentHealth.status }}</dd>
+        </div>
+        <div>
+          <dt>Database</dt>
+          <dd>{{ currentHealth.database ? 'Connected' : 'Unavailable' }}</dd>
+        </div>
+        <div>
+          <dt>Storage</dt>
+          <dd>{{ currentHealth.storage ? 'Available' : 'Unavailable' }}</dd>
+        </div>
+        <div>
+          <dt>Cache</dt>
+          <dd>{{ currentHealth.cache ? 'Available' : 'Unavailable' }}</dd>
+        </div>
+        <div>
+          <dt>Uptime</dt>
+          <dd>{{ formatUptime(currentHealth.uptime) }}</dd>
+        </div>
+        <div>
+          <dt>Version</dt>
+          <dd>{{ currentHealth.version }}</dd>
+        </div>
+      </dl>
     </section>
-  </ng-template>
+  } @else {
+    @if (!loadingHealth) {
+      <section class="panel">
+        <h2>Health</h2>
+        <p class="muted">Health information is not available right now.</p>
+      </section>
+    }
+  }
 
   <section class="panel">
     <h2>Maintenance</h2>

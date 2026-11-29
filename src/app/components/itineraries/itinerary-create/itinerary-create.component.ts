@@ -1,6 +1,6 @@
 import { logger } from '../../../core/logging/logger';
 import { Component, OnInit, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { ItineraryService } from '../../../services/itinerary.service';
@@ -9,7 +9,7 @@ import { ItineraryCreate } from '../../../models/location.model';
 @Component({
   selector: 'app-itinerary-create',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [FormsModule],
   templateUrl: './itinerary-create.component.html',
   styleUrls: ['./itinerary-create.component.css'],
 })

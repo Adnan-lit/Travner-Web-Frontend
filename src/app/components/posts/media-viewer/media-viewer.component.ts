@@ -1,82 +1,75 @@
 import { logger } from '../../../core/logging/logger';
 import { ChangeDetectionStrategy, Component, Input, Output, EventEmitter, OnInit, OnDestroy } from '@angular/core';
-import { CommonModule } from '@angular/common';
 
 @Component({
   selector: 'app-media-viewer',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule],
+  imports: [],
   template: `
-    <div class="media-viewer-overlay" *ngIf="isOpen" (click)="close()">
-      <div class="media-viewer-container" (click)="$event.stopPropagation()">
-        <!-- Close Button -->
-        <button type="button" class="close-btn" aria-label="Close media viewer" (click)="close()">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <line x1="18" y1="6" x2="6" y2="18"></line>
-            <line x1="6" y1="6" x2="18" y2="18"></line>
-          </svg>
-        </button>
-
-        <!-- Navigation Arrows -->
-        <button
-          type="button"
-          class="nav-btn prev-btn"
-          aria-label="Previous media"
-          (click)="previous()"
-          *ngIf="mediaItems.length > 1"
-        >
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <polyline points="15,18 9,12 15,6"></polyline>
-          </svg>
-        </button>
-
-        <button
-          type="button"
-          class="nav-btn next-btn"
-          aria-label="Next media"
-          (click)="next()"
-          *ngIf="mediaItems.length > 1"
-        >
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <polyline points="9,18 15,12 9,6"></polyline>
-          </svg>
-        </button>
-
-        <!-- Media Content -->
-        <div class="media-content">
-          <img
-            *ngIf="currentMedia?.type === 'image' || !currentMedia?.type"
-            [src]="currentMedia?.url"
-            [alt]="currentMedia?.caption || 'Media'"
-            (error)="handleImageError($event)"
-            class="media-image"
-          />
-
-          <video *ngIf="currentMedia?.type === 'video'" [src]="currentMedia?.url" controls class="media-video">
-            Your browser does not support the video tag.
-          </video>
-        </div>
-
-        <!-- Media Info -->
-        <div class="media-info" *ngIf="currentMedia">
-          <h3 class="media-title">{{ currentMedia.caption || 'Untitled' }}</h3>
-          <p class="media-counter" *ngIf="mediaItems.length > 1">{{ currentIndex + 1 }} of {{ mediaItems.length }}</p>
-        </div>
-
-        <!-- Thumbnail Navigation -->
-        <div class="thumbnail-nav" *ngIf="mediaItems.length > 1">
-          <div
-            class="thumbnail-item"
-            *ngFor="let item of mediaItems; let i = index"
-            [class.active]="i === currentIndex"
-            (click)="goToMedia(i)"
-          >
-            <img [src]="item.url" [alt]="item.caption || 'Media'" />
+    @if (isOpen) {
+      <div class="media-viewer-overlay" (click)="close()">
+        <div class="media-viewer-container" (click)="$event.stopPropagation()">
+          <!-- Close Button -->
+          <button type="button" class="close-btn" aria-label="Close media viewer" (click)="close()">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+          <!-- Navigation Arrows -->
+          @if (mediaItems.length > 1) {
+            <button type="button" class="nav-btn prev-btn" aria-label="Previous media" (click)="previous()">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="15,18 9,12 15,6"></polyline>
+              </svg>
+            </button>
+          }
+          @if (mediaItems.length > 1) {
+            <button type="button" class="nav-btn next-btn" aria-label="Next media" (click)="next()">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="9,18 15,12 9,6"></polyline>
+              </svg>
+            </button>
+          }
+          <!-- Media Content -->
+          <div class="media-content">
+            @if (currentMedia?.type === 'image' || !currentMedia?.type) {
+              <img
+                [src]="currentMedia?.url"
+                [alt]="currentMedia?.caption || 'Media'"
+                (error)="handleImageError($event)"
+                class="media-image"
+              />
+            }
+            @if (currentMedia?.type === 'video') {
+              <video [src]="currentMedia?.url" controls class="media-video">
+                Your browser does not support the video tag.
+              </video>
+            }
           </div>
+          <!-- Media Info -->
+          @if (currentMedia) {
+            <div class="media-info">
+              <h3 class="media-title">{{ currentMedia.caption || 'Untitled' }}</h3>
+              @if (mediaItems.length > 1) {
+                <p class="media-counter">{{ currentIndex + 1 }} of {{ mediaItems.length }}</p>
+              }
+            </div>
+          }
+          <!-- Thumbnail Navigation -->
+          @if (mediaItems.length > 1) {
+            <div class="thumbnail-nav">
+              @for (item of mediaItems; track item; let i = $index) {
+                <div class="thumbnail-item" [class.active]="i === currentIndex" (click)="goToMedia(i)">
+                  <img [src]="item.url" [alt]="item.caption || 'Media'" />
+                </div>
+              }
+            </div>
+          }
         </div>
       </div>
-    </div>
+    }
   `,
   styles: [
     `

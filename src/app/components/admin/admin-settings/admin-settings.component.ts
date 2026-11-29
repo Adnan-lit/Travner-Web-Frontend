@@ -1,5 +1,5 @@
 import { Component, OnInit, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { finalize } from 'rxjs/operators';
 import { AdminService } from '../../../services/admin.service';
 import { ApiResponse } from '../../../models/api-response.model';
@@ -16,7 +16,7 @@ interface SystemHealth {
 @Component({
   selector: 'app-admin-settings',
   standalone: true,
-  imports: [CommonModule],
+  imports: [],
   templateUrl: './admin-settings.component.html',
   styleUrls: ['./admin-settings.component.css'],
 })

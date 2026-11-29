@@ -126,10 +126,6 @@ export class LocalGuideListComponent implements OnInit {
     return `${index}:${value}`;
   }
 
-  trackByIndex(index: number): number {
-    return index;
-  }
-
   trackByPage(_index: number, page: number): number {
     return page;
   }

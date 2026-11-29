@@ -1,6 +1,6 @@
 import { logger } from '../../core/logging/logger';
 import { Component, OnInit, ViewChild, ElementRef, AfterViewInit, DestroyRef, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { FormsModule } from '@angular/forms';
 
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -9,7 +9,7 @@ import { AIChatService, AIChatSession } from '../../services/ai-chat.service';
 @Component({
   selector: 'app-ai-chat',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [FormsModule],
   template: `
     <div class="ai-chat-container">
       <!-- Chat Header -->
@@ -31,9 +31,11 @@ import { AIChatService, AIChatSession } from '../../services/ai-chat.service';
 
         <div class="header-actions">
           <select [(ngModel)]="selectedModel" (change)="onModelChange()" class="model-selector">
-            <option *ngFor="let model of availableModels" [value]="model">
-              {{ getModelDisplayName(model) }}
-            </option>
+            @for (model of availableModels; track model) {
+              <option [value]="model">
+                {{ getModelDisplayName(model) }}
+              </option>
+            }
           </select>
 
           <button class="new-chat-btn" (click)="startNewChat()" title="New Chat">
@@ -83,70 +85,76 @@ import { AIChatService, AIChatSession } from '../../services/ai-chat.service';
 
       <!-- Messages Container -->
       <div class="messages-container" #messagesContainer>
-        <div *ngIf="currentSession.messages.length === 0" class="welcome-message">
-          <div class="welcome-content">
-            <div class="welcome-icon">
-              <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        @if (currentSession.messages.length === 0) {
+          <div class="welcome-message">
+            <div class="welcome-content">
+              <div class="welcome-icon">
+                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                  <path d="M9 12l2 2 4-4" />
+                  <path
+                    d="M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"
+                  />
+                </svg>
+              </div>
+              <h3>Welcome to Travner AI!</h3>
+              <p>
+                I'm your personal travel assistant, specialized in helping Bangladeshi travelers explore the world. Ask
+                me about:
+              </p>
+              <ul>
+                <li>🏖️ Best destinations in Bangladesh</li>
+                <li>🌍 International travel recommendations</li>
+                <li>📋 Detailed itineraries</li>
+                <li>👥 Travel buddy matching</li>
+                <li>💰 Budget travel tips</li>
+                <li>🍜 Local food recommendations</li>
+              </ul>
+            </div>
+          </div>
+        }
+
+        @for (message of currentSession.messages; track message) {
+          <div
+            class="message"
+            [class.user-message]="message.role === 'user'"
+            [class.ai-message]="message.role === 'assistant'"
+          >
+            @if (message.role === 'assistant') {
+              <div class="message-avatar">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M9 12l2 2 4-4" />
+                  <path
+                    d="M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"
+                  />
+                </svg>
+              </div>
+            }
+            <div class="message-content">
+              <div class="message-text" [innerHTML]="formatMessage(message.content)"></div>
+              <div class="message-time">{{ formatTime(message.timestamp) }}</div>
+            </div>
+          </div>
+        }
+
+        @if (isTyping) {
+          <div class="message ai-message typing-message">
+            <div class="message-avatar">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <path d="M9 12l2 2 4-4" />
                 <path
                   d="M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"
                 />
               </svg>
             </div>
-            <h3>Welcome to Travner AI!</h3>
-            <p>
-              I'm your personal travel assistant, specialized in helping Bangladeshi travelers explore the world. Ask me
-              about:
-            </p>
-            <ul>
-              <li>🏖️ Best destinations in Bangladesh</li>
-              <li>🌍 International travel recommendations</li>
-              <li>📋 Detailed itineraries</li>
-              <li>👥 Travel buddy matching</li>
-              <li>💰 Budget travel tips</li>
-              <li>🍜 Local food recommendations</li>
-            </ul>
-          </div>
-        </div>
-
-        <div
-          *ngFor="let message of currentSession.messages"
-          class="message"
-          [class.user-message]="message.role === 'user'"
-          [class.ai-message]="message.role === 'assistant'"
-        >
-          <div class="message-avatar" *ngIf="message.role === 'assistant'">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M9 12l2 2 4-4" />
-              <path
-                d="M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"
-              />
-            </svg>
-          </div>
-
-          <div class="message-content">
-            <div class="message-text" [innerHTML]="formatMessage(message.content)"></div>
-            <div class="message-time">{{ formatTime(message.timestamp) }}</div>
-          </div>
-        </div>
-
-        <div *ngIf="isTyping" class="message ai-message typing-message">
-          <div class="message-avatar">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M9 12l2 2 4-4" />
-              <path
-                d="M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"
-              />
-            </svg>
-          </div>
-          <div class="message-content">
-            <div class="typing-indicator">
-              <span></span>
-              <span></span>
-              <span></span>
+            <div class="message-content">
+              <div class="typing-indicator">
+                <span></span>
+                <span></span>
+                <span></span>
+              </div>
             </div>
           </div>
-        </div>
+        }
       </div>
 
       <!-- Input Area -->
@@ -168,19 +176,15 @@ import { AIChatService, AIChatSession } from '../../services/ai-chat.service';
             [disabled]="!userMessage.trim() || isLoading"
             title="Send Message"
           >
-            <svg
-              *ngIf="!isLoading"
-              width="20"
-              height="20"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-            >
-              <line x1="22" y1="2" x2="11" y2="13"></line>
-              <polygon points="22,2 15,22 11,13 2,9 22,2"></polygon>
-            </svg>
-            <div *ngIf="isLoading" class="loading-spinner"></div>
+            @if (!isLoading) {
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="22" y1="2" x2="11" y2="13"></line>
+                <polygon points="22,2 15,22 11,13 2,9 22,2"></polygon>
+              </svg>
+            }
+            @if (isLoading) {
+              <div class="loading-spinner"></div>
+            }
           </button>
         </div>
       </div>

@@ -16,7 +16,7 @@ import {
   OnInit,
   ViewChild,
 } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { ListRange } from '@angular/cdk/collections';
 import {
   CdkVirtualScrollViewport,
@@ -247,7 +247,7 @@ export class ChatAutosizeViewportDirective implements OnChanges {
 @Component({
   selector: 'app-chat',
   standalone: true,
-  imports: [CommonModule, FormsModule, ScrollingModule, ChatAutosizeViewportDirective, UserSearchComponent],
+  imports: [FormsModule, ScrollingModule, ChatAutosizeViewportDirective, UserSearchComponent],
   templateUrl: './chat.component.html',
   styleUrls: ['./chat.component.css'],
   // Chat state is mutated by service/WebSocket/blob callbacks rather than templates,

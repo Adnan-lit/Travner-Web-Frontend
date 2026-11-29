@@ -12,37 +12,41 @@ import { Cart } from '@app/models/marketplace.model';
   standalone: true,
   imports: [CommonModule, RouterModule],
   template: `
-    <div class="cart-summary-widget" *ngIf="isAuthenticated && cart && cart.items && cart.items.length > 0">
-      <div class="cart-header">
-        <h4>Cart ({{ itemCount }})</h4>
-        <button class="close-btn" (click)="toggleVisibility()" aria-label="Toggle cart">
-          <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" fill="none">
-            <line x1="18" y1="6" x2="6" y2="18"></line>
-            <line x1="6" y1="6" x2="18" y2="18"></line>
-          </svg>
-        </button>
-      </div>
-
-      <div class="cart-items" *ngIf="isVisible">
-        <div class="cart-item" *ngFor="let item of cart.items | slice: 0 : 3">
-          <div class="item-info">
-            <div class="item-title">{{ item.titleSnapshot }}</div>
-            <div class="item-details">{{ item.quantity }}x {{ formatPrice(item.unitPrice) }}</div>
+    @if (isAuthenticated && cart && cart.items && cart.items.length > 0) {
+      <div class="cart-summary-widget">
+        <div class="cart-header">
+          <h4>Cart ({{ itemCount }})</h4>
+          <button class="close-btn" (click)="toggleVisibility()" aria-label="Toggle cart">
+            <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" fill="none">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+        @if (isVisible) {
+          <div class="cart-items">
+            @for (item of cart.items | slice: 0 : 3; track item) {
+              <div class="cart-item">
+                <div class="item-info">
+                  <div class="item-title">{{ item.titleSnapshot }}</div>
+                  <div class="item-details">{{ item.quantity }}x {{ formatPrice(item.unitPrice) }}</div>
+                </div>
+              </div>
+            }
+            @if (cart.items.length > 3) {
+              <div class="more-items">+{{ cart.items.length - 3 }} more items</div>
+            }
+            <div class="cart-total">
+              <strong>Total: {{ formatPrice(cart.totalAmount) }}</strong>
+            </div>
+            <div class="cart-actions">
+              <a routerLink="/marketplace/cart" class="btn btn-primary">View Cart</a>
+              <a routerLink="/marketplace/checkout" class="btn btn-secondary">Checkout</a>
+            </div>
           </div>
-        </div>
-
-        <div class="more-items" *ngIf="cart.items.length > 3">+{{ cart.items.length - 3 }} more items</div>
-
-        <div class="cart-total">
-          <strong>Total: {{ formatPrice(cart.totalAmount) }}</strong>
-        </div>
-
-        <div class="cart-actions">
-          <a routerLink="/marketplace/cart" class="btn btn-primary">View Cart</a>
-          <a routerLink="/marketplace/checkout" class="btn btn-secondary">Checkout</a>
-        </div>
+        }
       </div>
-    </div>
+    }
   `,
   styles: [
     `

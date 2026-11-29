@@ -227,21 +227,25 @@
               placeholder="e.g., bangladesh, dhaka, culture, adventure"
               aria-label="e.g., bangladesh, dhaka, culture, adventure"
             />
-            <div class="tags-container" *ngIf="itinerary.tags.length > 0">
-              <span *ngFor="let tag of itinerary.tags; let i = index" class="tag-item">
-                {{ tag }}
-                <button type="button" (click)="removeTag(i)" class="tag-remove">
-                  <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      stroke-width="2"
-                      d="M6 18L18 6M6 6l12 12"
-                    ></path>
-                  </svg>
-                </button>
-              </span>
-            </div>
+            @if (itinerary.tags.length > 0) {
+              <div class="tags-container">
+                @for (tag of itinerary.tags; track tag; let i = $index) {
+                  <span class="tag-item">
+                    {{ tag }}
+                    <button type="button" (click)="removeTag(i)" class="tag-remove">
+                      <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          stroke-width="2"
+                          d="M6 18L18 6M6 6l12 12"
+                        ></path>
+                      </svg>
+                    </button>
+                  </span>
+                }
+              </div>
+            }
           </div>
 
           <!-- Settings -->
@@ -303,159 +307,160 @@
           </button>
         </div>
 
-        <div *ngIf="itinerary.items.length === 0" class="empty-items">
-          <div class="empty-icon">
-            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="2"
-                d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"
-              ></path>
-            </svg>
-          </div>
-          <h3>No items added yet</h3>
-          <p>Add activities, accommodations, and experiences to your itinerary</p>
-          <button type="button" (click)="addItem()" class="modern-btn primary">
-            <svg class="btn-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="2"
-                d="M12 6v6m0 0v6m0-6h6m-6 0H6"
-              ></path>
-            </svg>
-            Add First Item
-          </button>
-        </div>
-
-        <div *ngFor="let item of itinerary.items; let i = index" class="item-card">
-          <div class="item-header">
-            <div class="item-number">{{ i + 1 }}</div>
-            <button type="button" (click)="removeItem(i)" class="item-remove-btn">
+        @if (itinerary.items.length === 0) {
+          <div class="empty-items">
+            <div class="empty-icon">
               <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path
                   stroke-linecap="round"
                   stroke-linejoin="round"
                   stroke-width="2"
-                  d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
+                  d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"
                 ></path>
               </svg>
+            </div>
+            <h3>No items added yet</h3>
+            <p>Add activities, accommodations, and experiences to your itinerary</p>
+            <button type="button" (click)="addItem()" class="modern-btn primary">
+              <svg class="btn-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M12 6v6m0 0v6m0-6h6m-6 0H6"
+                ></path>
+              </svg>
+              Add First Item
             </button>
           </div>
+        }
 
-          <div class="item-content">
-            <!-- Title -->
-            <div class="form-group full-width">
-              <label class="form-label">Title</label>
-              <input
-                type="text"
-                [(ngModel)]="item.title"
-                name="itemTitle{{ i }}"
-                class="form-input"
-                placeholder="e.g., Visit Lalbagh Fort"
-                aria-label="e.g., Visit Lalbagh Fort"
-              />
+        @for (item of itinerary.items; track item; let i = $index) {
+          <div class="item-card">
+            <div class="item-header">
+              <div class="item-number">{{ i + 1 }}</div>
+              <button type="button" (click)="removeItem(i)" class="item-remove-btn">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
+                  ></path>
+                </svg>
+              </button>
             </div>
-
-            <!-- Description -->
-            <div class="form-group full-width">
-              <label class="form-label">Description</label>
-              <textarea
-                [(ngModel)]="item.description"
-                name="itemDescription{{ i }}"
-                rows="3"
-                class="form-textarea"
-                placeholder="Describe this activity or experience..."
-                aria-label="Describe this activity or experience..."
-              ></textarea>
-            </div>
-
-            <div class="form-grid">
-              <!-- Location -->
-              <div class="form-group">
-                <label class="form-label">Location</label>
+            <div class="item-content">
+              <!-- Title -->
+              <div class="form-group full-width">
+                <label class="form-label">Title</label>
                 <input
                   type="text"
-                  [(ngModel)]="item.location"
-                  name="itemLocation{{ i }}"
+                  [(ngModel)]="item.title"
+                  name="itemTitle{{ i }}"
                   class="form-input"
-                  placeholder="e.g., Lalbagh, Old Dhaka"
-                  aria-label="e.g., Lalbagh, Old Dhaka"
+                  placeholder="e.g., Visit Lalbagh Fort"
+                  aria-label="e.g., Visit Lalbagh Fort"
                 />
               </div>
-
-              <!-- Category -->
-              <div class="form-group">
-                <label class="form-label">Category</label>
-                <select [(ngModel)]="item.category" name="itemCategory{{ i }}" class="form-input" aria-label="Category">
-                  <option value="activity">Activity</option>
-                  <option value="accommodation">Accommodation</option>
-                  <option value="transportation">Transportation</option>
-                  <option value="food">Food & Dining</option>
-                  <option value="sightseeing">Sightseeing</option>
-                  <option value="shopping">Shopping</option>
-                  <option value="other">Other</option>
-                </select>
+              <!-- Description -->
+              <div class="form-group full-width">
+                <label class="form-label">Description</label>
+                <textarea
+                  [(ngModel)]="item.description"
+                  name="itemDescription{{ i }}"
+                  rows="3"
+                  class="form-textarea"
+                  placeholder="Describe this activity or experience..."
+                  aria-label="Describe this activity or experience..."
+                ></textarea>
               </div>
-
-              <!-- Start Time -->
-              <div class="form-group">
-                <label class="form-label">Start Time</label>
-                <input
-                  type="time"
-                  [(ngModel)]="item.startTime"
-                  name="itemStartTime{{ i }}"
-                  class="form-input"
-                  aria-label="Start time"
-                />
-              </div>
-
-              <!-- End Time -->
-              <div class="form-group">
-                <label class="form-label">End Time</label>
-                <input
-                  type="time"
-                  [(ngModel)]="item.endTime"
-                  name="itemEndTime{{ i }}"
-                  class="form-input"
-                  aria-label="End time"
-                />
-              </div>
-
-              <!-- Estimated Cost -->
-              <div class="form-group">
-                <label class="form-label">Estimated Cost (BDT)</label>
-                <div class="budget-input-wrapper">
-                  <span class="budget-symbol">৳</span>
+              <div class="form-grid">
+                <!-- Location -->
+                <div class="form-group">
+                  <label class="form-label">Location</label>
                   <input
-                    type="number"
-                    [(ngModel)]="item.estimatedCost"
-                    name="itemEstimatedCost{{ i }}"
-                    min="0"
-                    step="10"
-                    class="form-input budget-input"
-                    placeholder="0"
-                    aria-label="Estimated cost"
+                    type="text"
+                    [(ngModel)]="item.location"
+                    name="itemLocation{{ i }}"
+                    class="form-input"
+                    placeholder="e.g., Lalbagh, Old Dhaka"
+                    aria-label="e.g., Lalbagh, Old Dhaka"
+                  />
+                </div>
+                <!-- Category -->
+                <div class="form-group">
+                  <label class="form-label">Category</label>
+                  <select
+                    [(ngModel)]="item.category"
+                    name="itemCategory{{ i }}"
+                    class="form-input"
+                    aria-label="Category"
+                  >
+                    <option value="activity">Activity</option>
+                    <option value="accommodation">Accommodation</option>
+                    <option value="transportation">Transportation</option>
+                    <option value="food">Food & Dining</option>
+                    <option value="sightseeing">Sightseeing</option>
+                    <option value="shopping">Shopping</option>
+                    <option value="other">Other</option>
+                  </select>
+                </div>
+                <!-- Start Time -->
+                <div class="form-group">
+                  <label class="form-label">Start Time</label>
+                  <input
+                    type="time"
+                    [(ngModel)]="item.startTime"
+                    name="itemStartTime{{ i }}"
+                    class="form-input"
+                    aria-label="Start time"
+                  />
+                </div>
+                <!-- End Time -->
+                <div class="form-group">
+                  <label class="form-label">End Time</label>
+                  <input
+                    type="time"
+                    [(ngModel)]="item.endTime"
+                    name="itemEndTime{{ i }}"
+                    class="form-input"
+                    aria-label="End time"
+                  />
+                </div>
+                <!-- Estimated Cost -->
+                <div class="form-group">
+                  <label class="form-label">Estimated Cost (BDT)</label>
+                  <div class="budget-input-wrapper">
+                    <span class="budget-symbol">৳</span>
+                    <input
+                      type="number"
+                      [(ngModel)]="item.estimatedCost"
+                      name="itemEstimatedCost{{ i }}"
+                      min="0"
+                      step="10"
+                      class="form-input budget-input"
+                      placeholder="0"
+                      aria-label="Estimated cost"
+                    />
+                  </div>
+                </div>
+                <!-- Notes -->
+                <div class="form-group">
+                  <label class="form-label">Notes</label>
+                  <input
+                    type="text"
+                    [(ngModel)]="item.notes"
+                    name="itemNotes{{ i }}"
+                    class="form-input"
+                    placeholder="Any special notes or tips..."
+                    aria-label="Any special notes or tips..."
                   />
                 </div>
               </div>
-
-              <!-- Notes -->
-              <div class="form-group">
-                <label class="form-label">Notes</label>
-                <input
-                  type="text"
-                  [(ngModel)]="item.notes"
-                  name="itemNotes{{ i }}"
-                  class="form-input"
-                  placeholder="Any special notes or tips..."
-                  aria-label="Any special notes or tips..."
-                />
-              </div>
             </div>
           </div>
-        </div>
+        }
       </div>
 
       <!-- Submit Section -->
@@ -470,20 +475,21 @@
               Cancel
             </button>
             <button type="submit" [disabled]="loading || !itineraryForm.form.valid" class="modern-btn primary">
-              <svg
-                *ngIf="loading"
-                class="btn-icon loading-spinner"
-                xmlns="http://www.w3.org/2000/svg"
-                fill="none"
-                viewBox="0 0 24 24"
-              >
-                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                <path
-                  class="opacity-75"
-                  fill="currentColor"
-                  d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-                ></path>
-              </svg>
+              @if (loading) {
+                <svg
+                  class="btn-icon loading-spinner"
+                  xmlns="http://www.w3.org/2000/svg"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                >
+                  <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                  <path
+                    class="opacity-75"
+                    fill="currentColor"
+                    d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                  ></path>
+                </svg>
+              }
               {{ loading ? 'Creating...' : 'Create Itinerary' }}
             </button>
           </div>
@@ -491,22 +497,24 @@
       </div>
 
       <!-- Error Message -->
-      <div *ngIf="error" class="error-message">
-        <div class="error-icon">
-          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="2"
-              d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
-            ></path>
-          </svg>
+      @if (error) {
+        <div class="error-message">
+          <div class="error-icon">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+              ></path>
+            </svg>
+          </div>
+          <div class="error-content">
+            <h3>Error</h3>
+            <p>{{ error }}</p>
+          </div>
         </div>
-        <div class="error-content">
-          <h3>Error</h3>
-          <p>{{ error }}</p>
-        </div>
-      </div>
+      }
     </form>
   </div>
 </div>

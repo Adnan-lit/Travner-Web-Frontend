@@ -2,7 +2,7 @@ import { logger } from '../../../core/logging/logger';
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit, OnDestroy, inject } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
-import { NgIf, NgFor, NgClass, NgOptimizedImage } from '@angular/common';
+import { NgClass, NgOptimizedImage } from '@angular/common';
 import { Subscription } from 'rxjs';
 import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
 import { Product, ProductSearchParams } from '../../../models/marketplace.model';
@@ -15,7 +15,7 @@ import { CartSummaryComponent } from '../cart-summary/cart-summary.component';
   selector: 'app-product-list',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ReactiveFormsModule, NgIf, NgFor, NgClass, NgOptimizedImage, CartSummaryComponent],
+  imports: [ReactiveFormsModule, NgClass, NgOptimizedImage, CartSummaryComponent],
   template: `
     <div class="product-list-container">
       <!-- Cart Summary Widget -->
@@ -42,136 +42,147 @@ import { CartSummaryComponent } from '../cart-summary/cart-summary.component';
                   class="category-select"
                 >
                   <option value="">All Categories</option>
-                  <option *ngFor="let category of categories; trackBy: trackByCategory" [value]="category">
-                    {{ category.charAt(0).toUpperCase() + category.slice(1) }}
-                  </option>
+                  @for (category of categories; track trackByCategory($index, category)) {
+                    <option [value]="category">
+                      {{ category.charAt(0).toUpperCase() + category.slice(1) }}
+                    </option>
+                  }
                 </select>
               </div>
 
-              <button *ngIf="currentQuery || currentCategory" (click)="clearFilters()" class="clear-filters-button">
-                <i class="fas fa-times"></i> Clear Filters
-              </button>
+              @if (currentQuery || currentCategory) {
+                <button (click)="clearFilters()" class="clear-filters-button">
+                  <i class="fas fa-times"></i> Clear Filters
+                </button>
+              }
             </div>
           </form>
         </div>
       </div>
 
       <!-- Loading State -->
-      <div *ngIf="loading" class="loading-container">
-        <div class="spinner"></div>
-        <p>Loading products...</p>
-      </div>
+      @if (loading) {
+        <div class="loading-container">
+          <div class="spinner"></div>
+          <p>Loading products...</p>
+        </div>
+      }
 
       <!-- Error State -->
-      <div *ngIf="error && !loading" class="error-container">
-        <i class="fas fa-exclamation-triangle"></i>
-        <p>{{ error }}</p>
-        <button (click)="loadProducts()" class="retry-button">Try Again</button>
-      </div>
+      @if (error && !loading) {
+        <div class="error-container">
+          <i class="fas fa-exclamation-triangle"></i>
+          <p>{{ error }}</p>
+          <button (click)="loadProducts()" class="retry-button">Try Again</button>
+        </div>
+      }
 
       <!-- Products Grid -->
-      <div *ngIf="!loading && !error" class="products-grid">
-        <div *ngIf="products && products.length > 0" class="grid">
-          <div
-            *ngFor="let product of products; trackBy: trackByProductId"
-            class="product-card"
-            [ngClass]="getStockClass(product.stockQuantity)"
-          >
-            <div class="product-image-container">
-              <img
-                [ngSrc]="getProductImage(product)"
-                [alt]="product.name"
-                class="product-image"
-                fill
-                disableOptimizedSrcset
-                (error)="handleImageError($event)"
-              />
-              <div *ngIf="product.stockQuantity === 0" class="out-of-stock-overlay">
-                <span>Out of Stock</span>
-              </div>
-            </div>
-
-            <div class="product-info">
-              <h3 class="product-title">{{ product.name }}</h3>
-              <p class="product-description">
-                {{
-                  product.description && product.description.length > 100
-                    ? product.description.substring(0, 100) + '...'
-                    : product.description || ''
-                }}
-              </p>
-
-              <div class="product-meta">
-                <span class="product-category">{{ product.category }}</span>
-                <span class="product-stock" [class]="getStockClass(product.stockQuantity)">
-                  {{ getStockStatus(product.stockQuantity) }}
-                </span>
-              </div>
-
-              <div class="product-footer">
-                <span class="product-price">{{ formatPrice(product.price) }}</span>
-                <div class="product-actions">
-                  <button
-                    *ngIf="product.stockQuantity > 0"
-                    (click)="viewProductDetails(product.id)"
-                    class="view-details-button"
-                  >
-                    View Details
-                  </button>
-                  <button
-                    *ngIf="product.stockQuantity > 0"
-                    (click)="addToCart(product)"
-                    class="add-to-cart-button"
-                    [disabled]="isAddingToCart"
-                  >
-                    <i class="fas fa-shopping-cart"></i>
-                    <span *ngIf="!isAddingToCart">Add to Cart</span>
-                    <span *ngIf="isAddingToCart">Adding...</span>
-                  </button>
+      @if (!loading && !error) {
+        <div class="products-grid">
+          @if (products && products.length > 0) {
+            <div class="grid">
+              @for (product of products; track trackByProductId($index, product)) {
+                <div class="product-card" [ngClass]="getStockClass(product.stockQuantity)">
+                  <div class="product-image-container">
+                    <img
+                      [ngSrc]="getProductImage(product)"
+                      [alt]="product.name"
+                      class="product-image"
+                      fill
+                      disableOptimizedSrcset
+                      (error)="handleImageError($event)"
+                    />
+                    @if (product.stockQuantity === 0) {
+                      <div class="out-of-stock-overlay">
+                        <span>Out of Stock</span>
+                      </div>
+                    }
+                  </div>
+                  <div class="product-info">
+                    <h3 class="product-title">{{ product.name }}</h3>
+                    <p class="product-description">
+                      {{
+                        product.description && product.description.length > 100
+                          ? product.description.substring(0, 100) + '...'
+                          : product.description || ''
+                      }}
+                    </p>
+                    <div class="product-meta">
+                      <span class="product-category">{{ product.category }}</span>
+                      <span class="product-stock" [class]="getStockClass(product.stockQuantity)">
+                        {{ getStockStatus(product.stockQuantity) }}
+                      </span>
+                    </div>
+                    <div class="product-footer">
+                      <span class="product-price">{{ formatPrice(product.price) }}</span>
+                      <div class="product-actions">
+                        @if (product.stockQuantity > 0) {
+                          <button (click)="viewProductDetails(product.id)" class="view-details-button">
+                            View Details
+                          </button>
+                        }
+                        @if (product.stockQuantity > 0) {
+                          <button (click)="addToCart(product)" class="add-to-cart-button" [disabled]="isAddingToCart">
+                            <i class="fas fa-shopping-cart"></i>
+                            @if (!isAddingToCart) {
+                              <span>Add to Cart</span>
+                            }
+                            @if (isAddingToCart) {
+                              <span>Adding...</span>
+                            }
+                          </button>
+                        }
+                      </div>
+                    </div>
+                  </div>
                 </div>
-              </div>
+              }
             </div>
-          </div>
+          }
+          <!-- No Products State -->
+          @if (!products || products.length === 0) {
+            <div class="no-products">
+              <i class="fas fa-box-open"></i>
+              <h3>No products found</h3>
+              @if (currentQuery || currentCategory) {
+                <p>Try adjusting your search or filters.</p>
+              }
+              @if (!currentQuery && !currentCategory) {
+                <p>Check back later for new products.</p>
+              }
+            </div>
+          }
         </div>
-
-        <!-- No Products State -->
-        <div *ngIf="!products || products.length === 0" class="no-products">
-          <i class="fas fa-box-open"></i>
-          <h3>No products found</h3>
-          <p *ngIf="currentQuery || currentCategory">Try adjusting your search or filters.</p>
-          <p *ngIf="!currentQuery && !currentCategory">Check back later for new products.</p>
-        </div>
-      </div>
+      }
 
       <!-- Pagination -->
-      <div *ngIf="!loading && !error" class="pagination">
-        <div *ngIf="totalPages > 1">
-          <div class="pagination-container">
-            <button
-              *ngIf="currentPage > 0"
-              (click)="onPageChange(currentPage - 1)"
-              class="pagination-button"
-              [disabled]="loading"
-            >
-              <i class="fas fa-chevron-left"></i> Previous
-            </button>
-
-            <div class="pagination-info">
-              Page {{ currentPage + 1 }} of {{ totalPages }}
-              <span *ngIf="totalElements > 0">({{ totalElements }} products)</span>
+      @if (!loading && !error) {
+        <div class="pagination">
+          @if (totalPages > 1) {
+            <div>
+              <div class="pagination-container">
+                @if (currentPage > 0) {
+                  <button (click)="onPageChange(currentPage - 1)" class="pagination-button" [disabled]="loading">
+                    <i class="fas fa-chevron-left"></i> Previous
+                  </button>
+                }
+                <div class="pagination-info">
+                  Page {{ currentPage + 1 }} of {{ totalPages }}
+                  @if (totalElements > 0) {
+                    <span>({{ totalElements }} products)</span>
+                  }
+                </div>
+                @if (currentPage < totalPages - 1) {
+                  <button (click)="onPageChange(currentPage + 1)" class="pagination-button" [disabled]="loading">
+                    Next <i class="fas fa-chevron-right"></i>
+                  </button>
+                }
+              </div>
             </div>
-
-            <button
-              *ngIf="currentPage < totalPages - 1"
-              (click)="onPageChange(currentPage + 1)"
-              class="pagination-button"
-              [disabled]="loading"
-            >
-              Next <i class="fas fa-chevron-right"></i>
-            </button>
-          </div>
+          }
         </div>
-      </div>
+      }
     </div>
   `,
   styleUrls: ['./product-list.component.css'],

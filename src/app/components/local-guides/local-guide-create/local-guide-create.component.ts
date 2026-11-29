@@ -1,5 +1,5 @@
 import { Component, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
@@ -11,7 +11,7 @@ const CREATE_ERROR = 'Could not create the local guide. Please try again.';
 @Component({
   selector: 'app-local-guide-create',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterLink],
+  imports: [ReactiveFormsModule, RouterLink],
   templateUrl: './local-guide-create.component.html',
   styleUrls: ['./local-guide-create.component.css'],
 })

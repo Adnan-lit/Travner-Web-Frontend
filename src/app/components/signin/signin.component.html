@@ -32,23 +32,29 @@
       </div>
 
       <!-- Messages -->
-      <div class="message-container" *ngIf="successMessage || errorMessage">
-        <div class="success-message" *ngIf="successMessage" role="alert">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
-            <polyline points="22 4 12 14.01 9 11.01"></polyline>
-          </svg>
-          {{ successMessage }}
+      @if (successMessage || errorMessage) {
+        <div class="message-container">
+          @if (successMessage) {
+            <div class="success-message" role="alert">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                <polyline points="22 4 12 14.01 9 11.01"></polyline>
+              </svg>
+              {{ successMessage }}
+            </div>
+          }
+          @if (errorMessage) {
+            <div class="error-message" role="alert">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="12" y1="8" x2="12" y2="12"></line>
+                <line x1="12" y1="16" x2="12.01" y2="16"></line>
+              </svg>
+              {{ errorMessage }}
+            </div>
+          }
         </div>
-        <div class="error-message" *ngIf="errorMessage" role="alert">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <circle cx="12" cy="12" r="10"></circle>
-            <line x1="12" y1="8" x2="12" y2="12"></line>
-            <line x1="12" y1="16" x2="12.01" y2="16"></line>
-          </svg>
-          {{ errorMessage }}
-        </div>
-      </div>
+      }
 
       <!-- Sign In Form -->
       <form class="signin-form" [formGroup]="signinForm" (ngSubmit)="onSubmit()">
@@ -73,10 +79,16 @@
               </svg>
             </div>
           </div>
-          <div class="form-error" *ngIf="username?.invalid && (username?.dirty || username?.touched)">
-            <span *ngIf="username?.errors?.['required']">Username is required</span>
-            <span *ngIf="username?.errors?.['minlength']">Username must be at least 3 characters</span>
-          </div>
+          @if (username?.invalid && (username?.dirty || username?.touched)) {
+            <div class="form-error">
+              @if (username?.errors?.['required']) {
+                <span>Username is required</span>
+              }
+              @if (username?.errors?.['minlength']) {
+                <span>Username must be at least 3 characters</span>
+              }
+            </div>
+          }
         </div>
 
         <!-- Password Field -->
@@ -105,22 +117,32 @@
               (click)="togglePassword()"
               [attr.aria-label]="showPassword ? 'Hide password' : 'Show password'"
             >
-              <svg *ngIf="!showPassword" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-                <circle cx="12" cy="12" r="3"></circle>
-              </svg>
-              <svg *ngIf="showPassword" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path
-                  d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"
-                ></path>
-                <line x1="1" y1="1" x2="23" y2="23"></line>
-              </svg>
+              @if (!showPassword) {
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                  <circle cx="12" cy="12" r="3"></circle>
+                </svg>
+              }
+              @if (showPassword) {
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path
+                    d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"
+                  ></path>
+                  <line x1="1" y1="1" x2="23" y2="23"></line>
+                </svg>
+              }
             </button>
           </div>
-          <div class="form-error" *ngIf="password?.invalid && (password?.dirty || password?.touched)">
-            <span *ngIf="password?.errors?.['required']">Password is required</span>
-            <span *ngIf="password?.errors?.['minlength']">Password must be at least 6 characters</span>
-          </div>
+          @if (password?.invalid && (password?.dirty || password?.touched)) {
+            <div class="form-error">
+              @if (password?.errors?.['required']) {
+                <span>Password is required</span>
+              }
+              @if (password?.errors?.['minlength']) {
+                <span>Password must be at least 6 characters</span>
+              }
+            </div>
+          }
         </div>
 
         <!-- Form Options -->
@@ -139,24 +161,23 @@
           [disabled]="signinForm.invalid || isLoading"
           [class.loading]="isLoading"
         >
-          <ng-container *ngIf="!isLoading; else spinnerTpl">
+          @if (!isLoading) {
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path>
               <polyline points="10 17 15 12 10 7"></polyline>
               <line x1="15" y1="12" x2="3" y2="12"></line>
             </svg>
             Sign In
-          </ng-container>
+          } @else {
+            <span class="btn-spinner">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10" stroke-opacity="0.25" />
+                <path d="M22 12a10 10 0 0 1-10 10" />
+              </svg>
+              Signing in...
+            </span>
+          }
         </button>
-        <ng-template #spinnerTpl>
-          <span class="btn-spinner">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <circle cx="12" cy="12" r="10" stroke-opacity="0.25" />
-              <path d="M22 12a10 10 0 0 1-10 10" />
-            </svg>
-            Signing in...
-          </span>
-        </ng-template>
       </form>
 
       <!-- Footer -->

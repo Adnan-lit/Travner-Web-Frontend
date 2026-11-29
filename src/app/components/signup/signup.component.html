@@ -32,23 +32,29 @@
       </div>
 
       <!-- Messages -->
-      <div class="message-container" *ngIf="successMessage || errorMessage">
-        <div class="success-message" *ngIf="successMessage" role="alert">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
-            <polyline points="22 4 12 14.01 9 11.01"></polyline>
-          </svg>
-          {{ successMessage }}
+      @if (successMessage || errorMessage) {
+        <div class="message-container">
+          @if (successMessage) {
+            <div class="success-message" role="alert">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                <polyline points="22 4 12 14.01 9 11.01"></polyline>
+              </svg>
+              {{ successMessage }}
+            </div>
+          }
+          @if (errorMessage) {
+            <div class="error-message" role="alert">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="12" y1="8" x2="12" y2="12"></line>
+                <line x1="12" y1="16" x2="12.01" y2="16"></line>
+              </svg>
+              {{ errorMessage }}
+            </div>
+          }
         </div>
-        <div class="error-message" *ngIf="errorMessage" role="alert">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <circle cx="12" cy="12" r="10"></circle>
-            <line x1="12" y1="8" x2="12" y2="12"></line>
-            <line x1="12" y1="16" x2="12.01" y2="16"></line>
-          </svg>
-          {{ errorMessage }}
-        </div>
-      </div>
+      }
 
       <!-- Sign Up Form -->
       <form class="signup-form" [formGroup]="signupForm" (ngSubmit)="onSubmit()">
@@ -73,10 +79,16 @@
               </svg>
             </div>
           </div>
-          <div class="form-error" *ngIf="userName?.invalid && (userName?.dirty || userName?.touched)">
-            <span *ngIf="userName?.errors?.['required']">Username is required</span>
-            <span *ngIf="userName?.errors?.['minlength']">Username must be at least 3 characters</span>
-          </div>
+          @if (userName?.invalid && (userName?.dirty || userName?.touched)) {
+            <div class="form-error">
+              @if (userName?.errors?.['required']) {
+                <span>Username is required</span>
+              }
+              @if (userName?.errors?.['minlength']) {
+                <span>Username must be at least 3 characters</span>
+              }
+            </div>
+          }
         </div>
 
         <!-- Name Fields Row -->
@@ -93,10 +105,16 @@
               aria-required="true"
               [attr.aria-invalid]="firstName?.invalid ? 'true' : 'false'"
             />
-            <div class="form-error" *ngIf="firstName?.invalid && (firstName?.dirty || firstName?.touched)">
-              <span *ngIf="firstName?.errors?.['required']">First name is required</span>
-              <span *ngIf="firstName?.errors?.['minlength']">First name must be at least 2 characters</span>
-            </div>
+            @if (firstName?.invalid && (firstName?.dirty || firstName?.touched)) {
+              <div class="form-error">
+                @if (firstName?.errors?.['required']) {
+                  <span>First name is required</span>
+                }
+                @if (firstName?.errors?.['minlength']) {
+                  <span>First name must be at least 2 characters</span>
+                }
+              </div>
+            }
           </div>
 
           <div class="form-group">
@@ -111,10 +129,16 @@
               aria-required="true"
               [attr.aria-invalid]="lastName?.invalid ? 'true' : 'false'"
             />
-            <div class="form-error" *ngIf="lastName?.invalid && (lastName?.dirty || lastName?.touched)">
-              <span *ngIf="lastName?.errors?.['required']">Last name is required</span>
-              <span *ngIf="lastName?.errors?.['minlength']">Last name must be at least 2 characters</span>
-            </div>
+            @if (lastName?.invalid && (lastName?.dirty || lastName?.touched)) {
+              <div class="form-error">
+                @if (lastName?.errors?.['required']) {
+                  <span>Last name is required</span>
+                }
+                @if (lastName?.errors?.['minlength']) {
+                  <span>Last name must be at least 2 characters</span>
+                }
+              </div>
+            }
           </div>
         </div>
 
@@ -139,10 +163,16 @@
               </svg>
             </div>
           </div>
-          <div class="form-error" *ngIf="email?.invalid && (email?.dirty || email?.touched)">
-            <span *ngIf="email?.errors?.['required']">Email is required</span>
-            <span *ngIf="email?.errors?.['email']">Please enter a valid email</span>
-          </div>
+          @if (email?.invalid && (email?.dirty || email?.touched)) {
+            <div class="form-error">
+              @if (email?.errors?.['required']) {
+                <span>Email is required</span>
+              }
+              @if (email?.errors?.['email']) {
+                <span>Please enter a valid email</span>
+              }
+            </div>
+          }
         </div>
 
         <!-- Password Field -->
@@ -171,16 +201,20 @@
               (click)="togglePassword()"
               [attr.aria-label]="showPassword ? 'Hide password' : 'Show password'"
             >
-              <svg *ngIf="!showPassword" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-                <circle cx="12" cy="12" r="3"></circle>
-              </svg>
-              <svg *ngIf="showPassword" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path
-                  d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"
-                ></path>
-                <line x1="1" y1="1" x2="23" y2="23"></line>
-              </svg>
+              @if (!showPassword) {
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                  <circle cx="12" cy="12" r="3"></circle>
+                </svg>
+              }
+              @if (showPassword) {
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path
+                    d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"
+                  ></path>
+                  <line x1="1" y1="1" x2="23" y2="23"></line>
+                </svg>
+              }
             </button>
           </div>
           <button
@@ -196,38 +230,46 @@
             </svg>
             Password Tips
           </button>
-          <div class="password-hints" *ngIf="showHints" id="pw-hints">
-            <ul>
-              <li>
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <path d="M20 6L9 17l-5-5" />
-                </svg>
-                Use at least 8 characters (more is better)
-              </li>
-              <li>
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <path d="M20 6L9 17l-5-5" />
-                </svg>
-                Mix upper & lower case letters
-              </li>
-              <li>
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <path d="M20 6L9 17l-5-5" />
-                </svg>
-                Include numbers (0-9)
-              </li>
-              <li>
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <path d="M20 6L9 17l-5-5" />
-                </svg>
-                Add symbols (!&#64;#$%)
-              </li>
-            </ul>
-          </div>
-          <div class="form-error" *ngIf="password?.invalid && (password?.dirty || password?.touched)">
-            <span *ngIf="password?.errors?.['required']">Password is required</span>
-            <span *ngIf="password?.errors?.['minlength']">Password must be at least 6 characters</span>
-          </div>
+          @if (showHints) {
+            <div class="password-hints" id="pw-hints">
+              <ul>
+                <li>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M20 6L9 17l-5-5" />
+                  </svg>
+                  Use at least 8 characters (more is better)
+                </li>
+                <li>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M20 6L9 17l-5-5" />
+                  </svg>
+                  Mix upper & lower case letters
+                </li>
+                <li>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M20 6L9 17l-5-5" />
+                  </svg>
+                  Include numbers (0-9)
+                </li>
+                <li>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M20 6L9 17l-5-5" />
+                  </svg>
+                  Add symbols (!&#64;#$%)
+                </li>
+              </ul>
+            </div>
+          }
+          @if (password?.invalid && (password?.dirty || password?.touched)) {
+            <div class="form-error">
+              @if (password?.errors?.['required']) {
+                <span>Password is required</span>
+              }
+              @if (password?.errors?.['minlength']) {
+                <span>Password must be at least 6 characters</span>
+              }
+            </div>
+          }
         </div>
 
         <!-- Confirm Password Field -->
@@ -256,25 +298,32 @@
               (click)="toggleConfirmPassword()"
               [attr.aria-label]="showConfirmPassword ? 'Hide password' : 'Show password'"
             >
-              <svg *ngIf="!showConfirmPassword" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-                <circle cx="12" cy="12" r="3"></circle>
-              </svg>
-              <svg *ngIf="showConfirmPassword" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path
-                  d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"
-                ></path>
-                <line x1="1" y1="1" x2="23" y2="23"></line>
-              </svg>
+              @if (!showConfirmPassword) {
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                  <circle cx="12" cy="12" r="3"></circle>
+                </svg>
+              }
+              @if (showConfirmPassword) {
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path
+                    d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"
+                  ></path>
+                  <line x1="1" y1="1" x2="23" y2="23"></line>
+                </svg>
+              }
             </button>
           </div>
-          <div
-            class="form-error"
-            *ngIf="confirmPassword?.invalid && (confirmPassword?.dirty || confirmPassword?.touched)"
-          >
-            <span *ngIf="confirmPassword?.errors?.['required']">Please confirm your password</span>
-            <span *ngIf="confirmPassword?.errors?.['passwordMismatch']">Passwords do not match</span>
-          </div>
+          @if (confirmPassword?.invalid && (confirmPassword?.dirty || confirmPassword?.touched)) {
+            <div class="form-error">
+              @if (confirmPassword?.errors?.['required']) {
+                <span>Please confirm your password</span>
+              }
+              @if (confirmPassword?.errors?.['passwordMismatch']) {
+                <span>Passwords do not match</span>
+              }
+            </div>
+          }
         </div>
 
         <!-- Terms and Newsletter -->
@@ -285,9 +334,13 @@
             I agree to the <a href="#" class="terms-link">Terms of Service</a> and
             <a href="#" class="terms-link">Privacy Policy</a>
           </label>
-          <div class="form-error" *ngIf="acceptTerms?.invalid && (acceptTerms?.dirty || acceptTerms?.touched)">
-            <span *ngIf="acceptTerms?.errors?.['required']">You must accept the terms and conditions</span>
-          </div>
+          @if (acceptTerms?.invalid && (acceptTerms?.dirty || acceptTerms?.touched)) {
+            <div class="form-error">
+              @if (acceptTerms?.errors?.['required']) {
+                <span>You must accept the terms and conditions</span>
+              }
+            </div>
+          }
         </div>
 
         <div class="form-group">
@@ -350,23 +403,22 @@
           [disabled]="signupForm.invalid || isLoading"
           [class.loading]="isLoading"
         >
-          <ng-container *ngIf="!isLoading; else createSpinner">
+          @if (!isLoading) {
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
               <circle cx="12" cy="7" r="4" />
             </svg>
             Create Account
-          </ng-container>
+          } @else {
+            <span class="btn-spinner">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10" stroke-opacity="0.25" />
+                <path d="M22 12a10 10 0 0 1-10 10" />
+              </svg>
+              Creating account...
+            </span>
+          }
         </button>
-        <ng-template #createSpinner>
-          <span class="btn-spinner">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <circle cx="12" cy="12" r="10" stroke-opacity="0.25" />
-              <path d="M22 12a10 10 0 0 1-10 10" />
-            </svg>
-            Creating account...
-          </span>
-        </ng-template>
       </form>
 
       <!-- Footer -->

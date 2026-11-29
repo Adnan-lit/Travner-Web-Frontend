@@ -1,6 +1,6 @@
 import { logger } from '../../../core/logging/logger';
 import { Component, OnInit, DestroyRef, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { FormsModule, ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 
@@ -13,7 +13,7 @@ import { MediaUploadComponent } from '../../media/media-upload/media-upload.comp
 @Component({
   selector: 'app-post-create',
   standalone: true,
-  imports: [CommonModule, FormsModule, ReactiveFormsModule, MediaUploadComponent],
+  imports: [FormsModule, ReactiveFormsModule, MediaUploadComponent],
   template: `
     <div class="post-create-container">
       <div class="post-create-header">
@@ -33,11 +33,19 @@ import { MediaUploadComponent } from '../../media/media-upload/media-upload.comp
             placeholder="Enter a compelling title for your post"
             [class.error]="postForm.get('title')?.invalid && postForm.get('title')?.touched"
           />
-          <div class="form-error" *ngIf="postForm.get('title')?.invalid && postForm.get('title')?.touched">
-            <span *ngIf="postForm.get('title')?.errors?.['required']">Title is required</span>
-            <span *ngIf="postForm.get('title')?.errors?.['minlength']">Title must be at least 3 characters</span>
-            <span *ngIf="postForm.get('title')?.errors?.['maxlength']">Title must be less than 100 characters</span>
-          </div>
+          @if (postForm.get('title')?.invalid && postForm.get('title')?.touched) {
+            <div class="form-error">
+              @if (postForm.get('title')?.errors?.['required']) {
+                <span>Title is required</span>
+              }
+              @if (postForm.get('title')?.errors?.['minlength']) {
+                <span>Title must be at least 3 characters</span>
+              }
+              @if (postForm.get('title')?.errors?.['maxlength']) {
+                <span>Title must be less than 100 characters</span>
+              }
+            </div>
+          }
         </div>
 
         <!-- Content Field -->
@@ -51,10 +59,16 @@ import { MediaUploadComponent } from '../../media/media-upload/media-upload.comp
             rows="6"
             [class.error]="postForm.get('content')?.invalid && postForm.get('content')?.touched"
           ></textarea>
-          <div class="form-error" *ngIf="postForm.get('content')?.invalid && postForm.get('content')?.touched">
-            <span *ngIf="postForm.get('content')?.errors?.['required']">Content is required</span>
-            <span *ngIf="postForm.get('content')?.errors?.['minlength']">Content must be at least 10 characters</span>
-          </div>
+          @if (postForm.get('content')?.invalid && postForm.get('content')?.touched) {
+            <div class="form-error">
+              @if (postForm.get('content')?.errors?.['required']) {
+                <span>Content is required</span>
+              }
+              @if (postForm.get('content')?.errors?.['minlength']) {
+                <span>Content must be at least 10 characters</span>
+              }
+            </div>
+          }
         </div>
 
         <!-- Location Field -->
@@ -98,27 +112,33 @@ import { MediaUploadComponent } from '../../media/media-upload/media-upload.comp
         <div class="form-actions">
           <button type="button" class="btn btn-secondary" (click)="onCancel()" [disabled]="isSubmitting">Cancel</button>
           <button type="submit" class="btn btn-primary" [disabled]="postForm.invalid || isSubmitting">
-            <span *ngIf="!isSubmitting">Create Post</span>
-            <span *ngIf="isSubmitting" class="loading">
-              <svg class="spinner" width="16" height="16" viewBox="0 0 24 24">
-                <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" fill="none" opacity="0.25" />
-                <path d="M12 2a10 10 0 0 1 10 10" stroke="currentColor" stroke-width="4" fill="none" />
-              </svg>
-              Creating...
-            </span>
+            @if (!isSubmitting) {
+              <span>Create Post</span>
+            }
+            @if (isSubmitting) {
+              <span class="loading">
+                <svg class="spinner" width="16" height="16" viewBox="0 0 24 24">
+                  <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" fill="none" opacity="0.25" />
+                  <path d="M12 2a10 10 0 0 1 10 10" stroke="currentColor" stroke-width="4" fill="none" />
+                </svg>
+                Creating...
+              </span>
+            }
           </button>
         </div>
       </form>
 
       <!-- Error Message -->
-      <div class="error-message" *ngIf="errorMessage">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <circle cx="12" cy="12" r="10"></circle>
-          <line x1="15" y1="9" x2="9" y2="15"></line>
-          <line x1="9" y1="9" x2="15" y2="15"></line>
-        </svg>
-        {{ errorMessage }}
-      </div>
+      @if (errorMessage) {
+        <div class="error-message">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="15" y1="9" x2="9" y2="15"></line>
+            <line x1="9" y1="9" x2="15" y2="15"></line>
+          </svg>
+          {{ errorMessage }}
+        </div>
+      }
     </div>
   `,
   styleUrls: ['./post-create.component.css'],

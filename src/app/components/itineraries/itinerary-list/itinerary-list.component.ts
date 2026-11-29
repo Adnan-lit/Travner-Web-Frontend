@@ -1,6 +1,6 @@
 import { logger } from '../../../core/logging/logger';
 import { Component, OnInit, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { ItineraryService } from '../../../services/itinerary.service';
@@ -9,7 +9,7 @@ import { Itinerary, ItinerarySearchParams } from '../../../models/location.model
 @Component({
   selector: 'app-itinerary-list',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [FormsModule],
   templateUrl: './itinerary-list.component.html',
   styleUrls: ['./itinerary-list.component.css'],
 })

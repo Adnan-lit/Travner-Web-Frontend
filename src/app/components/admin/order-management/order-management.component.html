@@ -155,25 +155,27 @@
   </div>
 
   <!-- Bulk Actions -->
-  <div class="bulk-actions" *ngIf="showBulkActions">
-    <div class="bulk-actions-content">
-      <span class="selected-count">{{ selectedOrders.size }} orders selected</span>
-      <div class="bulk-buttons">
-        <button class="btn btn-sm btn-primary" (click)="bulkAction('mark_shipped')">
-          <i class="fas fa-truck"></i>
-          Mark as Shipped
-        </button>
-        <button class="btn btn-sm btn-danger" (click)="bulkAction('cancel')">
-          <i class="fas fa-times"></i>
-          Cancel
-        </button>
-        <button class="btn btn-sm btn-outline" (click)="selectedOrders.clear(); showBulkActions = false">
-          <i class="fas fa-times"></i>
-          Cancel
-        </button>
+  @if (showBulkActions) {
+    <div class="bulk-actions">
+      <div class="bulk-actions-content">
+        <span class="selected-count">{{ selectedOrders.size }} orders selected</span>
+        <div class="bulk-buttons">
+          <button class="btn btn-sm btn-primary" (click)="bulkAction('mark_shipped')">
+            <i class="fas fa-truck"></i>
+            Mark as Shipped
+          </button>
+          <button class="btn btn-sm btn-danger" (click)="bulkAction('cancel')">
+            <i class="fas fa-times"></i>
+            Cancel
+          </button>
+          <button class="btn btn-sm btn-outline" (click)="selectedOrders.clear(); showBulkActions = false">
+            <i class="fas fa-times"></i>
+            Cancel
+          </button>
+        </div>
       </div>
     </div>
-  </div>
+  }
 
   <!-- Orders Table -->
   <div class="table-container">
@@ -200,196 +202,216 @@
         </tr>
       </thead>
       <tbody>
-        <tr *ngFor="let order of orders" class="order-row">
-          <td class="checkbox-column">
-            <input
-              type="checkbox"
-              [checked]="selectedOrders.has(order.id)"
-              aria-label="Select order"
-              (change)="toggleOrderSelection(order.id)"
-            />
-          </td>
-          <td class="order-id">
-            <strong>{{ order.id }}</strong>
-          </td>
-          <td class="customer-info">
-            <div class="customer-details">
-              <h4 class="customer-name">{{ order.customerName || order.customerInfo.fullName || 'N/A' }}</h4>
-              <p class="customer-email">{{ order.customerEmail || order.customerInfo.email || 'N/A' }}</p>
-            </div>
-          </td>
-          <td class="items-info">
-            <span class="items-count">{{ getOrderItemsSummary(order) }}</span>
-          </td>
-          <td class="amount-info">
-            <strong class="amount">{{ formatCurrency(order.totalAmount || order.amountTotal || 0) }}</strong>
-          </td>
-          <td>
-            <span class="badge" [ngClass]="getStatusBadgeClass(order.status)">
-              {{ order.status }}
-            </span>
-          </td>
-          <td>
-            <span class="badge" [ngClass]="getPaymentStatusBadgeClass(order.paymentInfo?.paymentStatus || 'PENDING')">
-              {{ order.paymentInfo?.paymentStatus || 'PENDING' }}
-            </span>
-          </td>
-          <td class="date-cell">
-            {{ formatDate(order.createdAt) }}
-          </td>
-          <td class="actions-cell">
-            <div class="action-buttons">
-              <button class="btn btn-sm btn-outline" (click)="viewOrder(order)" title="View Details">
-                <i class="fas fa-eye"></i>
-              </button>
-              <button class="btn btn-sm btn-primary" (click)="updateOrderStatus(order)" title="Update Status">
-                <i class="fas fa-edit"></i>
-              </button>
-            </div>
-          </td>
-        </tr>
+        @for (order of orders; track order) {
+          <tr class="order-row">
+            <td class="checkbox-column">
+              <input
+                type="checkbox"
+                [checked]="selectedOrders.has(order.id)"
+                aria-label="Select order"
+                (change)="toggleOrderSelection(order.id)"
+              />
+            </td>
+            <td class="order-id">
+              <strong>{{ order.id }}</strong>
+            </td>
+            <td class="customer-info">
+              <div class="customer-details">
+                <h4 class="customer-name">{{ order.customerName || order.customerInfo.fullName || 'N/A' }}</h4>
+                <p class="customer-email">{{ order.customerEmail || order.customerInfo.email || 'N/A' }}</p>
+              </div>
+            </td>
+            <td class="items-info">
+              <span class="items-count">{{ getOrderItemsSummary(order) }}</span>
+            </td>
+            <td class="amount-info">
+              <strong class="amount">{{ formatCurrency(order.totalAmount || order.amountTotal || 0) }}</strong>
+            </td>
+            <td>
+              <span class="badge" [ngClass]="getStatusBadgeClass(order.status)">
+                {{ order.status }}
+              </span>
+            </td>
+            <td>
+              <span class="badge" [ngClass]="getPaymentStatusBadgeClass(order.paymentInfo?.paymentStatus || 'PENDING')">
+                {{ order.paymentInfo?.paymentStatus || 'PENDING' }}
+              </span>
+            </td>
+            <td class="date-cell">
+              {{ formatDate(order.createdAt) }}
+            </td>
+            <td class="actions-cell">
+              <div class="action-buttons">
+                <button class="btn btn-sm btn-outline" (click)="viewOrder(order)" title="View Details">
+                  <i class="fas fa-eye"></i>
+                </button>
+                <button class="btn btn-sm btn-primary" (click)="updateOrderStatus(order)" title="Update Status">
+                  <i class="fas fa-edit"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+        }
       </tbody>
     </table>
 
     <!-- Loading State -->
-    <div class="loading-state" *ngIf="isLoading">
-      <div class="loading-content">
-        <div class="spinner"></div>
-        <p>Loading orders...</p>
+    @if (isLoading) {
+      <div class="loading-state">
+        <div class="loading-content">
+          <div class="spinner"></div>
+          <p>Loading orders...</p>
+        </div>
       </div>
-    </div>
+    }
 
     <!-- Empty State -->
-    <div class="empty-state" *ngIf="!isLoading && orders.length === 0">
-      <div class="empty-content">
-        <i class="fas fa-shopping-cart"></i>
-        <h3>No orders found</h3>
-        <p>Try adjusting your search criteria or filters</p>
+    @if (!isLoading && orders.length === 0) {
+      <div class="empty-state">
+        <div class="empty-content">
+          <i class="fas fa-shopping-cart"></i>
+          <h3>No orders found</h3>
+          <p>Try adjusting your search criteria or filters</p>
+        </div>
       </div>
-    </div>
+    }
   </div>
 </div>
 
 <!-- Order Details Modal -->
-<div class="modal-overlay" *ngIf="showOrderModal" (click)="closeModal()">
-  <div class="modal-content large" (click)="$event.stopPropagation()" *ngIf="selectedOrder">
-    <div class="modal-header">
-      <h2>Order Details - {{ selectedOrder.id }}</h2>
-      <button class="modal-close" (click)="closeModal()">
-        <i class="fas fa-times"></i>
-      </button>
-    </div>
-    <div class="modal-body">
-      <div class="order-details-grid">
-        <!-- Customer Information -->
-        <div class="detail-section">
-          <h3>Customer Information</h3>
-          <div class="detail-content">
-            <div class="detail-row">
-              <label>Name:</label>
-              <span>{{ selectedOrder.customerName || selectedOrder.customerInfo.fullName || 'N/A' }}</span>
+@if (showOrderModal) {
+  <div class="modal-overlay" (click)="closeModal()">
+    @if (selectedOrder) {
+      <div class="modal-content large" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+          <h2>Order Details - {{ selectedOrder.id }}</h2>
+          <button class="modal-close" (click)="closeModal()">
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+        <div class="modal-body">
+          <div class="order-details-grid">
+            <!-- Customer Information -->
+            <div class="detail-section">
+              <h3>Customer Information</h3>
+              <div class="detail-content">
+                <div class="detail-row">
+                  <label>Name:</label>
+                  <span>{{ selectedOrder.customerName || selectedOrder.customerInfo.fullName || 'N/A' }}</span>
+                </div>
+                <div class="detail-row">
+                  <label>Email:</label>
+                  <span>{{ selectedOrder.customerEmail || selectedOrder.customerInfo.email || 'N/A' }}</span>
+                </div>
+                @if (selectedOrder.shippingAddress || selectedOrder.customerInfo.addressLine1) {
+                  <div class="detail-row">
+                    <label>Address:</label>
+                    <span>{{ selectedOrder.shippingAddress || selectedOrder.customerInfo.addressLine1 }}</span>
+                  </div>
+                }
+              </div>
             </div>
-            <div class="detail-row">
-              <label>Email:</label>
-              <span>{{ selectedOrder.customerEmail || selectedOrder.customerInfo.email || 'N/A' }}</span>
+            <!-- Order Information -->
+            <div class="detail-section">
+              <h3>Order Information</h3>
+              <div class="detail-content">
+                <div class="detail-row">
+                  <label>Status:</label>
+                  <span class="badge" [ngClass]="getStatusBadgeClass(selectedOrder.status)">
+                    {{ selectedOrder.status }}
+                  </span>
+                </div>
+                <div class="detail-row">
+                  <label>Payment Status:</label>
+                  <span
+                    class="badge"
+                    [ngClass]="getPaymentStatusBadgeClass(selectedOrder.paymentInfo?.paymentStatus || 'PENDING')"
+                  >
+                    {{ selectedOrder.paymentInfo?.paymentStatus || 'PENDING' }}
+                  </span>
+                </div>
+                <div class="detail-row">
+                  <label>Total Amount:</label>
+                  <span class="amount">{{
+                    formatCurrency(selectedOrder.totalAmount || selectedOrder.amountTotal || 0)
+                  }}</span>
+                </div>
+                <div class="detail-row">
+                  <label>Created:</label>
+                  <span>{{ formatDate(selectedOrder.createdAt) }}</span>
+                </div>
+              </div>
             </div>
-            <div class="detail-row" *ngIf="selectedOrder.shippingAddress || selectedOrder.customerInfo.addressLine1">
-              <label>Address:</label>
-              <span>{{ selectedOrder.shippingAddress || selectedOrder.customerInfo.addressLine1 }}</span>
-            </div>
+            <!-- Order Items -->
+            @if (selectedOrder.items && selectedOrder.items.length > 0) {
+              <div class="detail-section full-width">
+                <h3>Order Items</h3>
+                <div class="items-table">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Product</th>
+                        <th>Quantity</th>
+                        <th>Price</th>
+                        <th>Total</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      @for (item of selectedOrder.items; track item) {
+                        <tr>
+                          <td>{{ item.productName || item.titleSnapshot || 'Unknown Product' }}</td>
+                          <td>{{ item.quantity }}</td>
+                          <td>{{ formatCurrency(item.price || item.unitPrice || 0) }}</td>
+                          <td>{{ formatCurrency((item.price || item.unitPrice || 0) * item.quantity) }}</td>
+                        </tr>
+                      }
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            }
           </div>
         </div>
-
-        <!-- Order Information -->
-        <div class="detail-section">
-          <h3>Order Information</h3>
-          <div class="detail-content">
-            <div class="detail-row">
-              <label>Status:</label>
-              <span class="badge" [ngClass]="getStatusBadgeClass(selectedOrder.status)">
-                {{ selectedOrder.status }}
-              </span>
-            </div>
-            <div class="detail-row">
-              <label>Payment Status:</label>
-              <span
-                class="badge"
-                [ngClass]="getPaymentStatusBadgeClass(selectedOrder.paymentInfo?.paymentStatus || 'PENDING')"
-              >
-                {{ selectedOrder.paymentInfo?.paymentStatus || 'PENDING' }}
-              </span>
-            </div>
-            <div class="detail-row">
-              <label>Total Amount:</label>
-              <span class="amount">{{
-                formatCurrency(selectedOrder.totalAmount || selectedOrder.amountTotal || 0)
-              }}</span>
-            </div>
-            <div class="detail-row">
-              <label>Created:</label>
-              <span>{{ formatDate(selectedOrder.createdAt) }}</span>
-            </div>
-          </div>
-        </div>
-
-        <!-- Order Items -->
-        <div class="detail-section full-width" *ngIf="selectedOrder.items && selectedOrder.items.length > 0">
-          <h3>Order Items</h3>
-          <div class="items-table">
-            <table>
-              <thead>
-                <tr>
-                  <th>Product</th>
-                  <th>Quantity</th>
-                  <th>Price</th>
-                  <th>Total</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr *ngFor="let item of selectedOrder.items">
-                  <td>{{ item.productName || item.titleSnapshot || 'Unknown Product' }}</td>
-                  <td>{{ item.quantity }}</td>
-                  <td>{{ formatCurrency(item.price || item.unitPrice || 0) }}</td>
-                  <td>{{ formatCurrency((item.price || item.unitPrice || 0) * item.quantity) }}</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
+        <div class="modal-footer">
+          <button class="btn btn-outline" (click)="closeModal()">Close</button>
+          <button class="btn btn-primary" (click)="updateOrderStatus(selectedOrder)">Update Status</button>
         </div>
       </div>
-    </div>
-    <div class="modal-footer">
-      <button class="btn btn-outline" (click)="closeModal()">Close</button>
-      <button class="btn btn-primary" (click)="updateOrderStatus(selectedOrder)">Update Status</button>
-    </div>
+    }
   </div>
-</div>
+}
 
 <!-- Status Update Modal -->
-<div class="modal-overlay" *ngIf="showStatusModal" (click)="closeModal()">
-  <div class="modal-content" (click)="$event.stopPropagation()" *ngIf="selectedOrder">
-    <div class="modal-header">
-      <h2>Update Order Status</h2>
-      <button class="modal-close" (click)="closeModal()">
-        <i class="fas fa-times"></i>
-      </button>
-    </div>
-    <div class="modal-body">
-      <p>
-        Update status for order <strong>{{ selectedOrder.id }}</strong>
-      </p>
-      <div class="form-group">
-        <label for="newStatus">New Status:</label>
-        <select id="newStatus" [(ngModel)]="newStatus" class="form-select">
-          <option *ngFor="let status of getStatusOptions(selectedOrder.status)" [value]="status">
-            {{ status }}
-          </option>
-        </select>
+@if (showStatusModal) {
+  <div class="modal-overlay" (click)="closeModal()">
+    @if (selectedOrder) {
+      <div class="modal-content" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+          <h2>Update Order Status</h2>
+          <button class="modal-close" (click)="closeModal()">
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+        <div class="modal-body">
+          <p>
+            Update status for order <strong>{{ selectedOrder.id }}</strong>
+          </p>
+          <div class="form-group">
+            <label for="newStatus">New Status:</label>
+            <select id="newStatus" [(ngModel)]="newStatus" class="form-select">
+              @for (status of getStatusOptions(selectedOrder.status); track status) {
+                <option [value]="status">
+                  {{ status }}
+                </option>
+              }
+            </select>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-outline" (click)="closeModal()">Cancel</button>
+          <button class="btn btn-primary" (click)="confirmStatusUpdate()">Update Status</button>
+        </div>
       </div>
-    </div>
-    <div class="modal-footer">
-      <button class="btn btn-outline" (click)="closeModal()">Cancel</button>
-      <button class="btn btn-primary" (click)="confirmStatusUpdate()">Update Status</button>
-    </div>
+    }
   </div>
-</div>
+}

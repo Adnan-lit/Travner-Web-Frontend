@@ -1,6 +1,6 @@
 import { logger } from '../../../core/logging/logger';
 import { Component, Input, Output, EventEmitter, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { Comment, CommentCreate } from '../../../models/post.model';
 import { AuthService } from '../../../services/auth.service';
@@ -8,7 +8,7 @@ import { CommentService } from '../../../services/comment.service';
 
 @Component({
   selector: 'app-comment',
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [ReactiveFormsModule],
   template: `
     <div class="comment" [class.reply]="isReply" [class.has-replies]="hasReplies">
       <div class="comment-header">
@@ -20,27 +20,32 @@ import { CommentService } from '../../../services/comment.service';
           </div>
         </div>
 
-        <div class="comment-actions" *ngIf="canModifyComment()">
-          <button class="edit-btn" (click)="startEditing()">Edit</button>
-          <button class="delete-btn" (click)="deleteComment()">Delete</button>
-        </div>
+        @if (canModifyComment()) {
+          <div class="comment-actions">
+            <button class="edit-btn" (click)="startEditing()">Edit</button>
+            <button class="delete-btn" (click)="deleteComment()">Delete</button>
+          </div>
+        }
       </div>
 
       <div class="comment-content">
         <!-- Edit Mode -->
-        <form *ngIf="isEditing" [formGroup]="commentForm" (ngSubmit)="updateComment()" class="edit-form">
-          <textarea formControlName="content" rows="3" class="form-control"></textarea>
-
-          <div class="form-actions">
-            <button type="button" class="cancel-btn" (click)="cancelEdit()">Cancel</button>
-            <button type="submit" class="save-btn" [disabled]="commentForm.invalid || updating">
-              {{ updating ? 'Updating...' : 'Update' }}
-            </button>
-          </div>
-        </form>
+        @if (isEditing) {
+          <form [formGroup]="commentForm" (ngSubmit)="updateComment()" class="edit-form">
+            <textarea formControlName="content" rows="3" class="form-control"></textarea>
+            <div class="form-actions">
+              <button type="button" class="cancel-btn" (click)="cancelEdit()">Cancel</button>
+              <button type="submit" class="save-btn" [disabled]="commentForm.invalid || updating">
+                {{ updating ? 'Updating...' : 'Update' }}
+              </button>
+            </div>
+          </form>
+        }
 
         <!-- View Mode -->
-        <p *ngIf="!isEditing">{{ comment?.content }}</p>
+        @if (!isEditing) {
+          <p>{{ comment?.content }}</p>
+        }
       </div>
 
       <div class="comment-footer">
@@ -60,35 +65,41 @@ import { CommentService } from '../../../services/comment.service';
           </button>
         </div>
 
-        <button class="reply-btn" (click)="toggleReplyForm()" *ngIf="!isReply">
-          {{ showReplyForm ? 'Cancel' : 'Reply' }}
-        </button>
+        @if (!isReply) {
+          <button class="reply-btn" (click)="toggleReplyForm()">
+            {{ showReplyForm ? 'Cancel' : 'Reply' }}
+          </button>
+        }
       </div>
 
       <!-- Reply Form -->
-      <div class="reply-form-container" *ngIf="showReplyForm && !isReply">
-        <form [formGroup]="replyForm" (ngSubmit)="submitReply()" class="reply-form">
-          <textarea formControlName="content" placeholder="Write a reply..." rows="2" class="form-control"></textarea>
-
-          <div class="form-actions">
-            <button type="submit" class="submit-btn" [disabled]="replyForm.invalid || submittingReply">
-              {{ submittingReply ? 'Posting...' : 'Post Reply' }}
-            </button>
-          </div>
-        </form>
-      </div>
+      @if (showReplyForm && !isReply) {
+        <div class="reply-form-container">
+          <form [formGroup]="replyForm" (ngSubmit)="submitReply()" class="reply-form">
+            <textarea formControlName="content" placeholder="Write a reply..." rows="2" class="form-control"></textarea>
+            <div class="form-actions">
+              <button type="submit" class="submit-btn" [disabled]="replyForm.invalid || submittingReply">
+                {{ submittingReply ? 'Posting...' : 'Post Reply' }}
+              </button>
+            </div>
+          </form>
+        </div>
+      }
 
       <!-- Nested Replies -->
-      <div class="replies" *ngIf="hasReplies">
-        <app-comment
-          *ngFor="let reply of replies"
-          [comment]="reply"
-          [postId]="postId"
-          [isReply]="true"
-          (commentUpdated)="onCommentUpdated($event)"
-          (commentDeleted)="onCommentDeleted($event)"
-        ></app-comment>
-      </div>
+      @if (hasReplies) {
+        <div class="replies">
+          @for (reply of replies; track reply) {
+            <app-comment
+              [comment]="reply"
+              [postId]="postId"
+              [isReply]="true"
+              (commentUpdated)="onCommentUpdated($event)"
+              (commentDeleted)="onCommentDeleted($event)"
+            ></app-comment>
+          }
+        </div>
+      }
     </div>
   `,
   styles: [

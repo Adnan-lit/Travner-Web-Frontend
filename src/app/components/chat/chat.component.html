@@ -30,204 +30,208 @@
 
     <!-- Conversations List -->
     <div class="conversations-list">
-      <div *ngIf="loadingConversations" class="loading">Loading conversations...</div>
+      @if (loadingConversations) {
+        <div class="loading">Loading conversations...</div>
+      }
 
-      <div *ngIf="!loadingConversations && filteredConversations.length === 0" class="no-conversations">
-        No conversations found
-      </div>
+      @if (!loadingConversations && filteredConversations.length === 0) {
+        <div class="no-conversations">No conversations found</div>
+      }
 
       <!-- itemSize 81 matches .conversation-item in chat.component.css. -->
-      <cdk-virtual-scroll-viewport
-        *ngIf="!loadingConversations && filteredConversations.length > 0"
-        class="conversations-viewport"
-        itemSize="81"
-        minBufferPx="162"
-        maxBufferPx="405"
-      >
-        <div
-          *cdkVirtualFor="let conversation of filteredConversations; trackBy: trackByConversationId"
-          class="conversation-item"
-          [class.active]="selectedConversation?.id === conversation.id"
-          (click)="selectConversation(conversation)"
-        >
-          <div class="conversation-avatar">
-            <div class="avatar-placeholder">
-              {{ getConversationTitle(conversation).charAt(0) }}
+      @if (!loadingConversations && filteredConversations.length > 0) {
+        <cdk-virtual-scroll-viewport class="conversations-viewport" itemSize="81" minBufferPx="162" maxBufferPx="405">
+          <div
+            *cdkVirtualFor="let conversation of filteredConversations; trackBy: trackByConversationId"
+            class="conversation-item"
+            [class.active]="selectedConversation?.id === conversation.id"
+            (click)="selectConversation(conversation)"
+          >
+            <div class="conversation-avatar">
+              <div class="avatar-placeholder">
+                {{ getConversationTitle(conversation).charAt(0) }}
+              </div>
+            </div>
+            <div class="conversation-content">
+              <div class="conversation-header">
+                <h4 class="conversation-title">{{ getConversationTitle(conversation) }}</h4>
+                <span class="conversation-time">{{ getConversationTime(conversation) }}</span>
+              </div>
+              <div class="conversation-preview">
+                <p class="last-message">{{ getConversationLastMessage(conversation) }}</p>
+                @if (conversation.unreadCount > 0) {
+                  <span class="unread-badge">
+                    {{ conversation.unreadCount }}
+                  </span>
+                }
+              </div>
             </div>
           </div>
-
-          <div class="conversation-content">
-            <div class="conversation-header">
-              <h4 class="conversation-title">{{ getConversationTitle(conversation) }}</h4>
-              <span class="conversation-time">{{ getConversationTime(conversation) }}</span>
-            </div>
-
-            <div class="conversation-preview">
-              <p class="last-message">{{ getConversationLastMessage(conversation) }}</p>
-              <span *ngIf="conversation.unreadCount > 0" class="unread-badge">
-                {{ conversation.unreadCount }}
-              </span>
-            </div>
-          </div>
-        </div>
-      </cdk-virtual-scroll-viewport>
+        </cdk-virtual-scroll-viewport>
+      }
     </div>
   </div>
 
   <!-- Main Chat Area -->
   <div class="chat-main">
     <!-- Chat Header -->
-    <div class="chat-main-header" *ngIf="selectedConversation">
-      <div class="chat-user-info">
-        <div class="user-avatar">
-          <div class="avatar-placeholder">
-            {{ getChatHeaderTitle().charAt(0) }}
+    @if (selectedConversation) {
+      <div class="chat-main-header">
+        <div class="chat-user-info">
+          <div class="user-avatar">
+            <div class="avatar-placeholder">
+              {{ getChatHeaderTitle().charAt(0) }}
+            </div>
+          </div>
+          <div class="user-details">
+            <h3>{{ getChatHeaderTitle() }}</h3>
+            <span class="user-status">Online</span>
           </div>
         </div>
-        <div class="user-details">
-          <h3>{{ getChatHeaderTitle() }}</h3>
-          <span class="user-status">Online</span>
+        <div class="chat-actions">
+          <button class="action-btn" (click)="showConversationInfo()" title="Conversation Info">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="3"></circle>
+              <path d="M12 1v6m0 6v6m11-7h-6m-6 0H1"></path>
+            </svg>
+          </button>
         </div>
       </div>
-
-      <div class="chat-actions">
-        <button class="action-btn" (click)="showConversationInfo()" title="Conversation Info">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <circle cx="12" cy="12" r="3"></circle>
-            <path d="M12 1v6m0 6v6m11-7h-6m-6 0H1"></path>
-          </svg>
-        </button>
-      </div>
-    </div>
+    }
 
     <!-- No Conversation Selected -->
-    <div class="no-conversation" *ngIf="!selectedConversation">
-      <div class="no-conversation-content">
-        <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
-        </svg>
-        <h3>Select a conversation</h3>
-        <p>Choose a conversation from the sidebar to start messaging</p>
-        <button class="start-chat-btn" (click)="toggleUserSearch()">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M12 5v14m-7-7h14"></path>
+    @if (!selectedConversation) {
+      <div class="no-conversation">
+        <div class="no-conversation-content">
+          <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
           </svg>
-          Start New Chat
-        </button>
+          <h3>Select a conversation</h3>
+          <p>Choose a conversation from the sidebar to start messaging</p>
+          <button class="start-chat-btn" (click)="toggleUserSearch()">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 5v14m-7-7h14"></path>
+            </svg>
+            Start New Chat
+          </button>
+        </div>
       </div>
-    </div>
+    }
 
     <!-- Messages Area -->
-    <div class="messages-container" *ngIf="selectedConversation">
-      <div *ngIf="loadingMessages" class="loading-messages">Loading messages...</div>
-
-      <!-- Messages are variable height (text, attachments, images), so autosize is used. -->
-      <cdk-virtual-scroll-viewport
-        #messagesContainer
-        class="messages-viewport"
-        autosize
-        minBufferPx="300"
-        maxBufferPx="900"
-      >
-        <div
-          *cdkVirtualFor="let message of messages; trackBy: trackByMessageId"
-          class="message-item"
-          [class.own-message]="isOwnMessage(message)"
+    @if (selectedConversation) {
+      <div class="messages-container">
+        @if (loadingMessages) {
+          <div class="loading-messages">Loading messages...</div>
+        }
+        <!-- Messages are variable height (text, attachments, images), so autosize is used. -->
+        <cdk-virtual-scroll-viewport
+          #messagesContainer
+          class="messages-viewport"
+          autosize
+          minBufferPx="300"
+          maxBufferPx="900"
         >
-          <div class="message-content">
-            <div class="message-header" *ngIf="!isOwnMessage(message)">
-              <span class="sender-name">{{ getSenderDisplayName(message) }}</span>
-              <span class="message-time">{{ getMessageTime(message) }}</span>
-            </div>
-
-            <div class="message-bubble">
-              <p *ngIf="message.content">{{ message.content }}</p>
-
-              <div class="attachment" *ngIf="message.attachment">
-                <img
-                  *ngIf="isImageAttachment(message) && getAttachmentUrl(message) as imageUrl"
-                  class="attachment-image"
-                  [src]="imageUrl"
-                  [alt]="message.attachment.fileName"
-                  (click)="downloadAttachment(message)"
-                />
-                <span *ngIf="isImageAttachment(message) && !getAttachmentUrl(message)" class="attachment-loading">
-                  Loading image…
+          <div
+            *cdkVirtualFor="let message of messages; trackBy: trackByMessageId"
+            class="message-item"
+            [class.own-message]="isOwnMessage(message)"
+          >
+            <div class="message-content">
+              @if (!isOwnMessage(message)) {
+                <div class="message-header">
+                  <span class="sender-name">{{ getSenderDisplayName(message) }}</span>
+                  <span class="message-time">{{ getMessageTime(message) }}</span>
+                </div>
+              }
+              <div class="message-bubble">
+                @if (message.content) {
+                  <p>{{ message.content }}</p>
+                }
+                @if (message.attachment) {
+                  <div class="attachment">
+                    @if (isImageAttachment(message) && getAttachmentUrl(message); as imageUrl) {
+                      <img
+                        class="attachment-image"
+                        [src]="imageUrl"
+                        [alt]="message.attachment.fileName"
+                        (click)="downloadAttachment(message)"
+                      />
+                    }
+                    @if (isImageAttachment(message) && !getAttachmentUrl(message)) {
+                      <span class="attachment-loading"> Loading image… </span>
+                    }
+                    @if (!isImageAttachment(message)) {
+                      <button type="button" class="attachment-file" (click)="downloadAttachment(message)">
+                        📎 {{ message.attachment.fileName }} ({{ formatFileSize(message.attachment.size) }})
+                      </button>
+                    }
+                  </div>
+                }
+              </div>
+              <div class="message-footer">
+                @if (isOwnMessage(message)) {
+                  <span class="message-status" [class]="message.status.toLowerCase()">
+                    {{ message.status }}
+                  </span>
+                }
+                <span class="message-time">
+                  {{ getMessageTime(message) }}
                 </span>
-                <button
-                  type="button"
-                  class="attachment-file"
-                  *ngIf="!isImageAttachment(message)"
-                  (click)="downloadAttachment(message)"
-                >
-                  📎 {{ message.attachment.fileName }} ({{ formatFileSize(message.attachment.size) }})
-                </button>
               </div>
             </div>
-
-            <div class="message-footer">
-              <span class="message-status" [class]="message.status.toLowerCase()" *ngIf="isOwnMessage(message)">
-                {{ message.status }}
-              </span>
-              <span class="message-time">
-                {{ getMessageTime(message) }}
-              </span>
-            </div>
           </div>
-        </div>
-      </cdk-virtual-scroll-viewport>
-    </div>
+        </cdk-virtual-scroll-viewport>
+      </div>
+    }
 
     <!-- Message Input -->
-    <div class="message-input-container" *ngIf="selectedConversation">
-      <div class="message-input-wrapper">
-        <button class="attach-btn" (click)="attachFile()" title="Attach File">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path
-              d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66L9.64 16.2a2 2 0 0 1-2.83-2.83l8.49-8.49"
-            ></path>
-          </svg>
-        </button>
-
-        <input
-          type="text"
-          [(ngModel)]="newMessage"
-          (input)="onMessageInput()"
-          (keydown)="onKeyDown($event)"
-          placeholder="Type a message..."
-          class="message-input"
-          [disabled]="sendingMessage"
-          #messageInput
-          aria-label="Type a message..."
-        />
-
-        <button
-          class="send-btn"
-          (click)="sendMessage()"
-          [disabled]="!newMessage.trim() || sendingMessage"
-          title="Send Message"
-        >
-          <svg
-            *ngIf="!sendingMessage"
-            width="20"
-            height="20"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
+    @if (selectedConversation) {
+      <div class="message-input-container">
+        <div class="message-input-wrapper">
+          <button class="attach-btn" (click)="attachFile()" title="Attach File">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path
+                d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66L9.64 16.2a2 2 0 0 1-2.83-2.83l8.49-8.49"
+              ></path>
+            </svg>
+          </button>
+          <input
+            type="text"
+            [(ngModel)]="newMessage"
+            (input)="onMessageInput()"
+            (keydown)="onKeyDown($event)"
+            placeholder="Type a message..."
+            class="message-input"
+            [disabled]="sendingMessage"
+            #messageInput
+            aria-label="Type a message..."
+          />
+          <button
+            class="send-btn"
+            (click)="sendMessage()"
+            [disabled]="!newMessage.trim() || sendingMessage"
+            title="Send Message"
           >
-            <line x1="22" y1="2" x2="11" y2="13"></line>
-            <polygon points="22,2 15,22 11,13 2,9 22,2"></polygon>
-          </svg>
-          <div *ngIf="sendingMessage" class="spinner"></div>
-        </button>
+            @if (!sendingMessage) {
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="22" y1="2" x2="11" y2="13"></line>
+                <polygon points="22,2 15,22 11,13 2,9 22,2"></polygon>
+              </svg>
+            }
+            @if (sendingMessage) {
+              <div class="spinner"></div>
+            }
+          </button>
+        </div>
       </div>
-    </div>
+    }
   </div>
 
   <!-- User Search Overlay -->
-  <app-user-search *ngIf="showUserSearch" (userSelected)="onUserSelected($event)" (closeSearch)="onCloseUserSearch()">
-  </app-user-search>
+  @if (showUserSearch) {
+    <app-user-search (userSelected)="onUserSelected($event)" (closeSearch)="onCloseUserSearch()"> </app-user-search>
+  }
 
   <!-- Floating Action Button for Mobile -->
   <button class="floating-action-btn" (click)="toggleUserSearch()" title="New Message">

@@ -1,6 +1,6 @@
 import { logger } from '../../../core/logging/logger';
 import { Component, OnInit, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { PostService } from '../../../services/post.service';
@@ -14,7 +14,7 @@ import { ToastService } from '../../../services/toast.service';
 
 @Component({
   selector: 'app-post-detail',
-  imports: [CommonModule, RouterModule, ReactiveFormsModule, FormsModule, CommentComponent],
+  imports: [RouterModule, ReactiveFormsModule, FormsModule, CommentComponent],
   template: `
     <div class="post-detail-container">
       <!-- Back Button -->
@@ -37,168 +37,184 @@ import { ToastService } from '../../../services/toast.service';
       </div>
 
       <!-- Loading State -->
-      <div class="loading-state" *ngIf="loading">
-        <div class="loader"></div>
-        <p>Loading post...</p>
-      </div>
+      @if (loading) {
+        <div class="loading-state">
+          <div class="loader"></div>
+          <p>Loading post...</p>
+        </div>
+      }
 
       <!-- Error State -->
-      <div class="error-state" *ngIf="error">
-        <p>{{ error }}</p>
-        <button class="retry-button" (click)="loadPost()">Try Again</button>
-      </div>
+      @if (error) {
+        <div class="error-state">
+          <p>{{ error }}</p>
+          <button class="retry-button" (click)="loadPost()">Try Again</button>
+        </div>
+      }
 
       <!-- Post Content -->
-      <div class="post-content" *ngIf="post && !loading && !error">
-        <!-- Post Header -->
-        <header class="post-header">
-          <h1 class="post-title">{{ post.title }}</h1>
-
-          <div class="post-meta">
-            <div class="author-info">
-              <div class="author-avatar">
-                {{ getInitials((post.author?.firstName || '') + ' ' + (post.author?.lastName || '')) }}
-              </div>
-              <div>
-                <div class="author-name">{{ post.author?.firstName }} {{ post.author?.lastName }}</div>
-                <div class="post-date">{{ formatDate(post.createdAt) }}</div>
-              </div>
-            </div>
-
-            <div class="post-actions" *ngIf="canModifyPost()">
-              <button class="edit-btn" (click)="onEdit()">Edit</button>
-              <button class="delete-btn" (click)="onDelete()">Delete</button>
-            </div>
-          </div>
-
-          <div class="post-location">
-            <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="2"
-                d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"
-              />
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="2"
-                d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"
-              />
-            </svg>
-            <span>{{ post.location }}</span>
-          </div>
-        </header>
-
-        <!-- Post Body -->
-        <div class="post-body">
-          <p class="post-text">{{ post.content }}</p>
-
-          <!-- Media Gallery -->
-          <div class="media-gallery" *ngIf="media && media.length > 0">
-            <div class="gallery-container" [class.gallery-grid]="media.length > 1">
-              <div *ngFor="let item of media" class="media-item">
-                <img *ngIf="item.type === 'image'" [src]="item.url" [alt]="post.title" class="media-image" />
-                <video *ngIf="item.type === 'video'" controls class="media-video">
-                  <source [src]="item.url" type="video/mp4" />
-                  Your browser does not support the video tag.
-                </video>
-              </div>
-            </div>
-          </div>
-
-          <!-- Tags -->
-          <div class="post-tags" *ngIf="post.tags && post.tags.length > 0">
-            <span class="tag" *ngFor="let tag of post.tags">{{ tag }}</span>
-          </div>
-
-          <!-- Vote Actions -->
-          <div class="vote-actions">
-            <button class="vote-btn upvote" [class.active]="false" (click)="onUpvote()" [disabled]="false">
-              <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7" />
-              </svg>
-              <span>{{ post.likes || 0 }}</span>
-            </button>
-
-            <button class="vote-btn downvote" [class.active]="false" (click)="onDownvote()" [disabled]="false">
-              <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
-              </svg>
-              <span>{{ post.likes || 0 }}</span>
-            </button>
-          </div>
-        </div>
-
-        <!-- Comments Section -->
-        <section class="comments-section">
-          <h2 class="comments-title">Comments</h2>
-
-          <!-- New Comment Form -->
-          <div class="comment-form-container" *ngIf="isAuthenticated">
-            <form [formGroup]="commentForm" (ngSubmit)="onSubmitComment()" class="comment-form">
-              <div class="form-group">
-                <textarea
-                  formControlName="content"
-                  placeholder="Share your thoughts on this travel post..."
-                  rows="3"
-                  class="comment-textarea"
-                ></textarea>
-                <div class="error-message" *ngIf="commentSubmitted && commentForm.get('content')?.errors">
-                  <span *ngIf="commentForm.get('content')?.errors?.['required']">Comment cannot be empty</span>
+      @if (post && !loading && !error) {
+        <div class="post-content">
+          <!-- Post Header -->
+          <header class="post-header">
+            <h1 class="post-title">{{ post.title }}</h1>
+            <div class="post-meta">
+              <div class="author-info">
+                <div class="author-avatar">
+                  {{ getInitials((post.author?.firstName || '') + ' ' + (post.author?.lastName || '')) }}
+                </div>
+                <div>
+                  <div class="author-name">{{ post.author?.firstName }} {{ post.author?.lastName }}</div>
+                  <div class="post-date">{{ formatDate(post.createdAt) }}</div>
                 </div>
               </div>
-              <button type="submit" class="comment-submit-btn" [disabled]="commentLoading">
-                {{ commentLoading ? 'Posting...' : 'Post Comment' }}
+              @if (canModifyPost()) {
+                <div class="post-actions">
+                  <button class="edit-btn" (click)="onEdit()">Edit</button>
+                  <button class="delete-btn" (click)="onDelete()">Delete</button>
+                </div>
+              }
+            </div>
+            <div class="post-location">
+              <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"
+                />
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"
+                />
+              </svg>
+              <span>{{ post.location }}</span>
+            </div>
+          </header>
+          <!-- Post Body -->
+          <div class="post-body">
+            <p class="post-text">{{ post.content }}</p>
+            <!-- Media Gallery -->
+            @if (media && media.length > 0) {
+              <div class="media-gallery">
+                <div class="gallery-container" [class.gallery-grid]="media.length > 1">
+                  @for (item of media; track item) {
+                    <div class="media-item">
+                      @if (item.type === 'image') {
+                        <img [src]="item.url" [alt]="post.title" class="media-image" />
+                      }
+                      @if (item.type === 'video') {
+                        <video controls class="media-video">
+                          <source [src]="item.url" type="video/mp4" />
+                          Your browser does not support the video tag.
+                        </video>
+                      }
+                    </div>
+                  }
+                </div>
+              </div>
+            }
+            <!-- Tags -->
+            @if (post.tags && post.tags.length > 0) {
+              <div class="post-tags">
+                @for (tag of post.tags; track tag) {
+                  <span class="tag">{{ tag }}</span>
+                }
+              </div>
+            }
+            <!-- Vote Actions -->
+            <div class="vote-actions">
+              <button class="vote-btn upvote" [class.active]="false" (click)="onUpvote()" [disabled]="false">
+                <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7" />
+                </svg>
+                <span>{{ post.likes || 0 }}</span>
               </button>
-            </form>
+              <button class="vote-btn downvote" [class.active]="false" (click)="onDownvote()" [disabled]="false">
+                <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                </svg>
+                <span>{{ post.likes || 0 }}</span>
+              </button>
+            </div>
           </div>
-
-          <div class="login-to-comment" *ngIf="!isAuthenticated">
-            <p>Please <a routerLink="/signin">sign in</a> to leave a comment.</p>
-          </div>
-
-          <!-- Comments List -->
-          <div class="comments-list">
-            <ng-container *ngIf="comments && comments.length > 0; else noComments">
-              <!-- Using the reusable Comment Component -->
-              <app-comment
-                *ngFor="let comment of topLevelComments"
-                [comment]="comment"
-                [postId]="postId!"
-                [isReply]="false"
-                (commentUpdated)="onCommentUpdated($event)"
-                (commentDeleted)="onCommentDeleted($event)"
-              ></app-comment>
-
-              <!-- Pagination Controls -->
-              <div class="pagination-controls" *ngIf="totalCommentPages > 1">
-                <button
-                  [disabled]="currentCommentPage === 0"
-                  (click)="loadCommentPage(currentCommentPage - 1)"
-                  class="pagination-btn"
-                >
-                  Previous
-                </button>
-                <span class="page-info">Page {{ currentCommentPage + 1 }} of {{ totalCommentPages }}</span>
-                <button
-                  [disabled]="currentCommentPage >= totalCommentPages - 1"
-                  (click)="loadCommentPage(currentCommentPage + 1)"
-                  class="pagination-btn"
-                >
-                  Next
-                </button>
+          <!-- Comments Section -->
+          <section class="comments-section">
+            <h2 class="comments-title">Comments</h2>
+            <!-- New Comment Form -->
+            @if (isAuthenticated) {
+              <div class="comment-form-container">
+                <form [formGroup]="commentForm" (ngSubmit)="onSubmitComment()" class="comment-form">
+                  <div class="form-group">
+                    <textarea
+                      formControlName="content"
+                      placeholder="Share your thoughts on this travel post..."
+                      rows="3"
+                      class="comment-textarea"
+                    ></textarea>
+                    @if (commentSubmitted && commentForm.get('content')?.errors) {
+                      <div class="error-message">
+                        @if (commentForm.get('content')?.errors?.['required']) {
+                          <span>Comment cannot be empty</span>
+                        }
+                      </div>
+                    }
+                  </div>
+                  <button type="submit" class="comment-submit-btn" [disabled]="commentLoading">
+                    {{ commentLoading ? 'Posting...' : 'Post Comment' }}
+                  </button>
+                </form>
               </div>
-            </ng-container>
-
-            <ng-template #noComments>
-              <div class="no-comments">
-                <p>No comments yet. Be the first to share your thoughts!</p>
+            }
+            @if (!isAuthenticated) {
+              <div class="login-to-comment">
+                <p>Please <a routerLink="/signin">sign in</a> to leave a comment.</p>
               </div>
-            </ng-template>
-          </div>
-        </section>
-      </div>
+            }
+            <!-- Comments List -->
+            <div class="comments-list">
+              @if (comments && comments.length > 0) {
+                <!-- Using the reusable Comment Component -->
+                @for (comment of topLevelComments; track comment) {
+                  <app-comment
+                    [comment]="comment"
+                    [postId]="postId!"
+                    [isReply]="false"
+                    (commentUpdated)="onCommentUpdated($event)"
+                    (commentDeleted)="onCommentDeleted($event)"
+                  ></app-comment>
+                }
+                <!-- Pagination Controls -->
+                @if (totalCommentPages > 1) {
+                  <div class="pagination-controls">
+                    <button
+                      [disabled]="currentCommentPage === 0"
+                      (click)="loadCommentPage(currentCommentPage - 1)"
+                      class="pagination-btn"
+                    >
+                      Previous
+                    </button>
+                    <span class="page-info">Page {{ currentCommentPage + 1 }} of {{ totalCommentPages }}</span>
+                    <button
+                      [disabled]="currentCommentPage >= totalCommentPages - 1"
+                      (click)="loadCommentPage(currentCommentPage + 1)"
+                      class="pagination-btn"
+                    >
+                      Next
+                    </button>
+                  </div>
+                }
+              } @else {
+                <div class="no-comments">
+                  <p>No comments yet. Be the first to share your thoughts!</p>
+                </div>
+              }
+            </div>
+          </section>
+        </div>
+      }
     </div>
   `,
   styles: [

@@ -1,5 +1,5 @@
 import { Component, OnInit, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
 import { LocalGuide } from '../../../models/location.model';
@@ -10,7 +10,7 @@ const LOAD_ERROR = 'Could not load this local guide. Please try again.';
 @Component({
   selector: 'app-local-guide-detail',
   standalone: true,
-  imports: [CommonModule, RouterLink],
+  imports: [RouterLink],
   templateUrl: './local-guide-detail.component.html',
   styleUrls: ['./local-guide-detail.component.css'],
 })

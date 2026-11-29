@@ -1,6 +1,6 @@
 import { logger } from '../../../core/logging/logger';
 import { Component, OnInit, EventEmitter, Output, DestroyRef, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { FormsModule } from '@angular/forms';
 
 import { UserService } from '../../../services/user.service';
@@ -9,7 +9,7 @@ import { User } from '../../../models/common.model';
 @Component({
   selector: 'app-user-search',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [FormsModule],
   template: `
     <div class="user-search-container">
       <div class="search-header">
@@ -28,43 +28,45 @@ import { User } from '../../../models/common.model';
       </div>
 
       <div class="search-results">
-        <div *ngIf="isLoading" class="loading">
-          <div class="spinner"></div>
-          <span>Searching...</span>
-        </div>
+        @if (isLoading) {
+          <div class="loading">
+            <div class="spinner"></div>
+            <span>Searching...</span>
+          </div>
+        }
 
-        <div *ngIf="!isLoading && searchResults.length === 0 && searchQuery" class="no-results">
-          No users found matching "{{ searchQuery }}"
-        </div>
+        @if (!isLoading && searchResults.length === 0 && searchQuery) {
+          <div class="no-results">No users found matching "{{ searchQuery }}"</div>
+        }
 
-        <div *ngIf="!isLoading && searchQuery && searchResults.length === 0" class="start-search">
-          Type to search for users to chat with
-        </div>
+        @if (!isLoading && searchQuery && searchResults.length === 0) {
+          <div class="start-search">Type to search for users to chat with</div>
+        }
 
         <div class="user-list">
-          <div *ngFor="let user of searchResults" class="user-item" (click)="selectUser(user)">
-            <div class="user-avatar">
-              <div class="avatar-placeholder">
-                {{ getInitials(user.firstName, user.lastName) }}
+          @for (user of searchResults; track user) {
+            <div class="user-item" (click)="selectUser(user)">
+              <div class="user-avatar">
+                <div class="avatar-placeholder">
+                  {{ getInitials(user.firstName, user.lastName) }}
+                </div>
+                <div class="online-indicator" [class.online]="user.isOnline"></div>
               </div>
-              <div class="online-indicator" [class.online]="user.isOnline"></div>
-            </div>
-
-            <div class="user-info">
-              <div class="user-name">{{ user.firstName }} {{ user.lastName }}</div>
-              <div class="user-username">
-                {{ '@' + user.userName }}
+              <div class="user-info">
+                <div class="user-name">{{ user.firstName }} {{ user.lastName }}</div>
+                <div class="user-username">
+                  {{ '@' + user.userName }}
+                </div>
+              </div>
+              <div class="user-actions">
+                <button class="chat-btn" (click)="selectUser(user)">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+                  </svg>
+                </button>
               </div>
             </div>
-
-            <div class="user-actions">
-              <button class="chat-btn" (click)="selectUser(user)">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
-                </svg>
-              </button>
-            </div>
-          </div>
+          }
         </div>
       </div>
     </div>

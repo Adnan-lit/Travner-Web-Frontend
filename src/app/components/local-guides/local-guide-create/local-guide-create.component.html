@@ -6,40 +6,42 @@
     <p>Share what you know about your city with other travellers.</p>
   </header>
 
-  <div class="alert" role="alert" *ngIf="errorMessage">{{ errorMessage }}</div>
+  @if (errorMessage) {
+    <div class="alert" role="alert">{{ errorMessage }}</div>
+  }
 
   <form class="guide-form" [formGroup]="guideForm" (ngSubmit)="onSubmit()" novalidate>
     <div class="field">
       <label for="location">Location *</label>
       <input id="location" type="text" formControlName="location" autocomplete="address-level2" />
-      <span class="field-error" *ngIf="guideForm.get('location')?.touched && guideForm.get('location')?.invalid">
-        Location is required.
-      </span>
+      @if (guideForm.get('location')?.touched && guideForm.get('location')?.invalid) {
+        <span class="field-error"> Location is required. </span>
+      }
     </div>
 
     <div class="field">
       <label for="bio">Bio *</label>
       <textarea id="bio" rows="4" formControlName="bio"></textarea>
-      <span class="field-error" *ngIf="guideForm.get('bio')?.touched && guideForm.get('bio')?.invalid">
-        Bio is required.
-      </span>
+      @if (guideForm.get('bio')?.touched && guideForm.get('bio')?.invalid) {
+        <span class="field-error"> Bio is required. </span>
+      }
     </div>
 
     <div class="field-row">
       <div class="field">
         <label for="hourlyRate">Hourly rate *</label>
         <input id="hourlyRate" type="number" min="0" step="0.01" formControlName="hourlyRate" />
-        <span class="field-error" *ngIf="guideForm.get('hourlyRate')?.touched && guideForm.get('hourlyRate')?.invalid">
-          Enter a non-negative hourly rate.
-        </span>
+        @if (guideForm.get('hourlyRate')?.touched && guideForm.get('hourlyRate')?.invalid) {
+          <span class="field-error"> Enter a non-negative hourly rate. </span>
+        }
       </div>
 
       <div class="field">
         <label for="currency">Currency *</label>
         <input id="currency" type="text" formControlName="currency" placeholder="EUR" maxlength="3" />
-        <span class="field-error" *ngIf="guideForm.get('currency')?.touched && guideForm.get('currency')?.invalid">
-          Currency is required.
-        </span>
+        @if (guideForm.get('currency')?.touched && guideForm.get('currency')?.invalid) {
+          <span class="field-error"> Currency is required. </span>
+        }
       </div>
     </div>
 
@@ -47,18 +49,18 @@
       <label for="languages">Languages *</label>
       <input id="languages" type="text" formControlName="languages" placeholder="English, Portuguese" />
       <small>Separate multiple languages with commas.</small>
-      <span class="field-error" *ngIf="guideForm.get('languages')?.touched && guideForm.get('languages')?.invalid">
-        Enter at least one language.
-      </span>
+      @if (guideForm.get('languages')?.touched && guideForm.get('languages')?.invalid) {
+        <span class="field-error"> Enter at least one language. </span>
+      }
     </div>
 
     <div class="field">
       <label for="specialties">Specialties *</label>
       <input id="specialties" type="text" formControlName="specialties" placeholder="History, Food" />
       <small>Separate multiple specialties with commas.</small>
-      <span class="field-error" *ngIf="guideForm.get('specialties')?.touched && guideForm.get('specialties')?.invalid">
-        Enter at least one specialty.
-      </span>
+      @if (guideForm.get('specialties')?.touched && guideForm.get('specialties')?.invalid) {
+        <span class="field-error"> Enter at least one specialty. </span>
+      }
     </div>
 
     <div class="field">

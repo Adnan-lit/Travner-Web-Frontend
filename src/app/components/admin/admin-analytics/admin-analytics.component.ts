@@ -196,10 +196,12 @@ interface ChartData {
         <div class="chart-container">
           <h3>Popular Tags</h3>
           <div class="tags-list">
-            <div *ngFor="let tag of analyticsData?.posts?.popularTags" class="tag-item">
-              <span class="tag-name">{{ tag.tag }}</span>
-              <span class="tag-count">{{ tag.count }}</span>
-            </div>
+            @for (tag of analyticsData?.posts?.popularTags; track tag) {
+              <div class="tag-item">
+                <span class="tag-name">{{ tag.tag }}</span>
+                <span class="tag-count">{{ tag.count }}</span>
+              </div>
+            }
           </div>
         </div>
       </div>
@@ -269,12 +271,14 @@ interface ChartData {
       </div>
 
       <!-- Loading State -->
-      <div class="loading-overlay" *ngIf="isLoading">
-        <div class="loading-content">
-          <div class="spinner"></div>
-          <p>Loading analytics data...</p>
+      @if (isLoading) {
+        <div class="loading-overlay">
+          <div class="loading-content">
+            <div class="spinner"></div>
+            <p>Loading analytics data...</p>
+          </div>
         </div>
-      </div>
+      }
     </div>
   `,
   styles: [

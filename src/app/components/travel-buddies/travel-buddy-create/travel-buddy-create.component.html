@@ -4,56 +4,55 @@
   <h1>Find a travel buddy</h1>
   <p class="intro">Share your travel plans and preferences to connect with other travellers.</p>
 
-  <div *ngIf="error" class="alert alert-error" role="alert">{{ error }}</div>
+  @if (error) {
+    <div class="alert alert-error" role="alert">{{ error }}</div>
+  }
 
   <form class="card" [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
     <div class="field">
       <label for="destination">Destination *</label>
       <input id="destination" type="text" formControlName="destination" maxlength="200" placeholder="e.g. Kyoto" />
-      <p class="field-error" *ngIf="form.controls.destination.touched && form.controls.destination.invalid">
-        Please enter a destination.
-      </p>
+      @if (form.controls.destination.touched && form.controls.destination.invalid) {
+        <p class="field-error">Please enter a destination.</p>
+      }
     </div>
 
     <div class="field-row">
       <div class="field">
         <label for="startDate">Start date *</label>
         <input id="startDate" type="date" formControlName="startDate" />
-        <p class="field-error" *ngIf="form.controls.startDate.touched && form.controls.startDate.invalid">
-          Please choose a start date.
-        </p>
+        @if (form.controls.startDate.touched && form.controls.startDate.invalid) {
+          <p class="field-error">Please choose a start date.</p>
+        }
       </div>
       <div class="field">
         <label for="endDate">End date *</label>
         <input id="endDate" type="date" formControlName="endDate" />
-        <p class="field-error" *ngIf="form.controls.endDate.touched && form.controls.endDate.invalid">
-          Please choose an end date.
-        </p>
+        @if (form.controls.endDate.touched && form.controls.endDate.invalid) {
+          <p class="field-error">Please choose an end date.</p>
+        }
       </div>
     </div>
-    <p
-      class="field-error"
-      *ngIf="form.hasError('dateRange') && (form.controls.startDate.touched || form.controls.endDate.touched)"
-    >
-      The end date must be on or after the start date.
-    </p>
+    @if (form.hasError('dateRange') && (form.controls.startDate.touched || form.controls.endDate.touched)) {
+      <p class="field-error">The end date must be on or after the start date.</p>
+    }
 
     <div class="field">
       <label for="interests">Interests *</label>
       <input id="interests" type="text" formControlName="interests" placeholder="hiking, food, photography" />
       <p class="hint">Separate multiple interests with commas.</p>
-      <p class="field-error" *ngIf="form.controls.interests.touched && form.controls.interests.invalid">
-        Please enter at least one interest.
-      </p>
+      @if (form.controls.interests.touched && form.controls.interests.invalid) {
+        <p class="field-error">Please enter at least one interest.</p>
+      }
     </div>
 
     <div class="field-row">
       <div class="field">
         <label for="expiryDays">Expires in (days) *</label>
         <input id="expiryDays" type="number" formControlName="expiryDays" min="1" max="365" />
-        <p class="field-error" *ngIf="form.controls.expiryDays.touched && form.controls.expiryDays.invalid">
-          Enter a value between 1 and 365 days.
-        </p>
+        @if (form.controls.expiryDays.touched && form.controls.expiryDays.invalid) {
+          <p class="field-error">Enter a value between 1 and 365 days.</p>
+        }
       </div>
       <div class="field">
         <label for="preferredGender">Preferred gender</label>
@@ -70,16 +69,16 @@
       <div class="field">
         <label for="minAge">Minimum age</label>
         <input id="minAge" type="number" formControlName="minAge" min="18" max="100" />
-        <p class="field-error" *ngIf="form.controls.minAge.touched && form.controls.minAge.invalid">
-          Enter an age between 18 and 100.
-        </p>
+        @if (form.controls.minAge.touched && form.controls.minAge.invalid) {
+          <p class="field-error">Enter an age between 18 and 100.</p>
+        }
       </div>
       <div class="field">
         <label for="maxAge">Maximum age</label>
         <input id="maxAge" type="number" formControlName="maxAge" min="18" max="100" />
-        <p class="field-error" *ngIf="form.controls.maxAge.touched && form.controls.maxAge.invalid">
-          Enter an age between 18 and 100.
-        </p>
+        @if (form.controls.maxAge.touched && form.controls.maxAge.invalid) {
+          <p class="field-error">Enter an age between 18 and 100.</p>
+        }
       </div>
     </div>
 
@@ -92,9 +91,9 @@
         maxlength="100"
         placeholder="e.g. 1000-2000 BDT"
       />
-      <p class="field-error" *ngIf="form.controls.budgetRange.touched && form.controls.budgetRange.invalid">
-        Budget range is too long.
-      </p>
+      @if (form.controls.budgetRange.touched && form.controls.budgetRange.invalid) {
+        <p class="field-error">Budget range is too long.</p>
+      }
     </div>
 
     <div class="actions">

@@ -25,8 +25,12 @@
 
   <section class="panel">
     <h2>Change password</h2>
-    <p class="message error" role="alert" *ngIf="errorMessage">{{ errorMessage }}</p>
-    <p class="message success" role="status" *ngIf="successMessage">{{ successMessage }}</p>
+    @if (errorMessage) {
+      <p class="message error" role="alert">{{ errorMessage }}</p>
+    }
+    @if (successMessage) {
+      <p class="message success" role="status">{{ successMessage }}</p>
+    }
 
     <form [formGroup]="passwordForm" (ngSubmit)="changePassword()" class="password-form" novalidate>
       <label>

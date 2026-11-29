@@ -2,13 +2,13 @@ import { logger } from '../../core/logging/logger';
 import { Component, OnInit, OnDestroy, AfterViewInit, ElementRef, Renderer2, inject } from '@angular/core';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { Router, RouterModule, ActivatedRoute } from '@angular/router';
-import { CommonModule } from '@angular/common';
+
 import { HttpClientModule } from '@angular/common/http';
 import { AuthService } from '../../services/auth.service';
 
 @Component({
   selector: 'app-signin',
-  imports: [CommonModule, ReactiveFormsModule, RouterModule, HttpClientModule],
+  imports: [ReactiveFormsModule, RouterModule, HttpClientModule],
   templateUrl: './signin.component.html',
   styleUrl: './signin.component.css',
 })

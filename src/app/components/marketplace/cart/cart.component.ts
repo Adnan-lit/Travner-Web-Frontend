@@ -5,14 +5,14 @@ import { Cart, CartItem } from '@app/models/marketplace.model';
 import { MarketplaceService } from '@services/marketplace.service';
 import { ToastService } from '@services/toast.service';
 import { AuthService } from '@services/auth.service';
-import { NgIf, NgFor } from '@angular/common';
+
 import { FormsModule } from '@angular/forms';
 import { ImageUtil } from '@app/utils/image.util';
 
 @Component({
   selector: 'app-cart',
   standalone: true,
-  imports: [NgIf, NgFor, FormsModule],
+  imports: [FormsModule],
   templateUrl: './cart.component.html',
   styleUrls: ['./cart.component.css'],
 })

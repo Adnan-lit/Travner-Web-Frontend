@@ -1,6 +1,6 @@
 import { logger } from '../../../core/logging/logger';
 import { Component, OnInit, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { Observable, forkJoin, map } from 'rxjs';
@@ -15,38 +15,39 @@ import { PostFormComponent } from '../post-form/post-form.component';
 @Component({
   selector: 'app-post-edit',
   standalone: true,
-  imports: [CommonModule, RouterModule, FormsModule, ReactiveFormsModule, PostFormComponent],
+  imports: [RouterModule, FormsModule, ReactiveFormsModule, PostFormComponent],
   template: `
-    <div class="post-create-container" *ngIf="loaded; else loadingTpl">
-      <!-- Modern Header -->
-      <div class="post-create-header">
-        <h2>Edit Post</h2>
-        <p>Update your travel experiences and share with the community</p>
+    @if (loaded) {
+      <div class="post-create-container">
+        <!-- Modern Header -->
+        <div class="post-create-header">
+          <h2>Edit Post</h2>
+          <p>Update your travel experiences and share with the community</p>
+        </div>
+        @if (post) {
+          <app-post-form
+            [mode]="'edit'"
+            [initial]="post"
+            [saving]="saving"
+            [existingMedia]="getExistingMedia()"
+            (submitPost)="onSubmit($event)"
+            (deleteMedia)="onDeleteMedia($event)"
+            (cancelForm)="goBack()"
+          />
+        }
+        <!-- Error Message -->
+        @if (error) {
+          <div class="error-message">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10"></circle>
+              <line x1="15" y1="9" x2="9" y2="15"></line>
+              <line x1="9" y1="9" x2="15" y2="15"></line>
+            </svg>
+            {{ error }}
+          </div>
+        }
       </div>
-
-      <app-post-form
-        *ngIf="post"
-        [mode]="'edit'"
-        [initial]="post"
-        [saving]="saving"
-        [existingMedia]="getExistingMedia()"
-        (submitPost)="onSubmit($event)"
-        (deleteMedia)="onDeleteMedia($event)"
-        (cancelForm)="goBack()"
-      />
-
-      <!-- Error Message -->
-      <div class="error-message" *ngIf="error">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <circle cx="12" cy="12" r="10"></circle>
-          <line x1="15" y1="9" x2="9" y2="15"></line>
-          <line x1="9" y1="9" x2="15" y2="15"></line>
-        </svg>
-        {{ error }}
-      </div>
-    </div>
-
-    <ng-template #loadingTpl>
+    } @else {
       <div class="post-create-container">
         <div class="post-create-header">
           <div class="loading">
@@ -58,7 +59,7 @@ import { PostFormComponent } from '../post-form/post-form.component';
           </div>
         </div>
       </div>
-    </ng-template>
+    }
   `,
   styleUrls: ['../post-create/post-create.component.css'],
 })

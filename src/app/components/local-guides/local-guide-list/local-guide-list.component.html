@@ -29,7 +29,9 @@
           aria-label="Selected location"
         >
           <option value="">All Locations</option>
-          <option *ngFor="let location of locations; trackBy: trackByValue" [value]="location">{{ location }}</option>
+          @for (location of locations; track trackByValue($index, location)) {
+            <option [value]="location">{{ location }}</option>
+          }
         </select>
       </div>
 
@@ -88,138 +90,147 @@
   </div>
 
   <!-- Loading State -->
-  <div *ngIf="loading" class="loading">
-    <div class="spinner"></div>
-    <p>Loading local guides...</p>
-  </div>
+  @if (loading) {
+    <div class="loading">
+      <div class="spinner"></div>
+      <p>Loading local guides...</p>
+    </div>
+  }
 
   <!-- Error State -->
-  <div *ngIf="error" class="error">
-    <p>{{ error }}</p>
-    <button class="btn btn-secondary" (click)="loadLocalGuides()">Retry</button>
-  </div>
+  @if (error) {
+    <div class="error">
+      <p>{{ error }}</p>
+      <button class="btn btn-secondary" (click)="loadLocalGuides()">Retry</button>
+    </div>
+  }
 
   <!-- Local Guides Grid -->
-  <div *ngIf="!loading && !error" class="local-guides-grid">
-    <div
-      *ngFor="let guide of localGuides; trackBy: trackByLocalGuideId"
-      class="local-guide-card"
-      (click)="viewLocalGuide(guide.id)"
-    >
-      <div class="card-header">
-        <div class="availability-badge" [ngClass]="getAvailabilityClass(guide.isAvailable)">
-          {{ getAvailabilityText(guide.isAvailable) }}
-        </div>
-        <h3>{{ guide.location }}</h3>
-        <div class="card-meta">
-          <span class="price">{{ formatPrice(guide.hourlyRate, guide.currency) }}</span>
-          <div class="rating">
-            <div class="stars">
-              <i
-                *ngFor="let star of getRatingStars(guide.rating); trackBy: trackByIndex"
-                [class]="'fas fa-star ' + star"
-              ></i>
+  @if (!loading && !error) {
+    <div class="local-guides-grid">
+      @for (guide of localGuides; track trackByLocalGuideId($index, guide)) {
+        <div class="local-guide-card" (click)="viewLocalGuide(guide.id)">
+          <div class="card-header">
+            <div class="availability-badge" [ngClass]="getAvailabilityClass(guide.isAvailable)">
+              {{ getAvailabilityText(guide.isAvailable) }}
             </div>
-            <span class="rating-text">{{ guide.rating.toFixed(1) }} ({{ guide.reviewCount }} reviews)</span>
+            <h3>{{ guide.location }}</h3>
+            <div class="card-meta">
+              <span class="price">{{ formatPrice(guide.hourlyRate, guide.currency) }}</span>
+              <div class="rating">
+                <div class="stars">
+                  @for (star of getRatingStars(guide.rating); track $index) {
+                    <i [class]="'fas fa-star ' + star"></i>
+                  }
+                </div>
+                <span class="rating-text">{{ guide.rating.toFixed(1) }} ({{ guide.reviewCount }} reviews)</span>
+              </div>
+            </div>
+          </div>
+          <div class="card-body">
+            <p class="bio">{{ guide.bio }}</p>
+            @if (guide.specialties && guide.specialties.length > 0) {
+              <div class="specialties">
+                <h4>Specialties:</h4>
+                <div class="specialty-tags">
+                  @for (specialty of guide.specialties; track trackByValue($index, specialty)) {
+                    <span class="specialty-tag">{{ specialty }}</span>
+                  }
+                </div>
+              </div>
+            }
+            @if (guide.languages && guide.languages.length > 0) {
+              <div class="languages">
+                <h4>Languages:</h4>
+                <div class="language-tags">
+                  @for (language of guide.languages; track trackByValue($index, language)) {
+                    <span class="language-tag">{{ language }}</span>
+                  }
+                </div>
+              </div>
+            }
+            @if (guide.experience && guide.experience.length > 0) {
+              <div class="experience">
+                <h4>Experience:</h4>
+                <ul class="experience-list">
+                  @for (exp of guide.experience; track trackByValue($index, exp)) {
+                    <li>{{ exp }}</li>
+                  }
+                </ul>
+              </div>
+            }
+            @if (guide.certifications && guide.certifications.length > 0) {
+              <div class="certifications">
+                <h4>Certifications:</h4>
+                <div class="certification-tags">
+                  @for (cert of guide.certifications; track trackByValue($index, cert)) {
+                    <span class="certification-tag">{{ cert }}</span>
+                  }
+                </div>
+              </div>
+            }
+          </div>
+          <div class="card-footer">
+            <div class="stats">
+              <div class="stat">
+                <i class="fas fa-star"></i>
+                <span>{{ guide.rating.toFixed(1) }}</span>
+              </div>
+              <div class="stat">
+                <i class="fas fa-comments"></i>
+                <span>{{ guide.reviewCount }}</span>
+              </div>
+              <div class="stat">
+                <i class="fas fa-calendar-check"></i>
+                <span>{{ guide.totalBookings }}</span>
+              </div>
+            </div>
+            <div class="action-buttons">
+              <button class="btn btn-sm btn-primary" (click)="viewLocalGuide(guide.id); $event.stopPropagation()">
+                View Profile
+              </button>
+            </div>
           </div>
         </div>
-      </div>
-
-      <div class="card-body">
-        <p class="bio">{{ guide.bio }}</p>
-
-        <div class="specialties" *ngIf="guide.specialties && guide.specialties.length > 0">
-          <h4>Specialties:</h4>
-          <div class="specialty-tags">
-            <span *ngFor="let specialty of guide.specialties; trackBy: trackByValue" class="specialty-tag">{{
-              specialty
-            }}</span>
-          </div>
-        </div>
-
-        <div class="languages" *ngIf="guide.languages && guide.languages.length > 0">
-          <h4>Languages:</h4>
-          <div class="language-tags">
-            <span *ngFor="let language of guide.languages; trackBy: trackByValue" class="language-tag">{{
-              language
-            }}</span>
-          </div>
-        </div>
-
-        <div class="experience" *ngIf="guide.experience && guide.experience.length > 0">
-          <h4>Experience:</h4>
-          <ul class="experience-list">
-            <li *ngFor="let exp of guide.experience; trackBy: trackByValue">{{ exp }}</li>
-          </ul>
-        </div>
-
-        <div class="certifications" *ngIf="guide.certifications && guide.certifications.length > 0">
-          <h4>Certifications:</h4>
-          <div class="certification-tags">
-            <span *ngFor="let cert of guide.certifications; trackBy: trackByValue" class="certification-tag">{{
-              cert
-            }}</span>
-          </div>
-        </div>
-      </div>
-
-      <div class="card-footer">
-        <div class="stats">
-          <div class="stat">
-            <i class="fas fa-star"></i>
-            <span>{{ guide.rating.toFixed(1) }}</span>
-          </div>
-          <div class="stat">
-            <i class="fas fa-comments"></i>
-            <span>{{ guide.reviewCount }}</span>
-          </div>
-          <div class="stat">
-            <i class="fas fa-calendar-check"></i>
-            <span>{{ guide.totalBookings }}</span>
-          </div>
-        </div>
-
-        <div class="action-buttons">
-          <button class="btn btn-sm btn-primary" (click)="viewLocalGuide(guide.id); $event.stopPropagation()">
-            View Profile
-          </button>
-        </div>
-      </div>
+      }
     </div>
-  </div>
+  }
 
   <!-- Empty State -->
-  <div *ngIf="!loading && !error && localGuides.length === 0" class="empty-state">
-    <i class="fas fa-map-marker-alt"></i>
-    <h3>No local guides found</h3>
-    <p>Try adjusting your search criteria or become a local guide yourself.</p>
-    <button class="btn btn-primary" (click)="createLocalGuide()">Become a Guide</button>
-  </div>
+  @if (!loading && !error && localGuides.length === 0) {
+    <div class="empty-state">
+      <i class="fas fa-map-marker-alt"></i>
+      <h3>No local guides found</h3>
+      <p>Try adjusting your search criteria or become a local guide yourself.</p>
+      <button class="btn btn-primary" (click)="createLocalGuide()">Become a Guide</button>
+    </div>
+  }
 
   <!-- Pagination -->
-  <div *ngIf="!loading && !error && totalPages > 1" class="pagination">
-    <button class="btn btn-secondary" [disabled]="currentPage === 0" (click)="onPageChange(currentPage - 1)">
-      Previous
-    </button>
-
-    <div class="page-numbers">
+  @if (!loading && !error && totalPages > 1) {
+    <div class="pagination">
+      <button class="btn btn-secondary" [disabled]="currentPage === 0" (click)="onPageChange(currentPage - 1)">
+        Previous
+      </button>
+      <div class="page-numbers">
+        @for (page of getPageNumbers(); track trackByPage($index, page)) {
+          <button
+            class="btn"
+            [class.btn-primary]="page === currentPage"
+            [class.btn-secondary]="page !== currentPage"
+            (click)="onPageChange(page)"
+          >
+            {{ page + 1 }}
+          </button>
+        }
+      </div>
       <button
-        *ngFor="let page of getPageNumbers(); trackBy: trackByPage"
-        class="btn"
-        [class.btn-primary]="page === currentPage"
-        [class.btn-secondary]="page !== currentPage"
-        (click)="onPageChange(page)"
+        class="btn btn-secondary"
+        [disabled]="currentPage >= totalPages - 1"
+        (click)="onPageChange(currentPage + 1)"
       >
-        {{ page + 1 }}
+        Next
       </button>
     </div>
-
-    <button
-      class="btn btn-secondary"
-      [disabled]="currentPage >= totalPages - 1"
-      (click)="onPageChange(currentPage + 1)"
-    >
-      Next
-    </button>
-  </div>
+  }
 </div>

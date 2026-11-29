@@ -13,7 +13,7 @@ import { MarketplaceService } from '@services/marketplace.service';
 import { MediaService, MediaFile } from '@services/media.service';
 import { ToastService } from '@services/toast.service';
 import { AuthService } from '@services/auth.service';
-import { NgIf, NgFor, TitleCasePipe } from '@angular/common';
+import { TitleCasePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ImageUtil } from '@app/utils/image.util';
 import { MediaUploadComponent } from '../../../media/media-upload/media-upload.component';
@@ -21,7 +21,7 @@ import { MediaUploadComponent } from '../../../media/media-upload/media-upload.c
 @Component({
   selector: 'app-product-management',
   standalone: true,
-  imports: [NgIf, NgFor, TitleCasePipe, ReactiveFormsModule, FormsModule, MediaUploadComponent],
+  imports: [TitleCasePipe, ReactiveFormsModule, FormsModule, MediaUploadComponent],
   templateUrl: './product-management.component.html',
   styleUrls: ['./product-management.component.css'],
 })

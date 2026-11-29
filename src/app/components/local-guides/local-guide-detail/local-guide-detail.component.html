@@ -1,44 +1,52 @@
 <section class="detail-page">
   <a class="back-link" routerLink="/local-guides">Back to local guides</a>
 
-  <div class="state" role="status" *ngIf="loading">Loading local guide…</div>
+  @if (loading) {
+    <div class="state" role="status">Loading local guide…</div>
+  }
 
-  <div class="state state-error" role="alert" *ngIf="!loading && notFound">
-    <h1>Local guide not found</h1>
-    <p>This profile may have been removed.</p>
-  </div>
+  @if (!loading && notFound) {
+    <div class="state state-error" role="alert">
+      <h1>Local guide not found</h1>
+      <p>This profile may have been removed.</p>
+    </div>
+  }
 
-  <div class="state state-error" role="alert" *ngIf="!loading && errorMessage">
-    <p>{{ errorMessage }}</p>
-    <button type="button" (click)="loadGuide()">Try again</button>
-  </div>
+  @if (!loading && errorMessage) {
+    <div class="state state-error" role="alert">
+      <p>{{ errorMessage }}</p>
+      <button type="button" (click)="loadGuide()">Try again</button>
+    </div>
+  }
 
-  <article class="guide-card" *ngIf="!loading && guide as currentGuide">
-    <header class="guide-header">
-      <h1>{{ displayName }}</h1>
-      <p class="rate">{{ currentGuide.currency }} {{ currentGuide.hourlyRate }} / hour</p>
-    </header>
-
-    <p class="location">{{ currentGuide.location }}</p>
-    <p class="bio">{{ currentGuide.bio }}</p>
-
-    <dl class="guide-facts">
-      <div>
-        <dt>Languages</dt>
-        <dd>{{ currentGuide.languages.join(', ') }}</dd>
-      </div>
-      <div>
-        <dt>Specialties</dt>
-        <dd>{{ currentGuide.specialties.join(', ') }}</dd>
-      </div>
-      <div *ngIf="currentGuide.availability">
-        <dt>Availability</dt>
-        <dd>{{ currentGuide.availability }}</dd>
-      </div>
-      <div>
-        <dt>Status</dt>
-        <dd>{{ currentGuide.isAvailable ? 'Available' : 'Not available' }}</dd>
-      </div>
-    </dl>
-  </article>
+  @if (!loading && guide; as currentGuide) {
+    <article class="guide-card">
+      <header class="guide-header">
+        <h1>{{ displayName }}</h1>
+        <p class="rate">{{ currentGuide.currency }} {{ currentGuide.hourlyRate }} / hour</p>
+      </header>
+      <p class="location">{{ currentGuide.location }}</p>
+      <p class="bio">{{ currentGuide.bio }}</p>
+      <dl class="guide-facts">
+        <div>
+          <dt>Languages</dt>
+          <dd>{{ currentGuide.languages.join(', ') }}</dd>
+        </div>
+        <div>
+          <dt>Specialties</dt>
+          <dd>{{ currentGuide.specialties.join(', ') }}</dd>
+        </div>
+        @if (currentGuide.availability) {
+          <div>
+            <dt>Availability</dt>
+            <dd>{{ currentGuide.availability }}</dd>
+          </div>
+        }
+        <div>
+          <dt>Status</dt>
+          <dd>{{ currentGuide.isAvailable ? 'Available' : 'Not available' }}</dd>
+        </div>
+      </dl>
+    </article>
+  }
 </section>

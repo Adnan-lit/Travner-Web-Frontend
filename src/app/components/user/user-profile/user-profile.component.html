@@ -1,16 +1,21 @@
 <div class="profile-page">
   <header>
     <h1>Your profile</h1>
-    <p *ngIf="user as currentUser; else loadingUser">
-      Signed in as <strong>{{ currentUser.userName }}</strong>
-    </p>
-    <ng-template #loadingUser>
+    @if (user; as currentUser) {
+      <p>
+        Signed in as <strong>{{ currentUser.userName }}</strong>
+      </p>
+    } @else {
       <p>Loading your account details…</p>
-    </ng-template>
+    }
   </header>
 
-  <p class="message error" role="alert" *ngIf="errorMessage">{{ errorMessage }}</p>
-  <p class="message success" role="status" *ngIf="successMessage">{{ successMessage }}</p>
+  @if (errorMessage) {
+    <p class="message error" role="alert">{{ errorMessage }}</p>
+  }
+  @if (successMessage) {
+    <p class="message success" role="status">{{ successMessage }}</p>
+  }
 
   <form [formGroup]="profileForm" (ngSubmit)="saveProfile()" class="profile-form" novalidate>
     <label>
@@ -24,9 +29,9 @@
     <label class="full-width">
       <span>Email</span>
       <input type="email" formControlName="email" autocomplete="email" aria-label="Email" />
-      <small *ngIf="profileForm.controls.email.touched && profileForm.controls.email.invalid">
-        Enter a valid email address.
-      </small>
+      @if (profileForm.controls.email.touched && profileForm.controls.email.invalid) {
+        <small> Enter a valid email address. </small>
+      }
     </label>
     <label class="full-width">
       <span>Bio</span>

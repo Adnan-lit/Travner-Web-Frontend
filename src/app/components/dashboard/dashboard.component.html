@@ -13,42 +13,44 @@
         Ready for your next adventure? Explore beautiful Bangladesh and connect with fellow travelers.
       </p>
     </div>
-    <div class="quick-stats" *ngIf="currentUser">
-      <div class="stat-item">
-        <div class="stat-icon">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
-          </svg>
+    @if (currentUser) {
+      <div class="quick-stats">
+        <div class="stat-item">
+          <div class="stat-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+            </svg>
+          </div>
+          <div class="stat-info">
+            <div class="stat-number">{{ userStats.posts || 0 }}</div>
+            <div class="stat-label">Posts</div>
+          </div>
         </div>
-        <div class="stat-info">
-          <div class="stat-number">{{ userStats.posts || 0 }}</div>
-          <div class="stat-label">Posts</div>
+        <div class="stat-item">
+          <div class="stat-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+              <circle cx="12" cy="7" r="4" />
+            </svg>
+          </div>
+          <div class="stat-info">
+            <div class="stat-number">{{ userStats.followers || 0 }}</div>
+            <div class="stat-label">Followers</div>
+          </div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
+            </svg>
+          </div>
+          <div class="stat-info">
+            <div class="stat-number">{{ userStats.following || 0 }}</div>
+            <div class="stat-label">Following</div>
+          </div>
         </div>
       </div>
-      <div class="stat-item">
-        <div class="stat-icon">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
-            <circle cx="12" cy="7" r="4" />
-          </svg>
-        </div>
-        <div class="stat-info">
-          <div class="stat-number">{{ userStats.followers || 0 }}</div>
-          <div class="stat-label">Followers</div>
-        </div>
-      </div>
-      <div class="stat-item">
-        <div class="stat-icon">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
-          </svg>
-        </div>
-        <div class="stat-info">
-          <div class="stat-number">{{ userStats.following || 0 }}</div>
-          <div class="stat-label">Following</div>
-        </div>
-      </div>
-    </div>
+    }
   </div>
 
   <!-- Main Dashboard Content -->
@@ -56,49 +58,55 @@
     <!-- Left Column -->
     <div class="dashboard-left">
       <!-- User Profile Card -->
-      <div class="user-profile-card card" *ngIf="currentUser">
-        <div class="profile-header">
-          <div class="user-avatar">
-            <img
-              [ngSrc]="
-                currentUser.profileImageUrl ||
-                'https://ui-avatars.com/api/?name=' +
-                  (currentUser.firstName || '') +
-                  '+' +
-                  (currentUser.lastName || '') +
-                  '&background=e74c3c&color=fff&size=120'
-              "
-              [alt]="currentUser.firstName + ' ' + currentUser.lastName"
-              width="80"
-              height="80"
-              disableOptimizedSrcset
-            />
+      @if (currentUser) {
+        <div class="user-profile-card card">
+          <div class="profile-header">
+            <div class="user-avatar">
+              <img
+                [ngSrc]="
+                  currentUser.profileImageUrl ||
+                  'https://ui-avatars.com/api/?name=' +
+                    (currentUser.firstName || '') +
+                    '+' +
+                    (currentUser.lastName || '') +
+                    '&background=e74c3c&color=fff&size=120'
+                "
+                [alt]="currentUser.firstName + ' ' + currentUser.lastName"
+                width="80"
+                height="80"
+                disableOptimizedSrcset
+              />
+            </div>
+            <div class="profile-info">
+              <h2>{{ currentUser.firstName }} {{ currentUser.lastName }}</h2>
+              <p class="username">{{ '@' + currentUser.userName }}</p>
+              @if (currentUser.location) {
+                <p class="location">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
+                    <circle cx="12" cy="10" r="3" />
+                  </svg>
+                  {{ currentUser.location }}
+                </p>
+              }
+            </div>
           </div>
-          <div class="profile-info">
-            <h2>{{ currentUser.firstName }} {{ currentUser.lastName }}</h2>
-            <p class="username">{{ '@' + currentUser.userName }}</p>
-            <p class="location" *ngIf="currentUser.location">
+          @if (currentUser.bio) {
+            <div class="profile-details">
+              <p class="bio">{{ currentUser.bio }}</p>
+            </div>
+          }
+          <div class="profile-actions">
+            <a routerLink="/user/profile" class="btn btn-outline btn-sm">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
-                <circle cx="12" cy="10" r="3" />
+                <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
+                <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
               </svg>
-              {{ currentUser.location }}
-            </p>
+              Edit Profile
+            </a>
           </div>
         </div>
-        <div class="profile-details" *ngIf="currentUser.bio">
-          <p class="bio">{{ currentUser.bio }}</p>
-        </div>
-        <div class="profile-actions">
-          <a routerLink="/user/profile" class="btn btn-outline btn-sm">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
-              <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
-            </svg>
-            Edit Profile
-          </a>
-        </div>
-      </div>
+      }
 
       <!-- Quick Actions -->
       <div class="quick-actions card">
@@ -167,72 +175,79 @@
           <h3>Recent Community Posts</h3>
           <a routerLink="/community" class="btn btn-ghost btn-sm">View All</a>
         </div>
-        <div class="posts-feed" *ngIf="recentPosts.length > 0; else noPosts">
-          <div class="post-item" *ngFor="let post of recentPosts">
-            <div class="post-header">
-              <div class="post-author">
-                <img
-                  [ngSrc]="
-                    post.author?.profileImageUrl ||
-                    'https://ui-avatars.com/api/?name=' +
-                      (post.author?.firstName || '') +
-                      '+' +
-                      (post.author?.lastName || '') +
-                      '&background=random&size=40'
-                  "
-                  [alt]="post.author?.firstName + ' ' + post.author?.lastName"
-                  width="40"
-                  height="40"
-                  disableOptimizedSrcset
-                  class="author-avatar"
-                />
-                <div class="author-info">
-                  <span class="author-name">{{ post.author?.firstName }} {{ post.author?.lastName }}</span>
-                  <span class="post-time">{{ formatDate(post.createdAt) }}</span>
+        @if (recentPosts.length > 0) {
+          <div class="posts-feed">
+            @for (post of recentPosts; track post) {
+              <div class="post-item">
+                <div class="post-header">
+                  <div class="post-author">
+                    <img
+                      [ngSrc]="
+                        post.author?.profileImageUrl ||
+                        'https://ui-avatars.com/api/?name=' +
+                          (post.author?.firstName || '') +
+                          '+' +
+                          (post.author?.lastName || '') +
+                          '&background=random&size=40'
+                      "
+                      [alt]="post.author?.firstName + ' ' + post.author?.lastName"
+                      width="40"
+                      height="40"
+                      disableOptimizedSrcset
+                      class="author-avatar"
+                    />
+                    <div class="author-info">
+                      <span class="author-name">{{ post.author?.firstName }} {{ post.author?.lastName }}</span>
+                      <span class="post-time">{{ formatDate(post.createdAt) }}</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="post-content">
+                  <h4 class="post-title">{{ post.title }}</h4>
+                  <p class="post-excerpt">{{ post.content | slice: 0 : 150 }}...</p>
+                  @if (post.tags && post.tags.length > 0) {
+                    <div class="post-tags">
+                      @for (tag of post.tags.slice(0, 3); track tag) {
+                        <span class="tag">#{{ tag }}</span>
+                      }
+                    </div>
+                  }
+                </div>
+                <div class="post-stats">
+                  <span class="stat">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path
+                        d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"
+                      />
+                    </svg>
+                    {{ post.likes || 0 }}
+                  </span>
+                  <span class="stat">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+                    </svg>
+                    {{ post.commentCount || 0 }}
+                  </span>
+                  <span class="stat">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8" />
+                      <polyline points="16 6 12 2 8 6" />
+                      <line x1="12" y1="2" x2="12" y2="15" />
+                    </svg>
+                    {{ post.shares || 0 }}
+                  </span>
                 </div>
               </div>
-            </div>
-            <div class="post-content">
-              <h4 class="post-title">{{ post.title }}</h4>
-              <p class="post-excerpt">{{ post.content | slice: 0 : 150 }}...</p>
-              <div class="post-tags" *ngIf="post.tags && post.tags.length > 0">
-                <span class="tag" *ngFor="let tag of post.tags.slice(0, 3)">#{{ tag }}</span>
-              </div>
-            </div>
-            <div class="post-stats">
-              <span class="stat">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <path
-                    d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"
-                  />
-                </svg>
-                {{ post.likes || 0 }}
-              </span>
-              <span class="stat">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
-                </svg>
-                {{ post.commentCount || 0 }}
-              </span>
-              <span class="stat">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8" />
-                  <polyline points="16 6 12 2 8 6" />
-                  <line x1="12" y1="2" x2="12" y2="15" />
-                </svg>
-                {{ post.shares || 0 }}
-              </span>
-            </div>
+            }
           </div>
-        </div>
-        <ng-template #noPosts>
+        } @else {
           <div class="empty-state">
             <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
             </svg>
             <p>No recent posts found. <a routerLink="/community">Explore the community</a> to see what's happening!</p>
           </div>
-        </ng-template>
+        }
       </div>
 
       <!-- Bangladesh Destinations -->
@@ -448,20 +463,22 @@
       </div>
 
       <!-- Admin Panel Link -->
-      <div class="admin-panel card" *ngIf="isAdmin()">
-        <div class="admin-header">
-          <h3>Admin Panel</h3>
-          <span class="admin-badge">Admin</span>
+      @if (isAdmin()) {
+        <div class="admin-panel card">
+          <div class="admin-header">
+            <h3>Admin Panel</h3>
+            <span class="admin-badge">Admin</span>
+          </div>
+          <p>Manage the platform</p>
+          <a routerLink="/admin" class="btn btn-primary btn-sm">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="3" />
+              <path d="M12 1v6m0 6v6m11-7h-6m-6 0H1" />
+            </svg>
+            Admin Dashboard
+          </a>
         </div>
-        <p>Manage the platform</p>
-        <a routerLink="/admin" class="btn btn-primary btn-sm">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <circle cx="12" cy="12" r="3" />
-            <path d="M12 1v6m0 6v6m11-7h-6m-6 0H1" />
-          </svg>
-          Admin Dashboard
-        </a>
-      </div>
+      }
     </div>
   </div>
 </div>
