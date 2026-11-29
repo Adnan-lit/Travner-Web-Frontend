@@ -151,9 +151,9 @@ export class ProductDetailComponent implements OnInit {
 
   handleImageError(event: Event): void {
     const target = event.target as HTMLImageElement;
-    // Use placehold.co as fallback when image fails to load
-    const productName = target.alt || 'Product';
-    target.src = `https://placehold.co/400x400/ff0000/ffffff?text=${encodeURIComponent('Image+Error+' + productName)}`;
+    target.onerror = null;
+    target.src =
+      'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzAwIiBoZWlnaHQ9IjIwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSIjZjBmMGYwIi8+PHRleHQgeD0iNTAlIiB5PSI1MCUiIGZvbnQtZmFtaWx5PSJBcmlhbCwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxNCIgZmlsbD0iIzk5OSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZHk9Ii4zZW0iPkltYWdlIG5vdCBhdmFpbGFibGU8L3RleHQ+PC9zdmc+';
   }
 
   getPlaceholderImage(productName: string = 'Product'): string {

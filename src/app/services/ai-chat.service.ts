@@ -25,8 +25,6 @@ export interface AIChatSession {
   providedIn: 'root',
 })
 export class AIChatService {
-  private readonly API_BASE_URL = 'https://openrouter.ai/api/v1';
-
   // Free models available on OpenRouter
   private readonly FREE_MODELS = [
     'mistralai/mistral-7b-instruct:free',

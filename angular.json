@@ -52,7 +52,15 @@
               "allowedCommonJsDependencies": [
                 "sockjs-client",
                 "@stomp/stompjs"
-              ]
+              ],
+              "optimization": {
+                "scripts": true,
+                "styles": {
+                  "minify": true,
+                  "inlineCritical": false
+                },
+                "fonts": true
+              }
             },
             "development": {
               "optimization": false,
