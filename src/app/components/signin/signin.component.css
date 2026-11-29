@@ -564,3 +564,20 @@
     flex-direction: column;
   }
 }
+
+.password-label-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+
+.forgot-link {
+  font-size: 0.85rem;
+  color: #e74c3c;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.forgot-link:hover {
+  text-decoration: underline;
+}

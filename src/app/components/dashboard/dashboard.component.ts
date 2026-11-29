@@ -92,6 +92,19 @@ export class DashboardComponent implements OnInit {
     }
   }
 
+  verificationEmailState: 'idle' | 'sending' | 'sent' | 'failed' = 'idle';
+
+  resendVerification(): void {
+    this.verificationEmailState = 'sending';
+    this.authService.resendVerification().subscribe({
+      next: () => (this.verificationEmailState = 'sent'),
+      error: (error: any) => {
+        logger.error('Error resending verification email:', error);
+        this.verificationEmailState = 'failed';
+      },
+    });
+  }
+
   isAdmin(): boolean {
     return this.authService.isAdmin();
   }

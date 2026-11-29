@@ -1,4 +1,31 @@
 <div class="dashboard-container">
+  @if (currentUser?.emailVerified === false) {
+    <div class="verify-banner" role="status">
+      <span>
+        @switch (verificationEmailState) {
+          @case ('sent') {
+            Check your inbox for a new verification link.
+          }
+          @case ('failed') {
+            We couldn't send the email. Please try again in a minute.
+          }
+          @default {
+            Please verify your email address{{ currentUser?.email ? ' (' + currentUser?.email + ')' : '' }}.
+          }
+        }
+      </span>
+      @if (verificationEmailState !== 'sent') {
+        <button
+          type="button"
+          class="btn btn-sm btn-outline"
+          (click)="resendVerification()"
+          [disabled]="verificationEmailState === 'sending'"
+        >
+          {{ verificationEmailState === 'sending' ? 'Sending…' : 'Resend email' }}
+        </button>
+      }
+    </div>
+  }
   <!-- Welcome Header -->
   <div class="dashboard-header">
     <div class="welcome-content">

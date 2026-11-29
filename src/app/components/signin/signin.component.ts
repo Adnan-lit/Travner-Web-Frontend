@@ -41,6 +41,9 @@ export class SigninComponent implements OnInit, OnDestroy, AfterViewInit {
           this.successMessage = '';
         }, 5000);
       }
+      if (params['reset'] === 'success') {
+        this.successMessage = 'Your password was updated. Sign in with the new password.';
+      }
       if (params['returnUrl']) {
         this.returnUrl = params['returnUrl'];
         logger.debug('🔐 Signin: Return URL set to:', this.returnUrl);

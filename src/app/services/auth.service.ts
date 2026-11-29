@@ -13,6 +13,7 @@ export interface AuthUser {
   username: string;
   email?: string;
   roles?: string[];
+  emailVerified?: boolean | null;
 }
 
 interface AuthResponseData {
@@ -115,6 +116,41 @@ export class AuthService {
   }
 
   /** Fetch the authenticated user (used to enrich the profile after login). */
+  /** Consumes the single-use token from a verification email. */
+  verifyEmail(token: string): Observable<void> {
+    return this.http.post<ApiResponse<null>>(`${this.API_BASE_URL}/api/auth/verify-email`, { token }).pipe(
+      map((response) => {
+        this.unwrap(response, 'Verification failed');
+      }),
+      tap(() => this.markEmailVerified()),
+    );
+  }
+
+  resendVerification(): Observable<void> {
+    return this.http
+      .post<ApiResponse<null>>(`${this.API_BASE_URL}/api/auth/resend-verification`, {})
+      .pipe(map((response) => void this.unwrap(response, 'Could not send email')));
+  }
+
+  /** Always succeeds for a well-formed address; the backend never reveals whether it exists. */
+  forgotPassword(email: string): Observable<void> {
+    return this.http
+      .post<ApiResponse<null>>(`${this.API_BASE_URL}/api/auth/forgot-password`, {
+        email: email.trim().toLowerCase(),
+      })
+      .pipe(map((response) => void this.unwrap(response, 'Could not send email')));
+  }
+
+  /** Sets a new password; the backend revokes every session, so the user signs in again. */
+  resetPassword(token: string, newPassword: string): Observable<void> {
+    return this.http
+      .post<ApiResponse<null>>(`${this.API_BASE_URL}/api/auth/reset-password`, { token, newPassword })
+      .pipe(
+        map((response) => void this.unwrap(response, 'Password reset failed')),
+        tap(() => this.clearAuthData()),
+      );
+  }
+
   me(): Observable<AuthUser> {
     return this.http
       .get<ApiResponse<AuthUser>>(`${this.API_BASE_URL}/api/auth/me`)
@@ -254,6 +290,13 @@ export class AuthService {
   // Internals
   // ------------------------------------------------------------------
 
+  private markEmailVerified(): void {
+    const user = this.currentUserSubject.value;
+    if (user) {
+      this.setCurrentUser({ ...user, emailVerified: true });
+    }
+  }
+
   private applySession(data: AuthResponseData): void {
     this.accessTokenSubject.next(data.accessToken);
     this.userRoles = data.user.roles ?? [];
@@ -266,6 +309,7 @@ export class AuthService {
       userName: authUser.username,
       email: authUser.email,
       roles: authUser.roles ?? [],
+      emailVerified: authUser.emailVerified ?? undefined,
     } as User;
   }
 

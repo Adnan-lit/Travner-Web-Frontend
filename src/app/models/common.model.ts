@@ -13,6 +13,8 @@ export interface User {
   firstName?: string;
   lastName?: string;
   email?: string;
+  /** From the auth response; undefined when unknown. */
+  emailVerified?: boolean;
   roles?: string[];
   bio?: string | null;
   profileImageUrl?: string | null;

@@ -74,7 +74,7 @@ describe('app routes (P3-01/P3-02)', () => {
   it('lazy-loads all feature pages and keeps only the layout eager', () => {
     expect(children.filter((route) => route.component)).toEqual([]);
     expect((child('admin').children ?? []).filter((route) => route.component)).toEqual([]);
-    expect(routes.filter((route) => route.loadComponent).length).toBe(4);
+    expect(routes.filter((route) => route.loadComponent).length).toBe(7);
   });
 
   it('preloads only public landing routes', () => {

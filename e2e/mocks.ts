@@ -5,6 +5,7 @@ export interface MockUser {
   username: string;
   email: string;
   roles: string[];
+  emailVerified?: boolean;
 }
 
 export const regularUser: MockUser = {

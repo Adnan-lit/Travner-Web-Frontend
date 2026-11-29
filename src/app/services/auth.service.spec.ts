@@ -35,9 +35,49 @@ describe('AuthService (bearer + refresh cookie)', () => {
 
   afterEach(() => httpMock.verify());
 
-  it('does not expose placeholder password-reset stubs', () => {
-    expect((service as any).requestPasswordReset).toBeUndefined();
-    expect((service as any).resetPasswordWithToken).toBeUndefined();
+  it('requests a password reset with a normalized email', () => {
+    service.forgotPassword('  Alice@Example.COM ').subscribe();
+
+    const request = httpMock.expectOne('/api/auth/forgot-password');
+    expect(request.request.method).toBe('POST');
+    expect(request.request.body).toEqual({ email: 'alice@example.com' });
+    request.flush({ success: true, data: null });
+  });
+
+  it('resets the password with the token and drops the local session', () => {
+    service.login('alice', 'pw').subscribe();
+    httpMock.expectOne('/api/auth/login').flush({ success: true, data: authResponse });
+
+    service.resetPassword('reset-token', 'new-password').subscribe();
+    const request = httpMock.expectOne('/api/auth/reset-password');
+    expect(request.request.body).toEqual({ token: 'reset-token', newPassword: 'new-password' });
+    request.flush({ success: true, data: null });
+
+    expect(service.getAccessToken()).toBeNull();
+    expect(service.isAuthenticated()).toBe(false);
+  });
+
+  it('maps emailVerified from the session and flips it after verification', () => {
+    service.login('alice', 'pw').subscribe();
+    httpMock
+      .expectOne('/api/auth/login')
+      .flush({ success: true, data: { ...authResponse, user: { ...authResponse.user, emailVerified: false } } });
+    expect(service.getCurrentUser()?.emailVerified).toBe(false);
+
+    service.verifyEmail('verify-token').subscribe();
+    const request = httpMock.expectOne('/api/auth/verify-email');
+    expect(request.request.body).toEqual({ token: 'verify-token' });
+    request.flush({ success: true, data: null });
+
+    expect(service.getCurrentUser()?.emailVerified).toBe(true);
+  });
+
+  it('asks the backend to resend the verification email', () => {
+    service.resendVerification().subscribe();
+
+    const request = httpMock.expectOne('/api/auth/resend-verification');
+    expect(request.request.method).toBe('POST');
+    request.flush({ success: true, data: null });
   });
 
   it('logs in with credentials in the body and keeps the token in memory only', () => {

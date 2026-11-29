@@ -268,6 +268,23 @@ export const routes: Routes = [
     canActivate: [NoAuthGuard],
   },
   {
+    path: 'forgot-password',
+    loadComponent: () =>
+      import('./components/account/forgot-password/forgot-password.component').then((m) => m.ForgotPasswordComponent),
+    canActivate: [NoAuthGuard],
+  },
+  {
+    // Not guarded: a signed-in user may also follow an emailed link.
+    path: 'reset-password',
+    loadComponent: () =>
+      import('./components/account/reset-password/reset-password.component').then((m) => m.ResetPasswordComponent),
+  },
+  {
+    path: 'verify-email',
+    loadComponent: () =>
+      import('./components/account/verify-email/verify-email.component').then((m) => m.VerifyEmailComponent),
+  },
+  {
     path: 'signup',
     loadComponent: () => import('./components/signup/signup.component').then((m) => m.SignupComponent),
     canActivate: [NoAuthGuard],

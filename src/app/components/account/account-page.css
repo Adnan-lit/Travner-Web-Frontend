@@ -1,0 +1,41 @@
+.account-page {
+  min-height: 70vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 48px 16px;
+}
+
+.account-card {
+  width: 100%;
+  max-width: 420px;
+  padding: 32px;
+}
+
+.account-card h1 {
+  font-size: 1.6rem;
+  margin: 0 0 8px;
+}
+
+.account-card .lead {
+  color: #64748b;
+  margin: 0 0 24px;
+  line-height: 1.5;
+}
+
+.account-card form .btn {
+  width: 100%;
+  margin-top: 8px;
+}
+
+.account-links {
+  margin-top: 20px;
+  text-align: center;
+  font-size: 0.9rem;
+}
+
+.account-links a {
+  color: #e74c3c;
+  text-decoration: none;
+  font-weight: 600;
+}
