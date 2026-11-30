@@ -102,4 +102,36 @@ test.describe('community posts', () => {
     await expect(page).toHaveURL(/\/community$/);
     expect(created).toBe(true);
   });
+
+  test('tabs and search query the server instead of re-sorting the loaded page', async ({ page }) => {
+    const requests: string[] = [];
+    const empty = JSON.stringify({
+      success: true,
+      data: [],
+      pagination: { page: 0, size: 12, totalElements: 0, totalPages: 0, first: true, last: true },
+    });
+    await page.route(/\/api\/posts(\/(search|feed))?(\?|$)/, async (route) => {
+      const url = new URL(route.request().url());
+      requests.push(url.pathname + url.search);
+      await route.fulfill({ status: 200, contentType: 'application/json', body: empty });
+    });
+
+    await page.goto('/community');
+    await expect(page.getByText('No posts found')).toBeVisible();
+
+    await page.getByRole('button', { name: 'Popular' }).click();
+    await expect.poll(() => requests.some((r) => r.includes('sortBy=upvotes'))).toBe(true);
+
+    await page.getByRole('button', { name: 'Following' }).click();
+    await expect.poll(() => requests.some((r) => r.startsWith('/api/posts/feed'))).toBe(true);
+    await expect(page.getByText('Posts from travelers you follow will appear here.')).toBeVisible();
+
+    await page
+      .getByPlaceholder(/search/i)
+      .first()
+      .fill('sajek');
+    await expect
+      .poll(() => requests.some((r) => r.startsWith('/api/posts/search') && r.includes('query=sajek')))
+      .toBe(true);
+  });
 });

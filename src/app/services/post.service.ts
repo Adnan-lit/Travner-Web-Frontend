@@ -158,6 +158,17 @@ export class PostService {
     );
   }
 
+  /** Posts from people the signed-in user follows, newest first. */
+  getFollowingFeed(page = 0, size = 12): Observable<ApiListResponse<Post>> {
+    const params = new HttpParams().set('page', page.toString()).set('size', size.toString());
+    return this.http.get<ApiListResponse<Post>>(`${this.API_BASE_URL}/api/posts/feed`, { params }).pipe(
+      catchError((error) => {
+        logger.error('Error fetching following feed:', error);
+        throw error;
+      }),
+    );
+  }
+
   /**
    * Search posts by query
    */

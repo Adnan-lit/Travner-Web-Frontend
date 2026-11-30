@@ -38,12 +38,14 @@
       <button class="filter-tab" [class.active]="activeFilter === 'trending'" (click)="setFilter('trending')">
         <i class="fas fa-fire"></i> Trending
       </button>
-      <button class="filter-tab" [class.active]="activeFilter === 'recent'" (click)="setFilter('recent')">
-        <i class="fas fa-clock"></i> Recent
-      </button>
       <button class="filter-tab" [class.active]="activeFilter === 'popular'" (click)="setFilter('popular')">
         <i class="fas fa-heart"></i> Popular
       </button>
+      @if (currentUser) {
+        <button class="filter-tab" [class.active]="activeFilter === 'following'" (click)="setFilter('following')">
+          <i class="fas fa-user-friends"></i> Following
+        </button>
+      }
     </div>
 
     <div class="filter-options">
@@ -275,7 +277,10 @@
       @if (searchQuery) {
         <p>No posts match your search for "{{ searchQuery }}"</p>
       }
-      @if (!searchQuery) {
+      @if (!searchQuery && activeFilter === 'following') {
+        <p>Posts from travelers you follow will appear here.</p>
+      }
+      @if (!searchQuery && activeFilter !== 'following') {
         <p>Be the first to share your travel experience!</p>
       }
       <div class="empty-actions">

@@ -8,7 +8,7 @@ import { PostService } from '../../services/post.service';
 import { AuthService } from '../../services/auth.service';
 import { Post, User } from '../../models/common.model';
 import { ApiListResponse } from '../../models/api-response.model';
-import { Subject, debounceTime, distinctUntilChanged } from 'rxjs';
+import { Observable, Subject, debounceTime, distinctUntilChanged, map } from 'rxjs';
 import { MediaViewerComponent } from './media-viewer/media-viewer.component';
 import { TrendingPostsComponent } from './trending-posts/trending-posts.component';
 import { MediaService } from '../../services/media.service';
@@ -77,7 +77,7 @@ export class PostListComponent implements OnInit {
     this.isLoading = true;
     this.errorMessage = '';
 
-    this.postService.getPosts(page, this.pageSize).subscribe({
+    this.fetchPage(page).subscribe({
       next: (response: ApiListResponse<Post>) => {
         const newPosts = (response.data || []).map((post) => ({
           ...post,
@@ -121,13 +121,51 @@ export class PostListComponent implements OnInit {
     this.searchSubject.next(this.searchQuery);
   }
 
+  /**
+   * Search and the tabs choose what the server returns; location and category
+   * refine the loaded page client-side (applyFilters).
+   */
+  private fetchPage(page: number): Observable<ApiListResponse<Post>> {
+    const query = this.searchQuery.trim();
+    if (query) {
+      return this.postService.searchPosts(query, page, this.pageSize);
+    }
+    switch (this.activeFilter) {
+      case 'following':
+        return this.postService.getFollowingFeed(page, this.pageSize);
+      case 'popular':
+        return this.postService.getPosts(page, this.pageSize, 'upvotes', 'desc');
+      case 'trending':
+        // Ranked server-side over the last week; a single page.
+        return this.postService.getTrendingPosts(7, 20).pipe(
+          map((posts) => ({
+            success: true,
+            data: posts,
+            pagination: {
+              page: 0,
+              size: posts.length,
+              totalElements: posts.length,
+              totalPages: 1,
+              first: true,
+              last: true,
+            },
+          })),
+        );
+      default:
+        return this.postService.getPosts(page, this.pageSize);
+    }
+  }
+
   private performSearch(): void {
-    this.applyFilters();
+    this.loadPosts(0);
   }
 
   setFilter(filter: string): void {
+    if (this.activeFilter === filter) {
+      return;
+    }
     this.activeFilter = filter;
-    this.applyFilters();
+    this.loadPosts(0);
   }
 
   onLocationFilter(): void {
@@ -146,18 +184,6 @@ export class PostListComponent implements OnInit {
   private applyFilters(): void {
     let filtered = [...this.posts];
 
-    // Apply search filter
-    if (this.searchQuery.trim()) {
-      const query = this.searchQuery.toLowerCase();
-      filtered = filtered.filter(
-        (post) =>
-          post.title.toLowerCase().includes(query) ||
-          post.content.toLowerCase().includes(query) ||
-          post.tags?.some((tag) => tag.toLowerCase().includes(query)) ||
-          post.location?.toLowerCase().includes(query),
-      );
-    }
-
     // Apply location filter
     if (this.selectedLocation) {
       filtered = filtered.filter((post) => post.location?.toLowerCase().includes(this.selectedLocation.toLowerCase()));
@@ -170,24 +196,6 @@ export class PostListComponent implements OnInit {
       );
     }
 
-    // Apply active filter (trending, recent, popular)
-    switch (this.activeFilter) {
-      case 'trending':
-        filtered = filtered.sort((a, b) => (b.likes || 0) - (a.likes || 0));
-        break;
-      case 'recent':
-        filtered = filtered.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
-        break;
-      case 'popular':
-        filtered = filtered.sort(
-          (a, b) => (b.likes || 0) + (b.commentCount || 0) - ((a.likes || 0) + (a.commentCount || 0)),
-        );
-        break;
-      default:
-        // Keep original order for 'all'
-        break;
-    }
-
     this.filteredPosts = filtered;
   }
 
@@ -196,7 +204,7 @@ export class PostListComponent implements OnInit {
     this.selectedLocation = '';
     this.selectedCategory = '';
     this.activeFilter = 'all';
-    this.applyFilters();
+    this.loadPosts(0);
   }
 
   hasActiveFilters(): boolean {
