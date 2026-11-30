@@ -1,10 +1,10 @@
 import { logger } from '../../core/logging/logger';
 import { Component, OnInit, DestroyRef, inject } from '@angular/core';
-import { CommonModule, NgOptimizedImage } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
 import { PostService } from '../../services/post.service';
 import { UserService } from '../../services/user.service';
+import { AvatarComponent } from '../../shared/avatar.component';
 import { User, Post } from '../../models/common.model';
 import { ApiListResponse } from '../../models/api-response.model';
 
@@ -18,7 +18,7 @@ interface UserStats {
 
 @Component({
   selector: 'app-dashboard',
-  imports: [CommonModule, RouterModule, NgOptimizedImage],
+  imports: [RouterModule, AvatarComponent],
   templateUrl: './dashboard.component.html',
   styleUrls: ['./dashboard.component.css'],
 })
@@ -75,6 +75,25 @@ export class DashboardComponent implements OnInit {
     });
 
     this.isLoading = false;
+  }
+
+  /** Three places to start planning from, with the landing page's photos. */
+  readonly places = [
+    { slug: 'sylhet', name: 'Sreemangal', note: 'Tea gardens, a weekend by train' },
+    { slug: 'coxs-bazar', name: "Cox's Bazar", note: 'Beach, best November to March' },
+    { slug: 'sundarbans', name: 'Sundarbans', note: 'Two or three nights by launch' },
+  ];
+
+  get displayName(): string {
+    const user = this.currentUser;
+    const full = `${user?.firstName ?? ''} ${user?.lastName ?? ''}`.trim();
+    return full || user?.userName || '';
+  }
+
+  authorName(post: Post): string {
+    const author = post.author;
+    const full = `${author?.firstName ?? ''} ${author?.lastName ?? ''}`.trim();
+    return full || author?.userName || 'A traveler';
   }
 
   formatDate(dateString: string): string {
