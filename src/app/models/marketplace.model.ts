@@ -75,20 +75,16 @@ export interface UpdateCartItemRequest {
 }
 
 // Order models (based on checkout response)
+/** Mirrors the backend OrderDTO.OrderItemDTO */
 export interface OrderItem {
-  id: string;
-  orderId: string;
   productId: string;
-  titleSnapshot: string;
-  descriptionSnapshot: string;
-  imageUrlSnapshot: string;
+  productName: string;
   unitPrice: number;
-  price?: number; // Alternative property name
   quantity: number;
+  subtotal: number;
   sellerId: string;
-  productName?: string; // For admin display
-  createdAt: string;
-  updatedAt: string;
+  sellerName?: string;
+  productImage?: string;
 }
 
 export interface CustomerInfo {
@@ -99,30 +95,54 @@ export interface CustomerInfo {
   state: string;
   postalCode: string;
   country: string;
-  email: string;
+  email?: string;
   phone: string;
 }
 
+export type OrderStatus =
+  'PENDING' | 'CONFIRMED' | 'PAID' | 'PROCESSING' | 'FULFILLED' | 'SHIPPED' | 'DELIVERED' | 'CANCELLED' | 'REFUNDED';
+
+/** Mirrors the backend OrderDTO.ShippingAddressDTO */
+export interface ShippingAddress {
+  fullName: string;
+  addressLine1: string;
+  addressLine2?: string;
+  city: string;
+  state: string;
+  zipCode: string;
+  country: string;
+  phoneNumber: string;
+}
+
+/** Mirrors the backend OrderDTO */
 export interface Order {
   id: string;
   version?: number; // optimistic lock for status transitions
+  orderNumber: string;
   userId: string;
+  userEmail?: string;
   items: OrderItem[];
-  amountTotal: number;
-  totalAmount?: number; // Alternative property name
-  itemCount: number;
-  status: 'PENDING' | 'CONFIRMED' | 'PAID' | 'FULFILLED' | 'SHIPPED' | 'DELIVERED' | 'CANCELLED' | 'REFUNDED';
-  customerInfo: CustomerInfo;
-  customerName?: string; // For admin display
-  customerEmail?: string; // For admin display
-  shippingAddress?: string; // For admin display
+  totalAmount: number;
+  totalItems: number;
+  status: OrderStatus;
+  shippingAddress?: ShippingAddress;
   paymentInfo?: {
     paymentStatus: 'PENDING' | 'COMPLETED' | 'FAILED' | 'REFUNDED';
-    paymentMethod?: string;
+    paymentMethod?: PaymentMethodCode | string;
     paidAt?: string;
+    /** Wallet orders: the shop number paid to, the buyer's number and the transaction ID */
+    accountNumber?: string;
+    senderNumber?: string;
+    transactionId?: string;
+    reviewedAt?: string;
+    /** Why an admin could not verify the transfer */
+    reviewNote?: string;
   };
-  createdAt: string;
-  updatedAt: string;
+  orderedAt: string;
+  updatedAt?: string;
+  paidAt?: string;
+  cancelledAt?: string;
+  notes?: string;
 }
 
 // Search and pagination
@@ -146,3 +166,21 @@ export type ProductListResponse = ApiResponse<Product[]> & {
 export type CartResponse = ApiResponse<Cart>;
 
 // Admin marketplace interfaces
+
+export type PaymentMethodCode = 'CASH_ON_DELIVERY' | 'BKASH' | 'ROCKET' | 'NAGAD';
+
+/** GET /api/public/payment-methods */
+export interface PaymentMethodOption {
+  method: PaymentMethodCode;
+  label: string;
+  /** Shop's receiving number; null for cash on delivery */
+  accountNumber: string | null;
+  /** PERSONAL = "Send Money", MERCHANT = "Payment" */
+  accountType: 'PERSONAL' | 'MERCHANT' | null;
+}
+
+/** Details the buyer enters after sending money from a mobile wallet */
+export interface WalletTransfer {
+  senderNumber: string;
+  transactionId: string;
+}

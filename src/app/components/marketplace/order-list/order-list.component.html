@@ -42,7 +42,7 @@
       </div>
       <h2>No orders found</h2>
       <p>You haven't placed any orders yet.</p>
-      <button class="btn btn-primary" (click)="router.navigate(['/marketplace'])">Start Shopping</button>
+      <button class="btn btn-primary" (click)="router.navigate(['/marketplace'])">Browse the marketplace</button>
     </div>
   }
 
@@ -53,18 +53,18 @@
         <div class="order-card">
           <div class="order-header">
             <div class="order-info">
-              <h3>Order #{{ order.id.substring(0, 8) }}</h3>
-              <p class="order-date">{{ formatDate(order.createdAt) }}</p>
+              <h3>Order {{ order.orderNumber }}</h3>
+              <p class="order-date">{{ formatDate(order.orderedAt) }} · {{ paymentLabel(order) }}</p>
             </div>
             <div class="order-status" [class]="getStatusClass(order.status)">
               {{ getStatusText(order.status) }}
             </div>
           </div>
           <div class="order-items">
-            @for (item of order.items; track item) {
+            @for (item of order.items; track item.productId) {
               <div class="order-item">
                 <div class="item-details">
-                  <h4>{{ item.titleSnapshot }}</h4>
+                  <h4>{{ item.productName }}</h4>
                   <p>{{ item.quantity }} x {{ formatPrice(item.unitPrice) }}</p>
                 </div>
                 <div class="item-total">
@@ -75,14 +75,14 @@
           </div>
           <div class="order-summary">
             <div class="summary-row">
-              <span>Total:</span>
-              <span class="total-amount">{{ formatPrice(order.amountTotal) }}</span>
+              <span>Total</span>
+              <span class="total-amount">{{ formatPrice(order.totalAmount) }}</span>
             </div>
           </div>
           <div class="order-actions">
-            <button class="btn btn-secondary" (click)="viewOrderDetails(order.id)">View Details</button>
+            <button class="btn btn-secondary" (click)="viewOrderDetails(order.id)">View order</button>
             @if (order.status === 'PENDING' || order.status === 'CONFIRMED') {
-              <button class="btn btn-outline" (click)="cancelOrder(order)">Cancel Order</button>
+              <button class="btn btn-outline" (click)="cancelOrder(order)">Cancel order</button>
             }
           </div>
         </div>

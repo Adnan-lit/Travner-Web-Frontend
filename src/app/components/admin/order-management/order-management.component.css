@@ -705,3 +705,88 @@
     font-size: var(--text-xs);
   }
 }
+
+/* Wallet payment check */
+.pay-method {
+  display: block;
+  margin-top: 2px;
+  font-size: var(--fs-12);
+  color: var(--text-3);
+}
+
+.pay-check {
+  margin-bottom: var(--sp-6);
+  padding: var(--sp-5);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--warning);
+  border-radius: var(--r-card);
+  background: var(--surface);
+}
+
+.pay-check[data-tone='positive'] {
+  border-left-color: var(--positive);
+}
+
+.pay-check[data-tone='negative'] {
+  border-left-color: var(--negative);
+}
+
+.pay-check-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+}
+
+.pay-check-head h3 {
+  font-size: var(--fs-16);
+  font-weight: 600;
+}
+
+.pay-check-hint,
+.pay-check-note {
+  margin-top: var(--sp-2);
+  font-size: var(--fs-13);
+  color: var(--text-2);
+}
+
+.pay-facts {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--sp-4);
+  margin: var(--sp-4) 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.pay-facts dt {
+  font-size: var(--fs-12);
+  color: var(--text-3);
+}
+
+.pay-facts dd {
+  margin-top: 2px;
+  font-weight: 600;
+}
+
+.pay-facts .trx {
+  letter-spacing: 0.04em;
+}
+
+.pay-check-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.reject-note {
+  flex: 1;
+  min-width: 12rem;
+  height: 36px;
+}
+
+@media (max-width: 600px) {
+  .pay-facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

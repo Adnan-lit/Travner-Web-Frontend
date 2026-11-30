@@ -1,227 +1,305 @@
-.checkout-container {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 20px;
-}
-
-.page-title {
-  font-size: 2rem;
-  margin-bottom: 20px;
-  color: var(--text);
-}
-
-.loading-state,
-.error-state {
-  text-align: center;
-  padding: 50px 20px;
-}
-
-.spinner {
-  width: 50px;
-  height: 50px;
-  border: 5px solid var(--line);
-  border-top: 5px solid var(--accent);
-  border-radius: 50%;
-  animation: spin 1s linear infinite;
-  margin: 0 auto 20px;
-}
-
-@keyframes spin {
-  0% {
-    transform: rotate(0deg);
-  }
-
-  100% {
-    transform: rotate(360deg);
-  }
-}
-
-.error-message {
-  color: var(--text);
-  font-size: 1.2rem;
-  margin-bottom: 20px;
-}
-
-.checkout-content {
-  display: flex;
-  gap: 30px;
-  flex-wrap: wrap;
-}
-
-.checkout-form {
-  flex: 1;
-  min-width: 300px;
-}
-
-.form-section {
-  background-color: var(--surface);
-  border: 1px solid var(--line-strong);
-  border-radius: 8px;
-  padding: 20px;
-  margin-bottom: 20px;
-}
-
-.form-section h2 {
-  margin-top: 0;
-  margin-bottom: 20px;
-  color: var(--text);
-  padding-bottom: 10px;
-  border-bottom: 1px solid var(--line-strong);
-}
-
-.form-row {
-  display: flex;
-  gap: 20px;
-  flex-wrap: wrap;
-}
-
-.form-group {
-  flex: 1;
-  min-width: 200px;
-  margin-bottom: 20px;
-}
-
-.form-group label {
+:host {
   display: block;
-  margin-bottom: 5px;
-  font-weight: 500;
-  color: var(--text);
 }
 
-.form-control {
-  width: 100%;
-  padding: 10px;
-  border: 1px solid var(--line-strong);
-  border-radius: 4px;
-  font-size: 1rem;
-  transition: border-color 0.2s;
+.checkout {
+  max-width: var(--content-max);
+  margin: 0 auto;
+  padding: var(--sp-8) var(--sp-6) var(--sp-16);
 }
 
-.form-control:focus {
-  outline: none;
-  border-color: var(--accent);
-  box-shadow: var(--shadow-1);
+.head {
+  margin-bottom: var(--sp-6);
 }
 
-.form-control.error {
-  border-color: var(--line-strong);
-}
-
-.error-message {
-  color: var(--text);
-  font-size: 0.875rem;
-  margin-top: 5px;
-}
-
-.order-items {
-  margin-bottom: 20px;
-}
-
-.order-item {
-  display: flex;
-  justify-content: space-between;
-  padding: 15px 0;
-  border-bottom: 1px solid var(--line-strong);
-}
-
-.order-item:last-child {
-  border-bottom: none;
-}
-
-.item-details h3 {
-  margin: 0 0 5px 0;
-  font-size: 1rem;
-  color: var(--text);
-}
-
-.item-details p {
-  margin: 0;
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  font-size: var(--fs-14);
   color: var(--text-2);
-  font-size: 0.9rem;
 }
 
-.item-total {
-  font-weight: 500;
-  color: var(--text);
+.head h1 {
+  margin-top: var(--sp-2);
+  font-size: var(--fs-32);
+  font-weight: 400;
 }
 
-.order-summary {
-  border-top: 1px solid var(--line-strong);
-  padding-top: 15px;
-}
-
-.summary-row {
-  display: flex;
-  justify-content: space-between;
-  margin-bottom: 10px;
-}
-
-.total-row {
-  font-size: 1.2rem;
-  font-weight: 600;
-  margin-top: 10px;
-  padding-top: 10px;
-  border-top: 1px solid var(--line-strong);
-}
-
-.total {
-  color: var(--text);
-}
-
-.form-actions {
-  display: flex;
-  justify-content: space-between;
-  gap: 15px;
-  margin-top: 30px;
-  flex-wrap: wrap;
-}
-
-.btn {
-  padding: 12px 24px;
-  border: none;
-  border-radius: 4px;
-  font-size: 1rem;
-  font-weight: 500;
-  cursor: pointer;
-  transition: var(--transition-all);
+.state {
+  padding: var(--sp-16) 0;
   text-align: center;
-  flex: 1;
-  min-width: 120px;
+  color: var(--text-2);
 }
 
-.btn-primary {
-  background-color: var(--accent);
-  color: white;
+.state .btn {
+  margin-top: var(--sp-4);
 }
 
-.btn-primary:hover:not(:disabled) {
-  background-color: var(--accent);
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 360px;
+  gap: var(--sp-6);
+  align-items: start;
 }
 
-.btn:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
+.main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-6);
 }
 
-@media (max-width: 768px) {
-  .checkout-content {
-    flex-direction: column;
+.panel {
+  padding: var(--sp-6);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+}
+
+.panel h2 {
+  font-family: var(--font-ui);
+  font-size: var(--fs-18);
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+.hint {
+  margin: var(--sp-1) 0 var(--sp-5);
+  font-size: var(--fs-13);
+  color: var(--text-3);
+}
+
+.wallet .hint {
+  margin: 0;
+}
+
+.optional {
+  margin-left: var(--sp-1);
+  font-weight: 400;
+  color: var(--text-3);
+}
+
+.row-2,
+.row-3 {
+  display: grid;
+  gap: 0 var(--sp-4);
+}
+
+.row-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.row-3 {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 120px;
+}
+
+/* Payment choice */
+.methods {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sp-3);
+  margin-top: var(--sp-4);
+}
+
+.method {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-3) var(--sp-4);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-control);
+  background: var(--bg);
+  cursor: pointer;
+  transition:
+    border-color var(--dur-fast) var(--ease),
+    background-color var(--dur-fast) var(--ease);
+}
+
+.method:hover {
+  background: var(--raised);
+}
+
+.method.selected {
+  border-color: var(--text);
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--text);
+}
+
+.method:has(input:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.method input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Each wallet keeps its own colour so buyers recognise it at a glance */
+.method-mark {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  font-weight: 600;
+  color: #fff;
+  background: var(--text-2);
+}
+
+.method-mark[data-method='CASH_ON_DELIVERY'] {
+  background: var(--raised);
+  color: var(--text-2);
+}
+
+.method-mark[data-method='BKASH'] {
+  background: #d12053;
+}
+
+.method-mark[data-method='ROCKET'] {
+  background: #7b2a8c;
+}
+
+.method-mark[data-method='NAGAD'] {
+  background: #c8501b;
+}
+
+.method-name {
+  display: block;
+  font-weight: 600;
+  font-size: var(--fs-14);
+}
+
+.method-note {
+  display: block;
+  font-size: var(--fs-13);
+  color: var(--text-3);
+}
+
+/* Wallet instructions */
+.wallet {
+  margin-top: var(--sp-5);
+  padding: var(--sp-5);
+  border-radius: var(--r-control);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  animation: rise-in 300ms var(--ease) both;
+}
+
+.steps {
+  margin: 0 0 var(--sp-5);
+  padding-left: var(--sp-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  font-size: var(--fs-14);
+  color: var(--text-2);
+}
+
+.steps strong {
+  color: var(--text);
+}
+
+.number {
+  font-weight: 600;
+  font-size: var(--fs-16);
+  color: var(--text);
+  letter-spacing: 0.02em;
+}
+
+.copy {
+  margin-left: var(--sp-1);
+}
+
+.trx {
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+/* Summary */
+.summary {
+  position: sticky;
+  top: calc(var(--nav-h) + var(--sp-6));
+}
+
+.items {
+  list-style: none;
+  margin: var(--sp-4) 0;
+}
+
+.items li {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  padding: var(--sp-2) 0;
+  font-size: var(--fs-14);
+}
+
+.item-name {
+  color: var(--text-2);
+}
+
+.item-qty {
+  color: var(--text-3);
+  margin-left: var(--sp-1);
+}
+
+.totals div {
+  display: flex;
+  justify-content: space-between;
+  padding: var(--sp-2) 0;
+  border-top: 1px solid var(--line);
+  font-size: var(--fs-14);
+  color: var(--text-2);
+}
+
+.totals .grand {
+  font-size: var(--fs-18);
+  font-weight: 600;
+  color: var(--text);
+}
+
+.summary .error-message {
+  margin-top: var(--sp-4);
+}
+
+.place {
+  width: 100%;
+  margin-top: var(--sp-5);
+}
+
+@media (max-width: 900px) {
+  .layout {
+    grid-template-columns: 1fr;
   }
 
-  .form-row {
-    flex-direction: column;
-    gap: 0;
+  .summary {
+    position: static;
+  }
+}
+
+@media (max-width: 600px) {
+  .checkout {
+    padding: var(--sp-6) var(--sp-4) var(--sp-12);
   }
 
-  .form-group {
-    min-width: 100%;
+  .panel {
+    padding: var(--sp-5);
   }
 
-  .form-actions {
-    flex-direction: column;
+  .methods,
+  .row-2 {
+    grid-template-columns: 1fr;
   }
 
-  .btn {
-    width: 100%;
+  .row-3 {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .row-3 .form-group:last-child {
+    grid-column: 1 / -1;
   }
 }

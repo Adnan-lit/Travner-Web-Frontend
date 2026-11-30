@@ -7,17 +7,17 @@ import { AuthService } from '../../../services/auth.service';
 import { Order } from '../../../models/marketplace.model';
 
 describe('OrderManagementComponent (P2-05 order lifecycle)', () => {
-  let confirmCashOrder: jasmine.Spy;
+  let confirmPayment: jasmine.Spy;
   let fulfillOrder: jasmine.Spy;
   let adminCancelOrder: jasmine.Spy;
   let component: OrderManagementComponent;
 
   beforeEach(async () => {
-    confirmCashOrder = jasmine.createSpy('confirmCashOrder').and.returnValue(of({ success: true }));
+    confirmPayment = jasmine.createSpy('confirmPayment').and.returnValue(of({ success: true }));
     fulfillOrder = jasmine.createSpy('fulfillOrder').and.returnValue(of({ success: true }));
     adminCancelOrder = jasmine.createSpy('adminCancelOrder').and.returnValue(of({ success: true }));
 
-    const marketplace = { confirmCashOrder, fulfillOrder, adminCancelOrder } as unknown as MarketplaceService;
+    const marketplace = { confirmPayment, fulfillOrder, adminCancelOrder } as unknown as MarketplaceService;
     const auth = { currentUser$: of(null) } as unknown as AuthService;
 
     await TestBed.configureTestingModule({
@@ -52,7 +52,7 @@ describe('OrderManagementComponent (P2-05 order lifecycle)', () => {
 
     component.confirmStatusUpdate();
 
-    expect(confirmCashOrder).toHaveBeenCalledWith('ord1');
+    expect(confirmPayment).toHaveBeenCalledWith('ord1');
     expect(fulfillOrder).not.toHaveBeenCalled();
   });
 
@@ -67,7 +67,7 @@ describe('OrderManagementComponent (P2-05 order lifecycle)', () => {
 
     expect(fulfillOrder).toHaveBeenCalledWith('ord1');
     expect(adminCancelOrder).toHaveBeenCalledWith('ord1');
-    expect(confirmCashOrder).not.toHaveBeenCalled();
+    expect(confirmPayment).not.toHaveBeenCalled();
   });
 
   it('reads the backend paymentStatus field when filtering', () => {

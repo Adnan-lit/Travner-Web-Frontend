@@ -1,91 +1,143 @@
-<div class="order-detail-container">
-  <h1 class="page-title">Order details</h1>
+<div class="order-page">
+  <a routerLink="/marketplace/orders" class="back"><i class="fas fa-arrow-left" aria-hidden="true"></i> Your orders</a>
 
-  <!-- Loading State -->
   @if (loading) {
-    <div class="loading-state">
-      <div class="spinner"></div>
-      <p>Loading order details...</p>
+    <p class="state" role="status">Loading order…</p>
+  } @else if (error) {
+    <div class="state">
+      <p>{{ error }}</p>
+      <button type="button" class="btn btn-secondary" (click)="retry()">Try again</button>
     </div>
-  }
-
-  <!-- Error State -->
-  @if (error && !loading) {
-    <div class="error-state">
-      <p class="error-message">{{ error }}</p>
-      <button class="btn btn-secondary" (click)="ngOnInit()">Try Again</button>
-    </div>
-  }
-
-  <!-- Order Details -->
-  @if (!loading && !error && order) {
-    <div class="order-details">
-      <div class="order-header">
-        <div class="order-info">
-          <h2>Order #{{ order.id.substring(0, 8) }}</h2>
-          <p class="order-date">Placed on {{ formatDate(order.createdAt) }}</p>
-        </div>
-        <div class="order-status" [class]="getStatusClass(order.status)">
-          {{ getStatusText(order.status) }}
-        </div>
+  } @else if (order && payment) {
+    <header class="head rise">
+      <div>
+        <h1>Order {{ order.orderNumber }}</h1>
+        <p class="meta">Placed {{ formatDate(order.orderedAt) }} · {{ statusText(order.status) }}</p>
       </div>
-      <div class="order-content">
-        <div class="order-section">
-          <h3>Items</h3>
-          <div class="order-items">
-            @for (item of order.items; track item) {
-              <div class="order-item">
-                <div class="item-details">
-                  <h4>{{ item.titleSnapshot }}</h4>
-                  <p>{{ item.quantity }} x {{ formatPrice(item.unitPrice) }}</p>
-                </div>
-                <div class="item-total">
-                  {{ formatPrice(item.unitPrice * item.quantity) }}
-                </div>
-              </div>
+      @if (canCancel) {
+        <button type="button" class="btn btn-ghost" (click)="cancelOrder()">Cancel order</button>
+      }
+    </header>
+
+    <section class="panel payment rise" [attr.data-tone]="payment.tone" style="--i: 1" aria-labelledby="payment-title">
+      <div class="payment-head">
+        <div>
+          <h2 id="payment-title">Payment</h2>
+          <p class="payment-method">{{ payment.method }}</p>
+        </div>
+        <span class="badge pay-badge" [attr.data-tone]="payment.tone">{{ payment.label }}</span>
+      </div>
+      <p class="payment-detail" [attr.role]="payment.tone === 'negative' ? 'alert' : null">{{ payment.detail }}</p>
+
+      @if (payment.isWallet && order.paymentInfo; as info) {
+        <dl class="facts tabular">
+          <div>
+            <dt>Paid to</dt>
+            <dd>{{ info.accountNumber || '—' }}</dd>
+          </div>
+          <div>
+            <dt>From</dt>
+            <dd>{{ info.senderNumber || '—' }}</dd>
+          </div>
+          <div>
+            <dt>Transaction ID</dt>
+            <dd class="trx">{{ info.transactionId || '—' }}</dd>
+          </div>
+          <div>
+            <dt>Amount</dt>
+            <dd>{{ formatPrice(order.totalAmount) }}</dd>
+          </div>
+        </dl>
+
+        @if (payment.canResubmit && !editingPayment) {
+          <button type="button" class="btn btn-secondary btn-sm" (click)="editPayment()">
+            {{ payment.tone === 'negative' ? 'Enter the correct details' : 'Fix a typo' }}
+          </button>
+        }
+
+        @if (editingPayment) {
+          <form class="resubmit" [formGroup]="paymentForm" (ngSubmit)="savePayment()" novalidate>
+            <div class="form-group">
+              <label class="form-label" for="senderNumber">{{ payment.method }} number you paid from</label>
+              <input
+                id="senderNumber"
+                class="form-input tabular"
+                type="tel"
+                inputmode="tel"
+                formControlName="senderNumber"
+                [class.error]="shows('senderNumber')"
+              />
+              @if (shows('senderNumber')) {
+                <div class="form-error">Enter an 11-digit number like 01712345678</div>
+              }
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="transactionId">Transaction ID</label>
+              <input
+                id="transactionId"
+                class="form-input tabular trx"
+                formControlName="transactionId"
+                spellcheck="false"
+                [class.error]="shows('transactionId')"
+              />
+              @if (shows('transactionId')) {
+                <div class="form-error">Letters and numbers from the SMS, like 8N7A6D5Q4W</div>
+              }
+            </div>
+            @if (paymentError) {
+              <div class="error-message" role="alert">{{ paymentError }}</div>
             }
-          </div>
-        </div>
-        <div class="order-section">
-          <h3>Order Summary</h3>
-          <div class="order-summary">
-            <div class="summary-row">
-              <span>Subtotal:</span>
-              <span>{{ formatPrice(order.amountTotal) }}</span>
+            <div class="resubmit-actions">
+              <button type="submit" class="btn btn-primary btn-sm" [disabled]="savingPayment">
+                {{ savingPayment ? 'Sending…' : 'Send for checking' }}
+              </button>
+              <button type="button" class="btn btn-ghost btn-sm" (click)="editingPayment = false">Cancel</button>
             </div>
-            <div class="summary-row">
-              <span>Shipping:</span>
-              <span>Free</span>
-            </div>
-            <div class="summary-row total-row">
-              <span>Total:</span>
-              <span class="total">{{ formatPrice(order.amountTotal) }}</span>
-            </div>
-          </div>
-        </div>
-        <div class="order-section">
-          <h3>Shipping Information</h3>
-          <div class="shipping-info">
-            <p>
-              <strong>{{ order.customerInfo.fullName }}</strong>
-            </p>
-            <p>{{ order.customerInfo.addressLine1 }}</p>
-            @if (order.customerInfo.addressLine2) {
-              <p>{{ order.customerInfo.addressLine2 }}</p>
-            }
-            <p>{{ order.customerInfo.city }}, {{ order.customerInfo.state }} {{ order.customerInfo.postalCode }}</p>
-            <p>{{ order.customerInfo.country }}</p>
-            <p>Email: {{ order.customerInfo.email }}</p>
-            <p>Phone: {{ order.customerInfo.phone }}</p>
-          </div>
-        </div>
-        <div class="order-actions">
-          @if (order.status === 'PENDING' || order.status === 'CONFIRMED') {
-            <button class="btn btn-outline" (click)="cancelOrder()">Cancel Order</button>
+          </form>
+        }
+      }
+    </section>
+
+    <div class="grid">
+      <section class="panel rise" style="--i: 2" aria-labelledby="items-title">
+        <h2 id="items-title">Items</h2>
+        <ul class="items">
+          @for (item of order.items; track item.productId) {
+            <li>
+              <span class="item-name">
+                {{ item.productName }}
+                <span class="item-qty tabular">× {{ item.quantity }}</span>
+              </span>
+              <span class="tabular">{{ formatPrice(item.subtotal) }}</span>
+            </li>
           }
-          <button class="btn btn-secondary" (click)="router.navigate(['/marketplace/orders'])">Back to Orders</button>
-        </div>
-      </div>
+        </ul>
+        <dl class="totals tabular">
+          <div>
+            <dt>Delivery</dt>
+            <dd>Free</dd>
+          </div>
+          <div class="grand">
+            <dt>Total</dt>
+            <dd>{{ formatPrice(order.totalAmount) }}</dd>
+          </div>
+        </dl>
+      </section>
+
+      @if (order.shippingAddress; as address) {
+        <section class="panel rise" style="--i: 3" aria-labelledby="delivery-title">
+          <h2 id="delivery-title">Delivery</h2>
+          <address>
+            <strong>{{ address.fullName }}</strong>
+            <span>{{ address.addressLine1 }}</span>
+            @if (address.addressLine2) {
+              <span>{{ address.addressLine2 }}</span>
+            }
+            <span>{{ address.city }}, {{ address.state }} {{ address.zipCode }}</span>
+            <span class="tabular">{{ address.phoneNumber }}</span>
+          </address>
+        </section>
+      }
     </div>
   }
 </div>

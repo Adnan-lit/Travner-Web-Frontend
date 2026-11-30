@@ -2,6 +2,7 @@ import { logger } from '../../../core/logging/logger';
 import { Component, OnInit, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { Order } from '../../../models/marketplace.model';
+import { paymentState } from '../../../shared/order-payment';
 import { MarketplaceService } from '../../../services/marketplace.service';
 import { ToastService } from '../../../services/toast.service';
 import { AuthService } from '../../../services/auth.service';
@@ -153,6 +154,12 @@ export class OrderListComponent implements OnInit {
       default:
         return status;
     }
+  }
+
+  /** e.g. "bKash · Checking payment" */
+  paymentLabel(order: Order): string {
+    const state = paymentState(order);
+    return `${state.method} · ${state.label}`;
   }
 
   formatPrice(price: number): string {

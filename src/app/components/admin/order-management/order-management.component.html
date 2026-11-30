@@ -213,19 +213,19 @@
               />
             </td>
             <td class="order-id">
-              <strong>{{ order.id }}</strong>
+              <strong>{{ order.orderNumber }}</strong>
             </td>
             <td class="customer-info">
               <div class="customer-details">
-                <h4 class="customer-name">{{ order.customerName || order.customerInfo.fullName || 'N/A' }}</h4>
-                <p class="customer-email">{{ order.customerEmail || order.customerInfo.email || 'N/A' }}</p>
+                <h4 class="customer-name">{{ order.shippingAddress?.fullName || order.userId }}</h4>
+                <p class="customer-email">{{ order.userEmail || order.shippingAddress?.phoneNumber || '' }}</p>
               </div>
             </td>
             <td class="items-info">
               <span class="items-count">{{ getOrderItemsSummary(order) }}</span>
             </td>
             <td class="amount-info">
-              <strong class="amount">{{ formatCurrency(order.totalAmount || order.amountTotal || 0) }}</strong>
+              <strong class="amount">{{ formatCurrency(order.totalAmount || 0) }}</strong>
             </td>
             <td>
               <span class="badge" [ngClass]="getStatusBadgeClass(order.status)">
@@ -234,11 +234,12 @@
             </td>
             <td>
               <span class="badge" [ngClass]="getPaymentStatusBadgeClass(order.paymentInfo?.paymentStatus || 'PENDING')">
-                {{ order.paymentInfo?.paymentStatus || 'PENDING' }}
+                {{ payment(order).label }}
               </span>
+              <span class="pay-method">{{ payment(order).method }}</span>
             </td>
             <td class="date-cell">
-              {{ formatDate(order.createdAt) }}
+              {{ formatDate(order.orderedAt) }}
             </td>
             <td class="actions-cell">
               <div class="action-buttons">
@@ -284,12 +285,79 @@
     @if (selectedOrder) {
       <div class="modal-content large" (click)="$event.stopPropagation()">
         <div class="modal-header">
-          <h2>Order Details - {{ selectedOrder.id }}</h2>
+          <h2>Order {{ selectedOrder.orderNumber }}</h2>
           <button class="modal-close" (click)="closeModal()">
             <i class="fas fa-times"></i>
           </button>
         </div>
         <div class="modal-body">
+          @if (selectedPayment?.isWallet && selectedOrder.paymentInfo; as info) {
+            <section class="pay-check" [attr.data-tone]="selectedPayment?.tone" aria-labelledby="pay-check-title">
+              <div class="pay-check-head">
+                <h3 id="pay-check-title">{{ selectedPayment?.method }} payment</h3>
+                <span class="badge" [ngClass]="getPaymentStatusBadgeClass(info.paymentStatus)">
+                  {{ selectedPayment?.label }}
+                </span>
+              </div>
+              @if (selectedPayment?.awaitingCheck) {
+                <p class="pay-check-hint">
+                  Open the {{ selectedPayment?.method }} account for {{ info.accountNumber }} and find this transfer
+                  before confirming
+                </p>
+              }
+              <dl class="pay-facts">
+                <div>
+                  <dt>Amount</dt>
+                  <dd>{{ formatCurrency(selectedOrder.totalAmount || 0) }}</dd>
+                </div>
+                <div>
+                  <dt>From</dt>
+                  <dd>{{ info.senderNumber }}</dd>
+                </div>
+                <div>
+                  <dt>Transaction ID</dt>
+                  <dd class="trx">{{ info.transactionId }}</dd>
+                </div>
+                <div>
+                  <dt>To</dt>
+                  <dd>{{ info.accountNumber }}</dd>
+                </div>
+              </dl>
+              @if (info.reviewNote) {
+                <p class="pay-check-note">Note to buyer: {{ info.reviewNote }}</p>
+              }
+              @if (selectedPayment?.awaitingCheck) {
+                <div class="pay-check-actions">
+                  <button
+                    type="button"
+                    class="btn btn-primary btn-sm"
+                    [disabled]="reviewingPayment"
+                    (click)="confirmWalletPayment()"
+                  >
+                    Payment received
+                  </button>
+                  <input
+                    class="form-input reject-note"
+                    [(ngModel)]="rejectNote"
+                    maxlength="200"
+                    placeholder="Reason, shown to the buyer"
+                    aria-label="Reason the payment was not found"
+                  />
+                  <button
+                    type="button"
+                    class="btn btn-secondary btn-sm"
+                    [disabled]="reviewingPayment"
+                    (click)="rejectWalletPayment()"
+                  >
+                    Not received
+                  </button>
+                </div>
+              }
+              @if (paymentReviewError) {
+                <div class="error-message" role="alert">{{ paymentReviewError }}</div>
+              }
+            </section>
+          }
           <div class="order-details-grid">
             <!-- Customer Information -->
             <div class="detail-section">
@@ -297,16 +365,23 @@
               <div class="detail-content">
                 <div class="detail-row">
                   <label>Name:</label>
-                  <span>{{ selectedOrder.customerName || selectedOrder.customerInfo.fullName || 'N/A' }}</span>
+                  <span>{{ selectedOrder.shippingAddress?.fullName || 'N/A' }}</span>
                 </div>
                 <div class="detail-row">
                   <label>Email:</label>
-                  <span>{{ selectedOrder.customerEmail || selectedOrder.customerInfo.email || 'N/A' }}</span>
+                  <span>{{ selectedOrder.userEmail || 'N/A' }}</span>
                 </div>
-                @if (selectedOrder.shippingAddress || selectedOrder.customerInfo.addressLine1) {
+                @if (selectedOrder.shippingAddress; as address) {
+                  <div class="detail-row">
+                    <label>Phone:</label>
+                    <span>{{ address.phoneNumber }}</span>
+                  </div>
                   <div class="detail-row">
                     <label>Address:</label>
-                    <span>{{ selectedOrder.shippingAddress || selectedOrder.customerInfo.addressLine1 }}</span>
+                    <span
+                      >{{ address.addressLine1 }}{{ address.addressLine2 ? ', ' + address.addressLine2 : '' }},
+                      {{ address.city }}, {{ address.state }} {{ address.zipCode }}</span
+                    >
                   </div>
                 }
               </div>
@@ -332,13 +407,11 @@
                 </div>
                 <div class="detail-row">
                   <label>Total Amount:</label>
-                  <span class="amount">{{
-                    formatCurrency(selectedOrder.totalAmount || selectedOrder.amountTotal || 0)
-                  }}</span>
+                  <span class="amount">{{ formatCurrency(selectedOrder.totalAmount || 0) }}</span>
                 </div>
                 <div class="detail-row">
                   <label>Created:</label>
-                  <span>{{ formatDate(selectedOrder.createdAt) }}</span>
+                  <span>{{ formatDate(selectedOrder.orderedAt) }}</span>
                 </div>
               </div>
             </div>
@@ -357,12 +430,12 @@
                       </tr>
                     </thead>
                     <tbody>
-                      @for (item of selectedOrder.items; track item) {
+                      @for (item of selectedOrder.items; track item.productId) {
                         <tr>
-                          <td>{{ item.productName || item.titleSnapshot || 'Unknown Product' }}</td>
+                          <td>{{ item.productName }}</td>
                           <td>{{ item.quantity }}</td>
-                          <td>{{ formatCurrency(item.price || item.unitPrice || 0) }}</td>
-                          <td>{{ formatCurrency((item.price || item.unitPrice || 0) * item.quantity) }}</td>
+                          <td>{{ formatCurrency(item.unitPrice || 0) }}</td>
+                          <td>{{ formatCurrency(item.subtotal || (item.unitPrice || 0) * item.quantity) }}</td>
                         </tr>
                       }
                     </tbody>

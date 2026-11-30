@@ -8,6 +8,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MarketplaceService } from '../../../services/marketplace.service';
 import { AuthService } from '../../../services/auth.service';
 import { Order } from '../../../models/marketplace.model';
+import { PaymentState, paymentState } from '../../../shared/order-payment';
 import { User } from '../../../models/common.model';
 import { ApiResponse } from '../../../models/api-response.model';
 
@@ -81,6 +82,10 @@ export class OrderManagementComponent implements OnInit {
   showOrderModal = false;
   showStatusModal = false;
   selectedOrder: Order | null = null;
+  selectedPayment: PaymentState | null = null;
+  rejectNote = '';
+  reviewingPayment = false;
+  paymentReviewError: string | null = null;
   newStatus: string = '';
 
   private readonly destroyRef = inject(DestroyRef);
@@ -153,18 +158,20 @@ export class OrderManagementComponent implements OnInit {
       filteredOrders = filteredOrders.filter(
         (order) =>
           order.id.toLowerCase().includes(searchTerm) ||
-          order.customerEmail?.toLowerCase().includes(searchTerm) ||
-          order.customerName?.toLowerCase().includes(searchTerm),
+          order.orderNumber?.toLowerCase().includes(searchTerm) ||
+          order.userEmail?.toLowerCase().includes(searchTerm) ||
+          order.shippingAddress?.fullName?.toLowerCase().includes(searchTerm) ||
+          order.paymentInfo?.transactionId?.toLowerCase().includes(searchTerm),
       );
     }
 
     // Apply date filters
     if (this.filters.dateFrom) {
-      filteredOrders = filteredOrders.filter((order) => new Date(order.createdAt) >= new Date(this.filters.dateFrom));
+      filteredOrders = filteredOrders.filter((order) => new Date(order.orderedAt) >= new Date(this.filters.dateFrom));
     }
 
     if (this.filters.dateTo) {
-      filteredOrders = filteredOrders.filter((order) => new Date(order.createdAt) <= new Date(this.filters.dateTo));
+      filteredOrders = filteredOrders.filter((order) => new Date(order.orderedAt) <= new Date(this.filters.dateTo));
     }
 
     // Apply sorting
@@ -187,15 +194,15 @@ export class OrderManagementComponent implements OnInit {
   private getSortValue(order: Order, sortBy: string): any {
     switch (sortBy) {
       case 'createdAt':
-        return new Date(order.createdAt).getTime();
+        return new Date(order.orderedAt).getTime();
       case 'totalAmount':
         return order.totalAmount || 0;
       case 'status':
         return order.status;
       case 'customerName':
-        return order.customerName || '';
+        return order.shippingAddress?.fullName || '';
       default:
-        return order.createdAt;
+        return order.orderedAt;
     }
   }
 
@@ -239,7 +246,46 @@ export class OrderManagementComponent implements OnInit {
 
   viewOrder(order: Order): void {
     this.selectedOrder = order;
+    this.selectedPayment = paymentState(order);
+    this.rejectNote = '';
+    this.paymentReviewError = null;
     this.showOrderModal = true;
+  }
+
+  payment(order: Order): PaymentState {
+    return paymentState(order);
+  }
+
+  /** Admin checked the wallet app and found the transfer. */
+  confirmWalletPayment(): void {
+    this.reviewPayment(this.marketplaceService.confirmPayment(this.selectedOrder!.id));
+  }
+
+  /** Admin could not find the transfer; the buyer sees the note and can resubmit. */
+  rejectWalletPayment(): void {
+    this.reviewPayment(this.marketplaceService.rejectPayment(this.selectedOrder!.id, this.rejectNote.trim()));
+  }
+
+  private reviewPayment(request: ReturnType<MarketplaceService['confirmPayment']>): void {
+    if (!this.selectedOrder) return;
+    this.reviewingPayment = true;
+    this.paymentReviewError = null;
+    request.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: (response) => {
+        this.reviewingPayment = false;
+        if (response.data) {
+          this.selectedOrder = response.data;
+          this.selectedPayment = paymentState(response.data);
+        }
+        this.loadOrders();
+        this.loadOrderStats();
+      },
+      error: (error) => {
+        logger.error('Error reviewing payment:', error?.status);
+        this.reviewingPayment = false;
+        this.paymentReviewError = 'The payment could not be updated. Reload the order and try again.';
+      },
+    });
   }
 
   updateOrderStatus(order: Order): void {
@@ -255,7 +301,7 @@ export class OrderManagementComponent implements OnInit {
     let updateMethod;
     switch (this.newStatus) {
       case 'PAID':
-        updateMethod = this.marketplaceService.confirmCashOrder(this.selectedOrder.id);
+        updateMethod = this.marketplaceService.confirmPayment(this.selectedOrder.id);
         break;
       case 'FULFILLED':
         updateMethod = this.marketplaceService.fulfillOrder(this.selectedOrder.id);

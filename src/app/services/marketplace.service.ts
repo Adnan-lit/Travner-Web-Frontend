@@ -2,7 +2,7 @@ import { logger } from '../core/logging/logger';
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { catchError } from 'rxjs/operators';
+import { catchError, map } from 'rxjs/operators';
 import { getApiBaseUrl } from '../config/runtime.config';
 import {
   Product,
@@ -14,6 +14,9 @@ import {
   Order,
   CustomerInfo,
   ProductSearchParams,
+  PaymentMethodCode,
+  PaymentMethodOption,
+  WalletTransfer,
 } from '../models/marketplace.model';
 import { ApiResponse, ApiListResponse } from '../models/api-response.model';
 
@@ -271,7 +274,35 @@ export class MarketplaceService {
   /**
    * Checkout cart - create order from cart
    */
-  checkout(customerInfo: CustomerInfo, paymentMethod: string = 'CASH_ON_DELIVERY'): Observable<ApiResponse<Order>> {
+  /** Payment methods offered at checkout; wallets appear only when the shop configured a number. */
+  getPaymentMethods(): Observable<PaymentMethodOption[]> {
+    return this.http
+      .get<ApiResponse<PaymentMethodOption[]>>(`${this.API_BASE_URL}/api/public/payment-methods`)
+      .pipe(map((response) => response.data ?? []));
+  }
+
+  /** Buyer: correct the wallet number or transaction ID of an unpaid wallet order. */
+  resubmitPayment(orderId: string, transfer: WalletTransfer): Observable<ApiResponse<Order>> {
+    return this.http.put<ApiResponse<Order>>(`${this.API_BASE_URL}/api/market/orders/${orderId}/payment`, transfer);
+  }
+
+  /** Admin (or seller for cash on delivery): payment received. */
+  confirmPayment(orderId: string): Observable<ApiResponse<Order>> {
+    return this.http.post<ApiResponse<Order>>(`${this.API_BASE_URL}/api/market/orders/${orderId}/confirm-payment`, {});
+  }
+
+  /** Admin: the wallet transfer could not be found; the buyer sees the note. */
+  rejectPayment(orderId: string, note: string): Observable<ApiResponse<Order>> {
+    return this.http.post<ApiResponse<Order>>(`${this.API_BASE_URL}/api/market/orders/${orderId}/reject-payment`, {
+      note,
+    });
+  }
+
+  checkout(
+    customerInfo: CustomerInfo,
+    paymentMethod: PaymentMethodCode = 'CASH_ON_DELIVERY',
+    transfer?: WalletTransfer,
+  ): Observable<ApiResponse<Order>> {
     const endpoint = `${this.API_BASE_URL}/api/market/orders`;
     const orderRequest = {
       shippingAddress: {
@@ -285,7 +316,8 @@ export class MarketplaceService {
         phoneNumber: customerInfo.phone,
       },
       paymentInfo: {
-        paymentMethod: paymentMethod,
+        paymentMethod,
+        ...(transfer ? { senderNumber: transfer.senderNumber, transactionId: transfer.transactionId } : {}),
       },
       notes: '',
     };
@@ -367,15 +399,6 @@ export class MarketplaceService {
    * Confirm cash-on-delivery payment (seller/admin only).
    * The buyer self-pay endpoint was removed with the payment gateway (D4).
    */
-  confirmCashOrder(orderId: string): Observable<ApiResponse<Order>> {
-    const endpoint = `${this.API_BASE_URL}/api/market/orders/${orderId}/confirm-cash`;
-    return this.http.post<ApiResponse<Order>>(endpoint, {}).pipe(
-      catchError((error) => {
-        logger.error('Error confirming cash payment:', error);
-        throw error;
-      }),
-    );
-  }
 
   /**
    * Fulfill order

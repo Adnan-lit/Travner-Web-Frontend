@@ -41,9 +41,9 @@ describe('MarketplaceService (D4 payment removal)', () => {
   });
 
   it('confirms cash payment through the seller/admin endpoint, never /pay', () => {
-    service.confirmCashOrder('ord1').subscribe();
+    service.confirmPayment('ord1').subscribe();
 
-    const request = httpMock.expectOne('/api/market/orders/ord1/confirm-cash');
+    const request = httpMock.expectOne('/api/market/orders/ord1/confirm-payment');
     expect(request.request.method).toBe('POST');
     request.flush({ success: true, data: {} });
 
