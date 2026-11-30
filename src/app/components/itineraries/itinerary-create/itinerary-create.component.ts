@@ -1,83 +1,88 @@
 import { logger } from '../../../core/logging/logger';
-import { Component, OnInit, inject } from '@angular/core';
-
-import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
+import { Component, inject } from '@angular/core';
+import { FormsModule, NgForm } from '@angular/forms';
+import { Router, RouterLink } from '@angular/router';
+import { HttpErrorResponse } from '@angular/common/http';
 import { ItineraryService } from '../../../services/itinerary.service';
 import { ItineraryCreate } from '../../../models/location.model';
+import { formatMoney, tripDays } from '../../../shared/format';
+
+/** A stop as edited in the form; `day` picks which day of the trip it falls on. */
+interface StopDraft {
+  day: number;
+  title: string;
+  description: string;
+  location: string;
+  startTime: string;
+  endTime: string;
+  category: string;
+  notes: string;
+  estimatedCost: number | null;
+}
 
 @Component({
   selector: 'app-itinerary-create',
   standalone: true,
-  imports: [FormsModule],
+  imports: [FormsModule, RouterLink],
   templateUrl: './itinerary-create.component.html',
   styleUrls: ['./itinerary-create.component.css'],
 })
-export class ItineraryCreateComponent implements OnInit {
+export class ItineraryCreateComponent {
   private itineraryService = inject(ItineraryService);
-  router = inject(Router);
+  private router = inject(Router);
 
-  itinerary: ItineraryCreate = {
-    title: '',
-    description: '',
-    destination: '',
-    destinationCountry: 'Bangladesh', // Fixed to Bangladesh
-    destinationCity: '',
-    startDate: '',
-    endDate: '',
-    items: [],
-    tags: [],
-    isPublic: true,
-    isTemplate: false,
-    estimatedBudget: 0,
-    currency: 'BDT', // Fixed to BDT
-  };
+  readonly categories = [
+    { value: 'transport', label: 'Getting there' },
+    { value: 'accommodation', label: 'Stay' },
+    { value: 'food', label: 'Food' },
+    { value: 'activity', label: 'Activity' },
+    { value: 'sightseeing', label: 'Sightseeing' },
+    { value: 'shopping', label: 'Shopping' },
+  ];
 
-  loading = false;
-  error: string | null = null;
+  title = '';
+  place = '';
+  description = '';
+  startDate = '';
+  endDate = '';
+  budget: number | null = null;
+  tags: string[] = [];
   tagInput = '';
+  isPublic = true;
+  isTemplate = false;
+  stops: StopDraft[] = [];
 
-  ngOnInit(): void {
-    logger.debug('🧳 ItineraryCreateComponent ngOnInit called');
-    logger.debug('🧳 Component data:', this.itinerary);
-    logger.debug('🧳 Loading state:', this.loading);
-    logger.debug('🧳 Error state:', this.error);
+  saving = false;
+  error: string | null = null;
+
+  /** Day options for each stop, from the trip dates (at least one day). */
+  get dayOptions(): number[] {
+    const days = tripDays(this.startDate, this.endDate) ?? 1;
+    return Array.from({ length: Math.min(days, 60) }, (_, i) => i + 1);
   }
 
-  onSubmit(): void {
-    this.loading = true;
-    this.error = null;
-
-    // Convert date strings to LocalDateTime format for backend
-    const itineraryData = {
-      ...this.itinerary,
-      startDate: this.itinerary.startDate ? `${this.itinerary.startDate}T00:00:00` : '',
-      endDate: this.itinerary.endDate ? `${this.itinerary.endDate}T23:59:59` : '',
-      items: this.itinerary.items.map((item) => ({
-        ...item,
-        startTime: item.startTime ? `${this.itinerary.startDate}T${item.startTime}:00` : '',
-        endTime: item.endTime ? `${this.itinerary.startDate}T${item.endTime}:00` : '',
-      })),
-    };
-
-    logger.debug('🧳 Creating itinerary with data:', itineraryData);
-
-    this.itineraryService.createItinerary(itineraryData).subscribe({
-      next: (response) => {
-        logger.debug('✅ Itinerary created successfully:', response);
-        this.loading = false;
-        this.router.navigate(['/itineraries']);
-      },
-      error: (err) => {
-        this.loading = false;
-        this.error = 'Failed to create itinerary. Please try again.';
-        logger.error('❌ Error creating itinerary:', err);
-      },
-    });
+  get datesInvalid(): boolean {
+    return !!this.startDate && !!this.endDate && this.endDate < this.startDate;
   }
 
-  addItem(): void {
-    this.itinerary.items.push({
+  get stopsTotal(): string {
+    const sum = this.stops.reduce((total, stop) => total + (Number(stop.estimatedCost) || 0), 0);
+    return sum ? formatMoney(sum) : '';
+  }
+
+  dayLabel(day: number): string {
+    if (!this.startDate) {
+      return `Day ${day}`;
+    }
+    const date = new Date(`${this.startDate}T00:00:00`);
+    date.setDate(date.getDate() + day - 1);
+    return `Day ${day} · ${date.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })}`;
+  }
+
+  addStop(): void {
+    const lastDay = this.stops.at(-1)?.day ?? 1;
+    this.stops.push({
+      day: lastDay,
       title: '',
       description: '',
       location: '',
@@ -85,31 +90,87 @@ export class ItineraryCreateComponent implements OnInit {
       endTime: '',
       category: 'activity',
       notes: '',
-      estimatedCost: 0,
-      currency: 'BDT',
+      estimatedCost: null,
     });
   }
 
-  removeItem(index: number): void {
-    this.itinerary.items.splice(index, 1);
+  removeStop(index: number): void {
+    this.stops.splice(index, 1);
   }
 
-  addTag(): void {
-    if (this.tagInput.trim()) {
-      const tags = this.tagInput
-        .split(',')
-        .map((tag) => tag.trim())
-        .filter((tag) => tag);
-      this.itinerary.tags.push(...tags);
-      this.tagInput = '';
-    }
+  addTags(): void {
+    const fresh = this.tagInput
+      .split(',')
+      .map((tag) => tag.trim().replace(/^#/, '').toLowerCase())
+      .filter((tag) => tag && !this.tags.includes(tag));
+    this.tags.push(...fresh.slice(0, 10 - this.tags.length));
+    this.tagInput = '';
   }
 
   removeTag(index: number): void {
-    this.itinerary.tags.splice(index, 1);
+    this.tags.splice(index, 1);
   }
 
-  onCancel(): void {
-    this.router.navigate(['/itineraries']);
+  onSubmit(form: NgForm): void {
+    if (form.invalid || this.datesInvalid) {
+      form.control.markAllAsTouched();
+      this.error = this.datesInvalid ? 'The trip ends before it starts.' : 'Fill in the highlighted fields.';
+      return;
+    }
+    this.saving = true;
+    this.error = null;
+
+    const payload: ItineraryCreate = {
+      title: this.title.trim(),
+      description: this.description.trim(),
+      destination: this.place.trim(),
+      destinationCity: this.place.trim(),
+      destinationCountry: 'Bangladesh',
+      startDate: this.startDate ? `${this.startDate}T00:00:00` : '',
+      endDate: this.endDate ? `${this.endDate}T23:59:59` : '',
+      estimatedBudget: this.budget ?? 0,
+      currency: 'BDT',
+      tags: this.tags,
+      isPublic: this.isPublic,
+      isTemplate: this.isTemplate,
+      items: this.stops.map((stop) => ({
+        title: stop.title.trim(),
+        description: stop.description.trim(),
+        location: stop.location.trim(),
+        category: stop.category,
+        notes: stop.notes.trim(),
+        estimatedCost: stop.estimatedCost ?? 0,
+        currency: 'BDT',
+        startTime: this.dateTime(stop.day, stop.startTime),
+        endTime: this.dateTime(stop.day, stop.endTime),
+      })),
+    };
+
+    this.itineraryService.createItinerary(payload).subscribe({
+      next: (response) => {
+        this.saving = false;
+        const id = response.data?.id;
+        this.router.navigate(id ? ['/itineraries', id] : ['/itineraries']);
+      },
+      error: (err: HttpErrorResponse) => {
+        this.saving = false;
+        logger.error('itinerary.create_failed', err?.status);
+        this.error =
+          (err?.status === 400 && err.error?.message) || 'The itinerary could not be saved. Please try again.';
+      },
+    });
+  }
+
+  /** The stop's time on its own day of the trip, as a local date-time the API accepts. */
+  private dateTime(day: number, time: string): string {
+    if (!time || !this.startDate) {
+      return '';
+    }
+    const date = new Date(`${this.startDate}T00:00:00`);
+    date.setDate(date.getDate() + day - 1);
+    const ymd = [date.getFullYear(), date.getMonth() + 1, date.getDate()]
+      .map((n, i) => String(n).padStart(i ? 2 : 4, '0'))
+      .join('-');
+    return `${ymd}T${time}:00`;
   }
 }

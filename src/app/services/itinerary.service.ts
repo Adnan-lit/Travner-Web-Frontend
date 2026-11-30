@@ -72,7 +72,7 @@ export class ItineraryService {
   }
 
   // Get user's itineraries
-  getUserItineraries(userId: string, params?: ItinerarySearchParams): Observable<ItineraryListResponse> {
+  getUserItineraries(username: string, params?: ItinerarySearchParams): Observable<ItineraryListResponse> {
     let httpParams = new HttpParams();
 
     if (params) {
@@ -88,7 +88,9 @@ export class ItineraryService {
       });
     }
 
-    return this.http.get<ItineraryListResponse>(`${this.apiUrl}/user/${userId}`, { params: httpParams });
+    return this.http.get<ItineraryListResponse>(`${this.apiUrl}/user/${encodeURIComponent(username)}`, {
+      params: httpParams,
+    });
   }
 
   // Get public itineraries

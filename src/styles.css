@@ -563,6 +563,24 @@ time {
   font-weight: 500;
 }
 
+/* Topic tags: hairline chip, quieter than a badge */
+.tag {
+  display: inline-flex;
+  align-items: center;
+  height: 26px;
+  padding: 0 var(--sp-3);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-size: var(--fs-13);
+  color: var(--text-2);
+}
+
+.tag::before {
+  content: '#';
+  margin-right: 1px;
+  color: var(--text-3);
+}
+
 .badge-primary {
   background: var(--accent-soft);
   color: var(--accent-ink);

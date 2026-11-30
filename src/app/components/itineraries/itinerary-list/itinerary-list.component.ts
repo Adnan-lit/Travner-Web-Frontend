@@ -1,126 +1,134 @@
 import { logger } from '../../../core/logging/logger';
 import { Component, OnInit, inject } from '@angular/core';
-
 import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
+import { RouterLink } from '@angular/router';
+import { Observable } from 'rxjs';
 import { ItineraryService } from '../../../services/itinerary.service';
-import { Itinerary, ItinerarySearchParams } from '../../../models/location.model';
+import { AuthService } from '../../../services/auth.service';
+import { Itinerary, ItineraryListResponse } from '../../../models/location.model';
+import { destinationPhoto } from '../../../shared/destination-photo';
+import { formatMoney, tripDays } from '../../../shared/format';
+
+type Tab = 'all' | 'templates' | 'mine';
+
+const PAGE_SIZE = 12;
 
 @Component({
   selector: 'app-itinerary-list',
   standalone: true,
-  imports: [FormsModule],
+  imports: [FormsModule, RouterLink],
   templateUrl: './itinerary-list.component.html',
   styleUrls: ['./itinerary-list.component.css'],
 })
 export class ItineraryListComponent implements OnInit {
   private itineraryService = inject(ItineraryService);
-  private router = inject(Router);
+  private authService = inject(AuthService);
 
   itineraries: Itinerary[] = [];
   loading = false;
   error: string | null = null;
 
-  // Search and filter parameters
-  searchParams: ItinerarySearchParams = {
-    page: 0,
-    size: 10,
-    sortBy: 'createdAt',
-    direction: 'desc',
-  };
+  tab: Tab = 'all';
+  query = '';
+  /** The query the current results were loaded for, so the heading matches what is shown */
+  shownQuery = '';
 
-  // Filter options
-  destinations: string[] = [];
-  selectedDestination = '';
-  selectedTags: string[] = [];
-  showPublicOnly = true;
-  showTemplatesOnly = false;
-
-  // Pagination
   currentPage = 0;
   totalPages = 0;
-  totalElements = 0;
+
+  readonly signedIn = this.authService.isAuthenticated();
 
   ngOnInit(): void {
-    this.loadItineraries();
+    this.load();
   }
 
-  loadItineraries(): void {
+  setTab(tab: Tab): void {
+    this.tab = tab;
+    this.query = '';
+    this.currentPage = 0;
+    this.load();
+  }
+
+  search(): void {
+    this.currentPage = 0;
+    this.load();
+  }
+
+  clearSearch(): void {
+    this.query = '';
+    this.search();
+  }
+
+  goToPage(page: number): void {
+    this.currentPage = page;
+    this.load();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  load(): void {
     this.loading = true;
     this.error = null;
+    const params = { page: this.currentPage, size: PAGE_SIZE };
+    const query = this.query.trim();
+    const username = this.authService.getCurrentUser()?.userName;
 
-    const params = {
-      ...this.searchParams,
-      page: this.currentPage,
-      destination: this.selectedDestination || undefined,
-      tags: this.selectedTags.length > 0 ? this.selectedTags : undefined,
-      isPublic: this.showPublicOnly ? true : undefined,
-      isTemplate: this.showTemplatesOnly ? true : undefined,
-    };
+    // Each tab maps to the endpoint that actually filters; the plain list ignores filter params
+    let request: Observable<ItineraryListResponse>;
+    if (query) {
+      request = this.itineraryService.searchItineraries(query, params);
+    } else if (this.tab === 'templates') {
+      request = this.itineraryService.getTemplateItineraries(params);
+    } else if (this.tab === 'mine' && username) {
+      request = this.itineraryService.getUserItineraries(username, params);
+    } else {
+      request = this.itineraryService.getItineraries(params);
+    }
 
-    logger.debug('🧳 Loading itineraries with params:', params);
-
-    this.itineraryService.getItineraries(params).subscribe({
+    request.subscribe({
       next: (response) => {
-        logger.debug('✅ Itineraries response:', response);
-        this.itineraries = response.data || [];
-        this.totalPages = response.pagination?.totalPages || 0;
-        this.totalElements = response.pagination?.totalElements || 0;
+        this.itineraries = response.data ?? [];
+        this.totalPages = response.pagination?.totalPages ?? 0;
+        this.shownQuery = query;
         this.loading = false;
-        logger.debug('📊 Loaded', this.itineraries.length, 'itineraries');
       },
-      error: (error) => {
-        this.error = 'Failed to load itineraries';
+      error: (err) => {
+        logger.error('itineraries.load_failed', err?.status);
+        this.error = 'Itineraries could not be loaded.';
         this.loading = false;
-        logger.error('❌ Error loading itineraries:', error);
       },
     });
   }
 
-  onSearch(): void {
-    this.currentPage = 0;
-    this.loadItineraries();
+  photo(itinerary: Itinerary): string | null {
+    return destinationPhoto(itinerary.destinationCity, itinerary.destination, itinerary.title);
   }
 
-  onFilterChange(): void {
-    this.currentPage = 0;
-    this.loadItineraries();
+  place(itinerary: Itinerary): string {
+    const parts = [itinerary.destinationCity, itinerary.destinationCountry].filter(
+      (part, i, all) => !!part && all.indexOf(part) === i,
+    );
+    return parts.join(', ') || itinerary.destination || '';
   }
 
-  onPageChange(page: number): void {
-    this.currentPage = page;
-    this.loadItineraries();
+  /** "4 days"; nothing when the plan has no dates. */
+  length(itinerary: Itinerary): string {
+    const days = tripDays(itinerary.startDate, itinerary.endDate);
+    return days ? `${days} ${days === 1 ? 'day' : 'days'}` : '';
   }
 
-  viewItinerary(id: string): void {
-    this.router.navigate(['/itineraries', id]);
+  budget(itinerary: Itinerary): string {
+    return itinerary.estimatedBudget ? formatMoney(itinerary.estimatedBudget, itinerary.currency) : '';
   }
 
-  createItinerary(): void {
-    this.router.navigate(['/itineraries/create']);
+  authorName(itinerary: Itinerary): string {
+    const author = itinerary.author;
+    const full = [author?.firstName, author?.lastName].filter((p) => !!p?.trim()).join(' ');
+    return full || author?.userName || '';
   }
 
-  getPageNumbers(): number[] {
-    const pages: number[] = [];
+  pages(): number[] {
     const start = Math.max(0, this.currentPage - 2);
     const end = Math.min(this.totalPages - 1, this.currentPage + 2);
-
-    for (let i = start; i <= end; i++) {
-      pages.push(i);
-    }
-
-    return pages;
-  }
-
-  formatDate(dateString: string): string {
-    return new Date(dateString).toLocaleDateString();
-  }
-
-  getDuration(startDate: string, endDate: string): string {
-    const start = new Date(startDate);
-    const end = new Date(endDate);
-    const diffTime = Math.abs(end.getTime() - start.getTime());
-    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-    return `${diffDays} days`;
+    return Array.from({ length: end - start + 1 }, (_, i) => start + i);
   }
 }
