@@ -96,7 +96,7 @@ export class CheckoutComponent implements OnInit {
     this.marketplaceService.checkout(customerInfo).subscribe({
       next: () => {
         this.submitting = false;
-        this.toastService.success('Order placed successfully!', '');
+        this.toastService.success('Order placed', '');
 
         // Navigate to order confirmation page
         // TODO: Extract order ID from response if available

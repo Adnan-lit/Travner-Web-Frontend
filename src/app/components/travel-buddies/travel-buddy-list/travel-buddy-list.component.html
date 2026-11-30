@@ -1,9 +1,9 @@
 <div class="travel-buddy-list-container">
   <!-- Header -->
   <div class="header">
-    <h1>Find Travel Buddies</h1>
+    <h1>Find travel buddies</h1>
     <button class="btn btn-primary" (click)="createTravelBuddy()">
-      <i class="fas fa-plus"></i> Find Travel Buddies
+      <i class="fas fa-plus" aria-hidden="true"></i> Post a trip
     </button>
   </div>
 
@@ -12,7 +12,7 @@
     <div class="search-bar">
       <input
         type="text"
-        placeholder="Search destinations..."
+        placeholder="Search destinations"
         [(ngModel)]="searchParams.query"
         (keyup.enter)="onSearch()"
         class="form-control"
@@ -23,14 +23,14 @@
 
     <div class="filters">
       <div class="filter-group">
-        <label>Destination:</label>
+        <label>Destination</label>
         <select
           [(ngModel)]="selectedDestination"
           (change)="onFilterChange()"
           class="form-control"
           aria-label="Selected destination"
         >
-          <option value="">All Destinations</option>
+          <option value="">All destinations</option>
           @for (dest of destinations; track trackByValue($index, dest)) {
             <option [value]="dest">{{ dest }}</option>
           }
@@ -38,7 +38,7 @@
       </div>
 
       <div class="filter-group">
-        <label>Age Range:</label>
+        <label>Age range</label>
         <div class="age-range">
           <input
             type="number"
@@ -61,7 +61,7 @@
       </div>
 
       <div class="filter-group">
-        <label>Gender:</label>
+        <label>Gender</label>
         <select
           [(ngModel)]="preferredGender"
           (change)="onFilterChange()"
@@ -104,14 +104,14 @@
             </div>
             <h3>{{ buddy.destination }}</h3>
             <div class="card-meta">
-              <span class="dates">{{ formatDate(buddy.startDate) }} - {{ formatDate(buddy.endDate) }}</span>
-              <span class="duration">{{ getDuration(buddy.startDate, buddy.endDate) }}</span>
+              <span class="dates">{{ formatDate(buddy.travelDate) }} – {{ formatDate(buddy.returnDate) }}</span>
+              <span class="duration">{{ getDuration(buddy.travelDate, buddy.returnDate) }}</span>
             </div>
           </div>
           <div class="card-body">
             @if (buddy.interests && buddy.interests.length > 0) {
               <div class="interests">
-                <h4>Interests:</h4>
+                <h4>Interests</h4>
                 <div class="interest-tags">
                   @for (interest of buddy.interests; track trackByValue($index, interest)) {
                     <span class="interest-tag">{{ interest }}</span>
@@ -121,7 +121,7 @@
             }
             @if (buddy.maxAge || buddy.minAge || buddy.preferredGender) {
               <div class="preferences">
-                <h4>Preferences:</h4>
+                <h4>Preferences</h4>
                 <div class="preference-list">
                   @if (buddy.minAge || buddy.maxAge) {
                     <span class="preference">
@@ -147,12 +147,16 @@
           </div>
           <div class="card-footer">
             <div class="expiry-info">
-              <i class="fas fa-clock"></i>
-              <span>Expires: {{ formatDate(buddy.expiryDate) }}</span>
+              <i class="fas fa-clock" aria-hidden="true"></i>
+              @if (buddy.expiresAt) {
+                <span>Open until {{ formatDate(buddy.expiresAt) }}</span>
+              } @else {
+                <span>Posted {{ formatDate(buddy.createdAt) }}</span>
+              }
             </div>
             <div class="action-buttons">
               <button class="btn btn-sm btn-primary" (click)="viewTravelBuddy(buddy.id); $event.stopPropagation()">
-                View Details
+                View trip
               </button>
             </div>
           </div>
@@ -164,10 +168,10 @@
   <!-- Empty State -->
   @if (!loading && !error && travelBuddies.length === 0) {
     <div class="empty-state">
-      <i class="fas fa-users"></i>
-      <h3>No travel buddies found</h3>
-      <p>Try adjusting your search criteria or create a new travel buddy request.</p>
-      <button class="btn btn-primary" (click)="createTravelBuddy()">Find Travel Buddies</button>
+      <i class="fas fa-users" aria-hidden="true"></i>
+      <h3>No trips match these filters</h3>
+      <p>Widen the age range or destination, or post your own trip so others can join</p>
+      <button class="btn btn-primary" (click)="createTravelBuddy()">Post a trip</button>
     </div>
   }
 

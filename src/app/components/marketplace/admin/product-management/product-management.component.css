@@ -718,17 +718,6 @@
   box-shadow: var(--shadow-1);
 }
 
-.btn-secondary {
-  background: var(--raised);
-  color: var(--accent-ink);
-  border: 1px solid var(--line-strong);
-}
-
-.btn-secondary:hover {
-  background: var(--sunken);
-  border-color: var(--text-3);
-}
-
 .btn-danger {
   background: var(--accent);
   color: white;

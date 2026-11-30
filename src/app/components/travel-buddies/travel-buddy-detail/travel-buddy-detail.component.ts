@@ -5,9 +5,6 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { TravelBuddyService } from '../../../services/travel-buddy.service';
 import { TravelBuddy } from '../../../models/location.model';
 
-/** The current list model has no description field, but older records may carry one. */
-type TravelBuddyDetail = TravelBuddy & { description?: string };
-
 @Component({
   selector: 'app-travel-buddy-detail',
   standalone: true,
@@ -22,13 +19,13 @@ export class TravelBuddyDetailComponent implements OnInit {
   private readonly loadErrorMessage = 'Unable to load this travel buddy request. Please try again.';
 
   readonly statusLabels: Record<TravelBuddy['status'], string> = {
-    active: 'Active',
-    matched: 'Matched',
-    expired: 'Expired',
-    cancelled: 'Cancelled',
+    ACTIVE: 'Looking for buddies',
+    MATCHED: 'Matched',
+    EXPIRED: 'Expired',
+    CANCELLED: 'Cancelled',
   };
 
-  travelBuddy: TravelBuddyDetail | null = null;
+  travelBuddy: TravelBuddy | null = null;
   loading = true;
   error: string | null = null;
   notFound = false;
@@ -44,7 +41,7 @@ export class TravelBuddyDetailComponent implements OnInit {
   }
 
   get requesterName(): string {
-    const author = this.travelBuddy?.author;
+    const author = this.travelBuddy?.requester;
     const fullName = [author?.firstName, author?.lastName].filter((part) => !!part?.trim()).join(' ');
     return fullName || author?.userName || 'Traveller';
   }

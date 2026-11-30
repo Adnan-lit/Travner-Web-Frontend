@@ -32,7 +32,7 @@
         }
         <dl class="details">
           <dt>Travel dates</dt>
-          <dd>{{ formatDate(buddy.startDate) }} – {{ formatDate(buddy.endDate) }}</dd>
+          <dd>{{ formatDate(buddy.travelDate) }} – {{ formatDate(buddy.returnDate) }}</dd>
           <dt>Interests</dt>
           <dd>
             @if (buddy.interests?.length) {
@@ -52,7 +52,7 @@
           <dt>Budget</dt>
           <dd>{{ buddy.budgetRange || 'Not specified' }}</dd>
           <dt>Expires</dt>
-          <dd>{{ formatDate(buddy.expiryDate) }}</dd>
+          <dd>{{ formatDate(buddy.expiresAt) }}</dd>
         </dl>
       </article>
     }

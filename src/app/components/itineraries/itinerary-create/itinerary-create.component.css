@@ -807,8 +807,8 @@
   align-items: center;
   gap: 0.25rem;
   padding: 0.25rem 0.5rem;
-  background: var(--accent);
-  color: white;
+  background: var(--raised);
+  color: var(--text-2);
   border-radius: 12px;
   font-size: 0.75rem;
   font-weight: 500;

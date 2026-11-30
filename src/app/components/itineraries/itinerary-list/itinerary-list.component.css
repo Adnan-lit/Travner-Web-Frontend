@@ -455,8 +455,8 @@
 }
 
 .modern-tag {
-  background: var(--accent);
-  color: white;
+  background: var(--raised);
+  color: var(--text-2);
   padding: 0.25rem 0.75rem;
   border-radius: 20px;
   font-size: 0.75rem;

@@ -19,7 +19,7 @@ type VerifyState = 'verifying' | 'verified' | 'failed';
           @case ('verified') {
             <h1>Email verified</h1>
             <div class="message-container">
-              <div class="success-message" role="status">Thanks! Your email address is confirmed.</div>
+              <div class="success-message" role="status">Your email address is confirmed.</div>
             </div>
             <div class="account-links">
               <a [routerLink]="isSignedIn ? '/dashboard' : '/signin'">

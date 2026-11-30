@@ -11,8 +11,8 @@
         </svg>
       </div>
       <div class="header-info">
-        <h3>Travner AI Assistant</h3>
-        <p>Your personal travel guide for Bangladesh & beyond</p>
+        <h3>Travel assistant</h3>
+        <p>Questions about trips in Bangladesh and beyond</p>
       </div>
     </div>
 
@@ -25,7 +25,7 @@
         }
       </select>
 
-      <button class="new-chat-btn" (click)="startNewChat()" title="New Chat">
+      <button class="new-chat-btn" (click)="startNewChat()" title="New chat" aria-label="New chat">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <path d="M12 5v14m-7-7h14"></path>
         </svg>
@@ -40,7 +40,7 @@
         <path d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
         <path d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
       </svg>
-      Bangladesh Destinations
+      Places to visit
     </button>
 
     <button class="quick-action-btn" (click)="askQuickQuestion('Create a 3-day itinerary for Cox’s Bazar')">
@@ -49,7 +49,7 @@
           d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"
         />
       </svg>
-      Plan Itinerary
+      Plan an itinerary
     </button>
 
     <button class="quick-action-btn" (click)="askQuickQuestion('Find travel buddies for adventure travel')">
@@ -57,16 +57,15 @@
         <path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
         <circle cx="12" cy="7" r="4" />
       </svg>
-      Find Travel Buddies
+      Travel buddies
     </button>
 
     <button class="quick-action-btn" (click)="askQuickQuestion('Budget travel tips for Bangladeshi travelers')">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-        <path
-          d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1"
-        />
+        <path d="M19 7V5a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2" />
+        <path d="M3 6v12a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-3" />
       </svg>
-      Budget Tips
+      Budget tips
     </button>
   </div>
 
@@ -83,19 +82,16 @@
               />
             </svg>
           </div>
-          <h3>Welcome to Travner AI!</h3>
+          <h3>Ask the Travner travel assistant</h3>
           <p>
-            I'm your personal travel assistant, specialized in helping Bangladeshi travelers explore the world. Ask me
-            about:
+            Ask about places, routes, budgets and food. Answers come from an AI model, so check prices and timings
+            before you travel.
           </p>
-          <ul>
-            <li>🏖️ Best destinations in Bangladesh</li>
-            <li>🌍 International travel recommendations</li>
-            <li>📋 Detailed itineraries</li>
-            <li>👥 Travel buddy matching</li>
-            <li>💰 Budget travel tips</li>
-            <li>🍜 Local food recommendations</li>
-          </ul>
+          <div class="example-questions">
+            @for (question of exampleQuestions; track question) {
+              <button type="button" class="example" (click)="askQuickQuestion(question)">{{ question }}</button>
+            }
+          </div>
         </div>
       </div>
     }
@@ -150,7 +146,7 @@
       <textarea
         [(ngModel)]="userMessage"
         (keydown)="onKeyDown($event)"
-        placeholder="Ask me anything about travel..."
+        placeholder="Ask about a trip"
         class="message-input"
         [disabled]="isLoading"
         rows="1"

@@ -67,6 +67,13 @@ export class UserService {
     );
   }
 
+  /** The signed-in user's full profile (names, bio, location), not just the session identity. */
+  getMyProfile(): Observable<User> {
+    return this.http
+      .get<ApiResponse<User>>(`${this.API_BASE_URL}/api/user/profile`)
+      .pipe(map((response) => response.data!));
+  }
+
   /**
    * Update user profile
    */

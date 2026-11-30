@@ -94,8 +94,8 @@
 
 .clear-filters-button {
   padding: 8px 12px;
-  background-color: var(--text-3);
-  color: white;
+  background-color: var(--raised);
+  color: var(--text);
   border: none;
   border-radius: var(--border-radius);
   cursor: pointer;
@@ -108,7 +108,7 @@
 }
 
 .clear-filters-button:hover {
-  background-color: var(--text-3);
+  background-color: var(--sunken);
 }
 
 /* Loading State */
@@ -382,7 +382,7 @@
 }
 
 .add-to-cart-button {
-  background-color: var(--positive);
+  background-color: var(--accent);
   color: white;
 }
 

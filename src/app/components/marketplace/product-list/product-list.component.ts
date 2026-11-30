@@ -52,7 +52,7 @@ import { CartSummaryComponent } from '../cart-summary/cart-summary.component';
 
               @if (currentQuery || currentCategory) {
                 <button (click)="clearFilters()" class="clear-filters-button">
-                  <i class="fas fa-times"></i> Clear Filters
+                  <i class="fas fa-times"></i> Clear filters
                 </button>
               }
             </div>

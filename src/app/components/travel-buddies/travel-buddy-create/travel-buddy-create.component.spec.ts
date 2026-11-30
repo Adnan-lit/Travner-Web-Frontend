@@ -13,13 +13,12 @@ describe('TravelBuddyCreateComponent', () => {
 
   const created: TravelBuddy = {
     id: 'tb-1',
-    userId: 'user-1',
     destination: 'Kyoto',
-    startDate: '2026-12-01',
-    endDate: '2026-12-10',
+    travelDate: '2026-12-01T00:00:00',
+    returnDate: '2026-12-10T00:00:00',
     interests: ['hiking', 'food', 'photography'],
-    status: 'active',
-    expiryDate: '2026-12-15',
+    status: 'ACTIVE',
+    expiresAt: '2026-12-15T00:00:00',
     createdAt: '2026-11-20T00:00:00Z',
     updatedAt: '2026-11-20T00:00:00Z',
   };
@@ -64,8 +63,8 @@ describe('TravelBuddyCreateComponent', () => {
 
     expect(serviceSpy.createTravelBuddy).toHaveBeenCalledOnceWith({
       destination: 'Kyoto',
-      startDate: '2026-12-01',
-      endDate: '2026-12-10',
+      travelDate: '2026-12-01T00:00:00',
+      returnDate: '2026-12-10T00:00:00',
       interests: ['hiking', 'food', 'photography'],
       expiryDays: 14,
       minAge: 22,
@@ -85,8 +84,8 @@ describe('TravelBuddyCreateComponent', () => {
 
     expect(serviceSpy.createTravelBuddy).toHaveBeenCalledOnceWith({
       destination: 'Kyoto',
-      startDate: '2026-12-01',
-      endDate: '2026-12-10',
+      travelDate: '2026-12-01T00:00:00',
+      returnDate: '2026-12-10T00:00:00',
       interests: ['hiking', 'food', 'photography'],
       expiryDays: 14,
     });

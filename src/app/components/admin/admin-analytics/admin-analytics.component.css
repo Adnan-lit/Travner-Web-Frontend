@@ -252,8 +252,8 @@
 }
 
 .tag-count {
-  background: var(--accent);
-  color: white;
+  background: var(--raised);
+  color: var(--text-2);
   padding: 0.25rem 0.5rem;
   border-radius: 4px;
   font-size: 0.8rem;

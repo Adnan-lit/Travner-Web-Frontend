@@ -1,8 +1,8 @@
 <div class="local-guide-list-container">
   <!-- Header -->
   <div class="header">
-    <h1>Local Guides</h1>
-    <button class="btn btn-primary" (click)="createLocalGuide()"><i class="fas fa-plus"></i> Become a Guide</button>
+    <h1>Local guides</h1>
+    <button class="btn btn-primary" (click)="createLocalGuide()"><i class="fas fa-plus"></i> Become a guide</button>
   </div>
 
   <!-- Search and Filters -->
@@ -10,7 +10,7 @@
     <div class="search-bar">
       <input
         type="text"
-        placeholder="Search guides..."
+        placeholder="Search guides"
         [(ngModel)]="searchParams.query"
         (keyup.enter)="onSearch()"
         class="form-control"
@@ -21,14 +21,14 @@
 
     <div class="filters">
       <div class="filter-group">
-        <label>Location:</label>
+        <label>Location</label>
         <select
           [(ngModel)]="selectedLocation"
           (change)="onFilterChange()"
           class="form-control"
           aria-label="Selected location"
         >
-          <option value="">All Locations</option>
+          <option value="">All locations</option>
           @for (location of locations; track trackByValue($index, location)) {
             <option [value]="location">{{ location }}</option>
           }
@@ -36,7 +36,7 @@
       </div>
 
       <div class="filter-group">
-        <label>Price Range:</label>
+        <label>Price range</label>
         <div class="price-range">
           <input
             type="number"
@@ -59,7 +59,7 @@
       </div>
 
       <div class="filter-group">
-        <label>Rating:</label>
+        <label>Rating</label>
         <div class="rating-range">
           <input
             type="number"
@@ -131,7 +131,7 @@
             <p class="bio">{{ guide.bio }}</p>
             @if (guide.specialties && guide.specialties.length > 0) {
               <div class="specialties">
-                <h4>Specialties:</h4>
+                <h4>Specialties</h4>
                 <div class="specialty-tags">
                   @for (specialty of guide.specialties; track trackByValue($index, specialty)) {
                     <span class="specialty-tag">{{ specialty }}</span>
@@ -141,7 +141,7 @@
             }
             @if (guide.languages && guide.languages.length > 0) {
               <div class="languages">
-                <h4>Languages:</h4>
+                <h4>Languages</h4>
                 <div class="language-tags">
                   @for (language of guide.languages; track trackByValue($index, language)) {
                     <span class="language-tag">{{ language }}</span>
@@ -151,7 +151,7 @@
             }
             @if (guide.experience && guide.experience.length > 0) {
               <div class="experience">
-                <h4>Experience:</h4>
+                <h4>Experience</h4>
                 <ul class="experience-list">
                   @for (exp of guide.experience; track trackByValue($index, exp)) {
                     <li>{{ exp }}</li>
@@ -161,7 +161,7 @@
             }
             @if (guide.certifications && guide.certifications.length > 0) {
               <div class="certifications">
-                <h4>Certifications:</h4>
+                <h4>Certifications</h4>
                 <div class="certification-tags">
                   @for (cert of guide.certifications; track trackByValue($index, cert)) {
                     <span class="certification-tag">{{ cert }}</span>
@@ -187,7 +187,7 @@
             </div>
             <div class="action-buttons">
               <button class="btn btn-sm btn-primary" (click)="viewLocalGuide(guide.id); $event.stopPropagation()">
-                View Profile
+                View profile
               </button>
             </div>
           </div>
@@ -201,8 +201,8 @@
     <div class="empty-state">
       <i class="fas fa-map-marker-alt"></i>
       <h3>No local guides found</h3>
-      <p>Try adjusting your search criteria or become a local guide yourself.</p>
-      <button class="btn btn-primary" (click)="createLocalGuide()">Become a Guide</button>
+      <p>Try a different city or price range, or offer your own tours as a guide</p>
+      <button class="btn btn-primary" (click)="createLocalGuide()">Become a guide</button>
     </div>
   }
 

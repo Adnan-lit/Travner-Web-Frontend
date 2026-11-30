@@ -74,28 +74,32 @@ export interface ItineraryItemCreate {
 }
 
 // Travel Buddy models
+/** Mirrors the backend TravelBuddyDTO; dates arrive as ISO local date-times. */
 export interface TravelBuddy {
   id: string;
-  userId: string;
+  requester?: Pick<User, 'id' | 'userName' | 'firstName' | 'lastName' | 'profileImageUrl'>;
   destination: string;
-  startDate: string;
-  endDate: string;
-  interests: string[];
+  destinationCity?: string;
+  destinationCountry?: string;
+  travelDate: string;
+  returnDate?: string;
+  description?: string;
+  travelPurpose?: string;
+  interests?: string[];
   maxAge?: number;
   minAge?: number;
   preferredGender?: string;
   budgetRange?: string;
-  status: 'active' | 'matched' | 'expired' | 'cancelled';
-  expiryDate: string;
+  status: 'ACTIVE' | 'MATCHED' | 'EXPIRED' | 'CANCELLED';
+  expiresAt?: string;
   createdAt: string;
-  updatedAt: string;
-  author?: User;
+  updatedAt?: string;
 }
 
 export interface TravelBuddyCreate {
   destination: string;
-  startDate: string;
-  endDate: string;
+  travelDate: string;
+  returnDate?: string;
   interests: string[];
   maxAge?: number;
   minAge?: number;

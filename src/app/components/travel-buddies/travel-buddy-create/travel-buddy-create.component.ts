@@ -82,8 +82,9 @@ export class TravelBuddyCreateComponent {
     const raw = this.form.getRawValue();
     const payload: TravelBuddyCreate = {
       destination: raw.destination.trim(),
-      startDate: raw.startDate,
-      endDate: raw.endDate,
+      // The API takes local date-times; the form collects whole days.
+      travelDate: `${raw.startDate}T00:00:00`,
+      returnDate: `${raw.endDate}T00:00:00`,
       interests: raw.interests
         .split(',')
         .map((interest) => interest.trim())

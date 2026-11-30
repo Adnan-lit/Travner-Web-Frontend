@@ -17,6 +17,9 @@ export interface Post {
   tags?: string[];
   media?: Media[];
   mediaUrls?: string[];
+  upvotes?: number;
+  downvotes?: number;
+  commentCount?: number;
   likes?: number;
   comments?: Comment[];
   views?: number;
@@ -52,7 +55,8 @@ export interface Comment {
   authorId?: string;
   authorName?: string;
   postId: string;
-  likes?: number;
+  upvotes?: number;
+  downvotes?: number;
   isLiked?: boolean;
   createdAt: string;
   updatedAt: string;

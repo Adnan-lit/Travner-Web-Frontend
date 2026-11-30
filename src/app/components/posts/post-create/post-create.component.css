@@ -138,17 +138,6 @@
   box-shadow: var(--shadow-md);
 }
 
-.btn-secondary {
-  background: var(--neutral-100);
-  color: var(--neutral-700);
-  border: 1px solid var(--neutral-300);
-}
-
-.btn-secondary:hover:not(:disabled) {
-  background: var(--neutral-200);
-  border-color: var(--neutral-400);
-}
-
 /* Loading State */
 .loading {
   display: flex;

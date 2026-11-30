@@ -5,6 +5,7 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { finalize } from 'rxjs/operators';
 import { AuthService } from '../../../services/auth.service';
+import { UserService } from '../../../services/user.service';
 import { UpdateProfileRequest, User } from '../../../models/common.model';
 import { ApiResponse } from '../../../models/api-response.model';
 
@@ -17,6 +18,7 @@ import { ApiResponse } from '../../../models/api-response.model';
 })
 export class UserProfileComponent implements OnInit {
   private readonly authService = inject(AuthService);
+  private readonly userService = inject(UserService);
 
   private readonly formBuilder = inject(FormBuilder);
 
@@ -38,10 +40,20 @@ export class UserProfileComponent implements OnInit {
   ngOnInit(): void {
     this.user = this.authService.getCurrentUser();
     this.patchForm(this.user);
-    this.authService.currentUser$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((user) => {
-      this.user = user;
-      this.patchForm(user);
-    });
+    // The session only carries the identity; load the full profile so names, bio and
+    // location show what is actually saved.
+    this.userService
+      .getMyProfile()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (profile) => {
+          this.user = { ...this.user, ...profile } as User;
+          this.patchForm(this.user);
+        },
+        error: () => {
+          this.errorMessage = 'Could not load your profile. Please refresh the page.';
+        },
+      });
   }
 
   saveProfile(): void {

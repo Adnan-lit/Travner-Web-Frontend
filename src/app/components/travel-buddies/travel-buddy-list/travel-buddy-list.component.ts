@@ -127,20 +127,26 @@ export class TravelBuddyListComponent implements OnInit {
     return page;
   }
 
-  formatDate(dateString: string): string {
-    return new Date(dateString).toLocaleDateString();
+  formatDate(dateString?: string): string {
+    const date = dateString ? new Date(dateString) : null;
+    if (!date || Number.isNaN(date.getTime())) {
+      return 'Open';
+    }
+    return date.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
   }
 
-  getDuration(startDate: string, endDate: string): string {
-    const start = new Date(startDate);
-    const end = new Date(endDate);
-    const diffTime = Math.abs(end.getTime() - start.getTime());
-    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-    return `${diffDays} days`;
+  getDuration(startDate: string, endDate?: string): string {
+    const start = new Date(startDate).getTime();
+    const end = endDate ? new Date(endDate).getTime() : NaN;
+    if (Number.isNaN(start) || Number.isNaN(end)) {
+      return '';
+    }
+    const days = Math.max(1, Math.ceil(Math.abs(end - start) / (1000 * 60 * 60 * 24)));
+    return days === 1 ? '1 day' : `${days} days`;
   }
 
   getStatusClass(status: string): string {
-    switch (status) {
+    switch (status?.toLowerCase()) {
       case 'active':
         return 'status-active';
       case 'matched':
@@ -155,7 +161,7 @@ export class TravelBuddyListComponent implements OnInit {
   }
 
   getStatusText(status: string): string {
-    switch (status) {
+    switch (status?.toLowerCase()) {
       case 'active':
         return 'Looking for buddies';
       case 'matched':

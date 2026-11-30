@@ -239,15 +239,6 @@
   background-color: var(--accent);
 }
 
-.btn-secondary {
-  background-color: var(--text-3);
-  color: white;
-}
-
-.btn-secondary:hover:not(:disabled) {
-  background-color: var(--text-3);
-}
-
 .btn-danger {
   background-color: var(--accent);
   color: white;

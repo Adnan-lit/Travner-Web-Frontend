@@ -224,12 +224,12 @@ export class AdminDashboardComponent implements OnInit {
 
   exportUserData(): void {
     // Implementation for data export
-    alert('Data export feature coming soon!');
+    alert('Data export is not available yet');
   }
 
   viewSystemLogs(): void {
     // Implementation for viewing system logs
-    alert('System logs feature coming soon!');
+    alert('System logs are not available yet');
   }
 
   formatDate(dateString: string): string {

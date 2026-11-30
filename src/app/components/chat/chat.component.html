@@ -165,7 +165,9 @@
                     }
                     @if (!isImageAttachment(message)) {
                       <button type="button" class="attachment-file" (click)="downloadAttachment(message)">
-                        📎 {{ message.attachment.fileName }} ({{ formatFileSize(message.attachment.size) }})
+                        <i class="fas fa-paperclip" aria-hidden="true"></i> {{ message.attachment.fileName }} ({{
+                          formatFileSize(message.attachment.size)
+                        }})
                       </button>
                     }
                   </div>

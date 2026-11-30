@@ -86,7 +86,7 @@ test.describe('marketplace browse to checkout', () => {
     await expect.poll(() => added).toBe(true);
 
     await page.goto('/marketplace/cart');
-    await expect(page.getByRole('heading', { name: 'Your Shopping Cart' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Your cart' })).toBeVisible();
     await expect(page.locator('.cart-item').getByText('Lisbon Day Pack')).toBeVisible();
 
     await page.getByRole('button', { name: 'Proceed to Checkout' }).click();

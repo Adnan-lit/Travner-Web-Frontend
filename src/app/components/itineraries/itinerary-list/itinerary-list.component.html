@@ -3,8 +3,8 @@
   <div class="modern-header">
     <div class="header-content">
       <div class="header-text">
-        <h1 class="main-title">Discover Amazing Itineraries</h1>
-        <p class="subtitle">Explore curated travel experiences and create your own adventures</p>
+        <h1 class="main-title">Itineraries</h1>
+        <p class="subtitle">Day-by-day trip plans from travelers, and your own</p>
       </div>
       <button class="modern-btn primary" (click)="createItinerary()">
         <svg class="btn-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -58,7 +58,7 @@
           class="modern-select"
           aria-label="Selected destination"
         >
-          <option value="">All Destinations</option>
+          <option value="">All destinations</option>
           @for (dest of destinations; track dest) {
             <option [value]="dest">{{ dest }}</option>
           }
@@ -98,7 +98,7 @@
     <div class="modern-loading">
       <div class="loading-content">
         <div class="modern-spinner"></div>
-        <h3>Discovering amazing itineraries...</h3>
+        <h3>Loading itineraries</h3>
         <p>Please wait while we fetch the latest travel experiences</p>
       </div>
     </div>
@@ -116,7 +116,7 @@
             d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
           ></path>
         </svg>
-        <h3>Oops! Something went wrong</h3>
+        <h3>Something went wrong</h3>
         <p>{{ error }}</p>
         <button class="modern-btn secondary" (click)="loadItineraries()">
           <svg class="btn-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -277,7 +277,7 @@
           </svg>
         </div>
         <h3>No itineraries found</h3>
-        <p>Try adjusting your search criteria or be the first to create an amazing itinerary!</p>
+        <p>Try a different search, or create the first itinerary</p>
         <button class="modern-btn primary" (click)="createItinerary()">
           <svg class="btn-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>

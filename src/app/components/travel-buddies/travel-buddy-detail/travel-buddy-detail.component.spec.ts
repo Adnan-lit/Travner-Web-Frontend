@@ -13,17 +13,16 @@ describe('TravelBuddyDetailComponent', () => {
 
   const buddy = {
     id: 'tb-1',
-    userId: 'user-1',
     destination: 'Kyoto',
-    startDate: '2026-12-01',
-    endDate: '2026-12-10',
+    travelDate: '2026-12-01T00:00:00',
+    returnDate: '2026-12-10T00:00:00',
     interests: ['hiking', 'food'],
-    status: 'active',
-    expiryDate: '2026-12-15',
+    status: 'ACTIVE',
+    expiresAt: '2026-12-15T00:00:00',
     createdAt: '2026-11-20T00:00:00Z',
     updatedAt: '2026-11-20T00:00:00Z',
     description: 'Looking for a hiking companion.',
-    author: { id: 'user-1', userName: 'alice', firstName: 'Alice', lastName: 'Traveler' },
+    requester: { id: 'user-1', userName: 'alice', firstName: 'Alice', lastName: 'Traveler' },
   } as TravelBuddy;
   const successResponse: TravelBuddyResponse = { success: true, data: buddy };
 
@@ -66,7 +65,7 @@ describe('TravelBuddyDetailComponent', () => {
     expect(text).toContain('Kyoto');
     expect(text).toContain('hiking');
     expect(text).toContain('food');
-    expect(text).toContain('Active');
+    expect(text).toContain('Looking for buddies');
     expect(text).toContain('Looking for a hiking companion.');
     expect(text).toContain('Alice Traveler');
     expect(component.formatDate('2026-12-01')).toContain('2026');

@@ -192,8 +192,8 @@
 }
 
 .interest-tag {
-  background: var(--accent-soft);
-  color: var(--accent-ink);
+  background: var(--raised);
+  color: var(--text-2);
   padding: 4px 8px;
   border-radius: 12px;
   font-size: 0.8em;
@@ -259,15 +259,6 @@
 
 .btn-primary:hover {
   background: var(--accent);
-}
-
-.btn-secondary {
-  background: var(--text-3);
-  color: white;
-}
-
-.btn-secondary:hover {
-  background: var(--text-3);
 }
 
 .btn-sm {

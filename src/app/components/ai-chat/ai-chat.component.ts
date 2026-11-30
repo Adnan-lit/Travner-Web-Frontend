@@ -72,6 +72,14 @@ export class AIChatComponent implements OnInit, AfterViewInit {
     });
   }
 
+  /** Concrete starters shown before the first message; each one is asked as written. */
+  readonly exampleQuestions = [
+    'Plan 3 days in Sreemangal on a budget',
+    'What should I pack for a Sundarbans launch trip?',
+    'When is the best time to visit Bandarban?',
+    'Which street food should I try in Old Dhaka?',
+  ];
+
   askQuickQuestion(question: string): void {
     this.userMessage = question;
     this.sendMessage();

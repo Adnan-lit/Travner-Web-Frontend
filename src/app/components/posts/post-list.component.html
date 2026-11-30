@@ -55,7 +55,7 @@
         class="filter-select"
         aria-label="Selected location"
       >
-        <option value="">All Locations</option>
+        <option value="">All locations</option>
         <option value="europe">Europe</option>
         <option value="asia">Asia</option>
         <option value="americas">Americas</option>
@@ -192,9 +192,15 @@
           <!-- Post Actions -->
           <div class="post-actions">
             <div class="action-buttons">
-              <button class="action-btn like-btn" [class.liked]="post.isLiked" (click)="toggleLike(post)">
-                <i class="fas fa-heart"></i>
-                <span>{{ post.likes || 0 }}</span>
+              <button
+                class="action-btn like-btn"
+                [class.liked]="post.isLiked"
+                [attr.aria-pressed]="!!post.isLiked"
+                aria-label="Upvote"
+                (click)="toggleLike(post)"
+              >
+                <i class="fas fa-arrow-up" aria-hidden="true"></i>
+                <span class="tabular">{{ post.upvotes - post.downvotes }}</span>
               </button>
               <button class="action-btn comment-btn" (click)="focusComments(post)">
                 <i class="fas fa-comment"></i>
@@ -209,14 +215,8 @@
               </button>
             </div>
             <div class="post-stats">
-              @if ((post.likes || 0) > 0) {
-                <span class="stat"> <i class="fas fa-heart"></i> {{ post.likes || 0 }} likes </span>
-              }
               @if (post.commentCount > 0) {
                 <span class="stat"> <i class="fas fa-comment"></i> {{ post.commentCount }} comments </span>
-              }
-              @if ((post.shares || 0) > 0) {
-                <span class="stat"> <i class="fas fa-share"></i> {{ post.shares || 0 }} shares </span>
               }
             </div>
           </div>
@@ -261,7 +261,7 @@
       <div class="error-icon">
         <i class="fas fa-exclamation-triangle"></i>
       </div>
-      <h3>Oops! Something went wrong</h3>
+      <h3>Something went wrong</h3>
       <p>{{ errorMessage }}</p>
       <button class="btn btn-primary" (click)="loadPosts()"><i class="fas fa-refresh"></i> Try Again</button>
     </div>
@@ -281,7 +281,7 @@
         <p>Posts from travelers you follow will appear here.</p>
       }
       @if (!searchQuery && activeFilter !== 'following') {
-        <p>Be the first to share your travel experience!</p>
+        <p>Be the first to share a trip story</p>
       }
       <div class="empty-actions">
         @if (isAuthenticated) {
@@ -290,17 +290,17 @@
           </a>
         }
         @if (hasActiveFilters()) {
-          <button class="btn btn-outline" (click)="clearFilters()"><i class="fas fa-times"></i> Clear Filters</button>
+          <button class="btn btn-outline" (click)="clearFilters()"><i class="fas fa-times"></i> Clear filters</button>
         }
       </div>
     </div>
   }
 
-  <!-- Load More Button -->
+  <!-- Load more Button -->
   @if (hasMorePosts && !isLoading) {
     <div class="load-more-section">
       <button class="btn btn-outline btn-lg load-more-btn" (click)="loadMorePosts()">
-        <i class="fas fa-plus"></i> Load More Posts
+        <i class="fas fa-plus"></i> Load more Posts
       </button>
     </div>
   }

@@ -262,22 +262,25 @@ export class PostListComponent implements OnInit {
     return this.currentUser?.id === post.authorId || this.authService.isAdmin();
   }
 
+  /** The heart is an upvote; the server toggles it off when sent again and returns real counts. */
   toggleLike(post: PostWithExtras): void {
     if (!this.currentUser) {
-      this.errorMessage = 'Please sign in to like posts.';
+      this.errorMessage = 'Sign in to upvote posts.';
       return;
     }
 
-    const isUpvote = !post.isLiked;
-
-    this.postService.voteOnPost(post.id, { isUpvote }).subscribe({
-      next: () => {
-        post.isLiked = isUpvote;
-        post.likes = (post.likes || 0) + (isUpvote ? 1 : -1);
+    this.postService.voteOnPost(post.id, { isUpvote: true }).subscribe({
+      next: (response) => {
+        const updated = response.data;
+        if (updated) {
+          post.isLiked = updated.upvotes > post.upvotes;
+          post.upvotes = updated.upvotes;
+          post.downvotes = updated.downvotes;
+        }
       },
       error: (error: any) => {
-        logger.error('Error liking post:', error);
-        this.errorMessage = 'Failed to like post. Please try again.';
+        logger.error('Error upvoting post:', error);
+        this.errorMessage = 'Could not save your vote. Please try again.';
       },
     });
   }
