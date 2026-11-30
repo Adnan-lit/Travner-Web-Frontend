@@ -77,7 +77,7 @@ export const apiEnvelopeInterceptor: HttpInterceptorFn = (req, next) => {
         return throwError(() => error);
       }
 
-      let errorMessage = '';
+      let errorMessage: string;
       let errorDetails: any = error.error;
 
       // Check if the error is already in our API format
