@@ -1,40 +1,10 @@
-/* Main Layout Component CSS */
 .main-layout {
   min-height: 100vh;
-  background: var(--neutral-50);
+  background: var(--bg);
 }
 
+/* The fixed navbar sits above every page, the landing included. */
 .main-content {
-  padding-top: 70px; /* Account for navbar height */
-  min-height: calc(100vh - 70px);
-}
-
-/* Landing page variant: allow hero to occupy full viewport with overlay navbar */
-.main-layout.landing .main-content.no-top-pad {
-  padding-top: 0;
+  padding-top: var(--nav-h);
   min-height: 100vh;
-}
-
-/* Add some padding for better content spacing */
-.container {
-  max-width: 1280px;
-  margin: 0 auto;
-  padding: 0 var(--space-4);
-}
-
-/* Responsive adjustments */
-@media (max-width: 768px) {
-  .main-content {
-    padding-top: 70px;
-  }
-
-  .container {
-    padding: 0 var(--space-3);
-  }
-}
-
-@media (max-width: 480px) {
-  .container {
-    padding: 0 var(--space-2);
-  }
 }

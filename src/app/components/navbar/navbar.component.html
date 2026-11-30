@@ -3,7 +3,11 @@
     <!-- Brand Logo -->
     <div class="navbar-brand">
       <a routerLink="/" class="brand-link">
-        <span class="brand-icon">TR</span>
+        <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M5 18 C9 6 15 20 19 6" />
+          <circle cx="5" cy="18" r="2.6" />
+          <circle cx="19" cy="6" r="2.6" />
+        </svg>
         <span class="brand-text">Travner</span>
       </a>
     </div>
@@ -37,8 +41,8 @@
       <!-- Not Authenticated -->
       @if (!isAuthenticated) {
         <div class="auth-buttons">
-          <button class="btn btn-outline" (click)="go('/signin')">Sign In</button>
-          <button class="btn btn-primary" (click)="go('/signup')">Sign Up</button>
+          <a routerLink="/signin" class="signin-link">Sign in</a>
+          <a routerLink="/signup" class="btn btn-primary btn-sm">Sign up</a>
         </div>
       }
 
@@ -97,20 +101,11 @@
           <!-- User Profile -->
           <div class="user-profile" [class.active]="showUserMenu">
             <button class="user-btn" (click)="toggleUserMenu()">
-              <img
-                [ngSrc]="
-                  currentUser?.profileImageUrl ||
-                  'https://ui-avatars.com/api/?name=' +
-                    (currentUser?.firstName || '') +
-                    '+' +
-                    (currentUser?.lastName || '') +
-                    '&background=e74c3c&color=fff&size=32'
-                "
-                [alt]="currentUser?.firstName || currentUser?.userName"
-                width="32"
-                height="32"
-                disableOptimizedSrcset
+              <app-avatar
                 class="user-avatar"
+                [name]="currentUser?.firstName || currentUser?.userName"
+                [imageUrl]="currentUser?.profileImageUrl"
+                [size]="32"
               />
               <span class="user-name">{{ currentUser?.firstName || currentUser?.userName }}</span>
               <svg
@@ -131,20 +126,11 @@
                 <!-- User Info -->
                 <div class="user-menu-header">
                   <div class="user-info">
-                    <img
-                      [ngSrc]="
-                        currentUser?.profileImageUrl ||
-                        'https://ui-avatars.com/api/?name=' +
-                          (currentUser?.firstName || '') +
-                          '+' +
-                          (currentUser?.lastName || '') +
-                          '&background=e74c3c&color=fff&size=40'
-                      "
-                      [alt]="currentUser?.firstName || currentUser?.userName"
-                      width="40"
-                      height="40"
-                      disableOptimizedSrcset
+                    <app-avatar
                       class="user-avatar-large"
+                      [name]="currentUser?.firstName || currentUser?.userName"
+                      [imageUrl]="currentUser?.profileImageUrl"
+                      [size]="40"
                     />
                     <div class="user-details">
                       <div class="user-name-large">{{ currentUser?.firstName || currentUser?.userName }}</div>
@@ -379,7 +365,11 @@
   <div class="mobile-menu" [class.active]="showMobileMenu">
     <div class="mobile-header">
       <div class="mobile-brand">
-        <span class="brand-icon">TR</span>
+        <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M5 18 C9 6 15 20 19 6" />
+          <circle cx="5" cy="18" r="2.6" />
+          <circle cx="19" cy="6" r="2.6" />
+        </svg>
         <span class="brand-text">Travner</span>
       </div>
       <button type="button" class="mobile-close" aria-label="Close navigation menu" (click)="closeMobileMenu()">
@@ -394,20 +384,11 @@
       <!-- User Info -->
       @if (isAuthenticated) {
         <div class="mobile-user-info">
-          <img
-            [ngSrc]="
-              currentUser?.profileImageUrl ||
-              'https://ui-avatars.com/api/?name=' +
-                (currentUser?.firstName || '') +
-                '+' +
-                (currentUser?.lastName || '') +
-                '&background=e74c3c&color=fff&size=48'
-            "
-            [alt]="currentUser?.firstName || currentUser?.userName"
-            width="48"
-            height="48"
-            disableOptimizedSrcset
+          <app-avatar
             class="mobile-avatar"
+            [name]="currentUser?.firstName || currentUser?.userName"
+            [imageUrl]="currentUser?.profileImageUrl"
+            [size]="48"
           />
           <div class="mobile-user-details">
             <div class="mobile-user-name">{{ currentUser?.firstName || currentUser?.userName }}</div>
