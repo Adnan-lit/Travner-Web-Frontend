@@ -1,0 +1,220 @@
+/* Shared layout for sign in and sign up: form on paper, a place photo beside it. */
+:host {
+  display: block;
+}
+
+.auth {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  background: var(--bg);
+}
+
+.auth-main {
+  display: flex;
+  flex-direction: column;
+  padding: var(--sp-6) var(--sp-8);
+}
+
+.auth-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  align-self: flex-start;
+  color: var(--text);
+}
+
+.auth-brand:hover {
+  color: var(--text);
+}
+
+.auth-brand svg {
+  width: 24px;
+  height: 24px;
+  overflow: visible;
+}
+
+.auth-brand path {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-dasharray: 0.5 3.2;
+}
+
+.auth-brand circle {
+  fill: var(--accent);
+}
+
+.auth-brand span {
+  font-family: var(--font-display);
+  font-size: 1.375rem;
+  font-weight: 500;
+  line-height: 1;
+}
+
+.auth-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  width: 100%;
+  max-width: 400px;
+  margin: 0 auto;
+  padding: var(--sp-12) 0;
+}
+
+.auth-body h1 {
+  font-size: 2.5rem;
+  font-weight: 400;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+}
+
+.auth-sub {
+  margin: var(--sp-3) 0 var(--sp-8);
+  color: var(--text-2);
+}
+
+.auth-form .btn[type='submit'] {
+  width: 100%;
+  height: 48px;
+  margin-top: var(--sp-2);
+}
+
+.label-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+
+.label-row a {
+  font-size: var(--fs-13);
+  font-weight: 500;
+}
+
+.input-wrapper {
+  position: relative;
+}
+
+.input-wrapper .form-input {
+  padding-right: 44px;
+}
+
+.password-toggle {
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  translate: 0 -50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-3);
+}
+
+.password-toggle:hover {
+  background: var(--raised);
+  color: var(--text);
+}
+
+.password-toggle svg {
+  width: 18px;
+  height: 18px;
+}
+
+.btn-spinner {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.btn-spinner svg {
+  width: 16px;
+  height: 16px;
+  animation: spin 0.8s linear infinite;
+}
+
+.auth-switch {
+  margin-top: var(--sp-6);
+  font-size: var(--fs-14);
+  color: var(--text-2);
+}
+
+.auth-switch a {
+  font-weight: 500;
+}
+
+.auth-foot {
+  font-size: var(--fs-12);
+  color: var(--text-3);
+}
+
+/* Photo side */
+.auth-photo {
+  position: relative;
+  margin: var(--sp-3);
+  border-radius: var(--r-panel);
+  overflow: hidden;
+  background: var(--raised);
+}
+
+.auth-photo img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Bottom scrim so the caption stays readable on any photo */
+.auth-photo::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 50%;
+  background: linear-gradient(to top, rgba(31, 27, 22, 0.7), rgba(31, 27, 22, 0));
+}
+
+.auth-caption {
+  position: absolute;
+  left: var(--sp-6);
+  right: var(--sp-6);
+  bottom: var(--sp-6);
+  z-index: 1;
+  color: #fff;
+}
+
+.auth-caption strong {
+  display: block;
+  font-family: var(--font-display);
+  font-size: var(--fs-24);
+  font-weight: 400;
+}
+
+.auth-caption span {
+  font-size: var(--fs-14);
+  color: rgba(255, 255, 255, 0.82);
+}
+
+@media (max-width: 900px) {
+  .auth {
+    grid-template-columns: 1fr;
+  }
+
+  .auth-photo {
+    display: none;
+  }
+
+  .auth-main {
+    padding: var(--sp-5);
+  }
+
+  .auth-body h1 {
+    font-size: 2rem;
+  }
+}
