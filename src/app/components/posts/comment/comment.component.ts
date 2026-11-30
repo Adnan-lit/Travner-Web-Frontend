@@ -1,4 +1,5 @@
 import { logger } from '../../../core/logging/logger';
+import { RouterLink } from '@angular/router';
 import { Component, Input, Output, EventEmitter, inject } from '@angular/core';
 
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
@@ -8,7 +9,7 @@ import { CommentService } from '../../../services/comment.service';
 
 @Component({
   selector: 'app-comment',
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, RouterLink],
   templateUrl: './comment.component.html',
   styleUrl: './comment.component.css',
 })
@@ -51,6 +52,13 @@ export class CommentComponent {
   }
 
   // Utility functions
+  /** The API sends an author object; older payloads may only have authorName. */
+  get authorDisplayName(): string {
+    const author = this.comment?.author;
+    const full = [author?.firstName, author?.lastName].filter((part) => !!part?.trim()).join(' ');
+    return full || author?.userName || this.comment?.authorName || 'Traveller';
+  }
+
   getInitials(name: string): string {
     return name
       .split(' ')

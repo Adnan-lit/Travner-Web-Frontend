@@ -4,6 +4,7 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
 import { LocalGuide } from '../../../models/location.model';
 import { LocalGuideService } from '../../../services/local-guide.service';
+import { AuthService } from '../../../services/auth.service';
 
 const LOAD_ERROR = 'Could not load this local guide. Please try again.';
 
@@ -17,6 +18,7 @@ const LOAD_ERROR = 'Could not load this local guide. Please try again.';
 export class LocalGuideDetailComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly localGuideService = inject(LocalGuideService);
+  private readonly authService = inject(AuthService);
 
   guide: LocalGuide | null = null;
   loading = false;
@@ -64,6 +66,13 @@ export class LocalGuideDetailComponent implements OnInit {
           }
         },
       });
+  }
+
+  /** Signed-in visitors can message the guide, but not themselves. */
+  get canMessage(): boolean {
+    const me = this.authService.getCurrentUser();
+    const guideUserId = this.guide?.user?.id;
+    return !!me && !!guideUserId && me.id !== guideUserId;
   }
 
   get displayName(): string {

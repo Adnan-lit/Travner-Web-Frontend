@@ -1,0 +1,131 @@
+<div class="page">
+  @if (loading() && !user()) {
+    <p class="state" role="status">Loading profile…</p>
+  } @else if (notFound()) {
+    <div class="state">
+      <h1>No traveller with that username</h1>
+      <p><a routerLink="/community">Back to the community</a></p>
+    </div>
+  } @else if (user(); as u) {
+    <header class="head rise">
+      <app-avatar [name]="displayName()" [imageUrl]="u.profileImageUrl" [size]="96" />
+      <div class="who">
+        <h1>{{ displayName() }}</h1>
+        <p class="meta">
+          <span>{{ '@' + u.userName }}</span>
+          @if (u.location) {
+            <span><i class="fas fa-location-dot" aria-hidden="true"></i> {{ u.location }}</span>
+          }
+          @if (stats()?.memberSince; as since) {
+            <span>On Travner since {{ since }}</span>
+          }
+        </p>
+        @if (u.bio) {
+          <p class="bio">{{ u.bio }}</p>
+        }
+      </div>
+      <div class="actions">
+        @if (isSelf()) {
+          <a routerLink="/profile" class="btn btn-secondary">Edit profile</a>
+        } @else {
+          <button
+            type="button"
+            class="btn"
+            [class.btn-primary]="!following()"
+            [class.btn-secondary]="following()"
+            [attr.aria-pressed]="following()"
+            [disabled]="followBusy()"
+            (click)="toggleFollow()"
+          >
+            @if (following()) {
+              <i class="fas fa-check" aria-hidden="true"></i> Following
+            } @else {
+              Follow
+            }
+          </button>
+          <button type="button" class="btn btn-secondary" (click)="message()">
+            <i class="fas fa-comment" aria-hidden="true"></i> Message
+          </button>
+        }
+      </div>
+    </header>
+
+    <nav class="tabs rise" style="--i: 1" aria-label="Profile sections">
+      <button type="button" class="tab" [class.active]="tab() === 'stories'" (click)="showTab('stories')">
+        <span class="tab-count tabular">{{ stats()?.postsCount ?? 0 }}</span> Trip stories
+      </button>
+      <button type="button" class="tab" [class.active]="tab() === 'followers'" (click)="showTab('followers')">
+        <span class="tab-count tabular">{{ stats()?.followersCount ?? 0 }}</span> Followers
+      </button>
+      <button type="button" class="tab" [class.active]="tab() === 'following'" (click)="showTab('following')">
+        <span class="tab-count tabular">{{ stats()?.followingCount ?? 0 }}</span> Following
+      </button>
+    </nav>
+
+    @if (tab() === 'stories') {
+      <section class="list" aria-label="Trip stories">
+        @for (post of posts(); track post.id) {
+          <a class="story" [routerLink]="['/community', post.id]">
+            <div class="story-meta">
+              @if (post.location) {
+                <span>{{ post.location }}</span>
+              }
+              <time [attr.datetime]="post.createdAt">{{ formatDate(post.createdAt) }}</time>
+            </div>
+            <h2>{{ post.title }}</h2>
+            <p>{{ post.content }}</p>
+            <div class="story-counts tabular">
+              <span
+                ><i class="fas fa-arrow-up" aria-hidden="true"></i>
+                {{ (post.upvotes ?? 0) - (post.downvotes ?? 0) }}</span
+              >
+              <span><i class="fas fa-comment" aria-hidden="true"></i> {{ post.commentCount ?? 0 }}</span>
+            </div>
+          </a>
+        } @empty {
+          @if (!loadingPosts()) {
+            <p class="empty">
+              {{
+                isSelf() ? 'You have not shared a trip story yet' : displayName() + ' has not shared a trip story yet'
+              }}
+            </p>
+          }
+        }
+        @if (hasMorePosts()) {
+          <button
+            type="button"
+            class="btn btn-secondary more"
+            [disabled]="loadingPosts()"
+            (click)="loadPosts(postsPage() + 1)"
+          >
+            {{ loadingPosts() ? 'Loading…' : 'Show more stories' }}
+          </button>
+        }
+      </section>
+    } @else {
+      <section class="list" [attr.aria-label]="tab() === 'followers' ? 'Followers' : 'Following'">
+        @if (loadingPeople()) {
+          <p class="empty" role="status">Loading…</p>
+        } @else {
+          <ul class="people">
+            @for (person of people(); track person.id) {
+              <li>
+                <a class="person" [routerLink]="['/u', person.userName]">
+                  <app-avatar [name]="personName(person)" [imageUrl]="person.profileImageUrl" [size]="40" />
+                  <span>
+                    <span class="person-name">{{ personName(person) }}</span>
+                    <span class="person-handle">{{ '@' + person.userName }}</span>
+                  </span>
+                </a>
+              </li>
+            } @empty {
+              <li class="empty">
+                {{ tab() === 'followers' ? 'No followers yet' : 'Not following anyone yet' }}
+              </li>
+            }
+          </ul>
+        }
+      </section>
+    }
+  }
+</div>

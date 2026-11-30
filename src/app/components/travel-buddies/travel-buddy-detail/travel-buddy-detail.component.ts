@@ -3,6 +3,7 @@ import { Component, OnInit, inject } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { TravelBuddyService } from '../../../services/travel-buddy.service';
+import { AuthService } from '../../../services/auth.service';
 import { TravelBuddy } from '../../../models/location.model';
 
 @Component({
@@ -15,6 +16,7 @@ import { TravelBuddy } from '../../../models/location.model';
 export class TravelBuddyDetailComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly travelBuddyService = inject(TravelBuddyService);
+  private readonly authService = inject(AuthService);
 
   private readonly loadErrorMessage = 'Unable to load this travel buddy request. Please try again.';
 
@@ -38,6 +40,17 @@ export class TravelBuddyDetailComponent implements OnInit {
       return;
     }
     this.load(id);
+  }
+
+  /** Signed-in visitors can message the poster, but not themselves. */
+  get canMessage(): boolean {
+    const me = this.authService.getCurrentUser();
+    const requesterId = this.travelBuddy?.requester?.id;
+    return !!me && !!requesterId && me.id !== requesterId;
+  }
+
+  get requesterFirstName(): string {
+    return this.travelBuddy?.requester?.firstName?.trim() || this.requesterName;
   }
 
   get requesterName(): string {

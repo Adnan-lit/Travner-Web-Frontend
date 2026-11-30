@@ -112,7 +112,13 @@
                 }
               </div>
               <div class="author-info">
-                <h3 class="author-name">{{ post.author?.firstName }} {{ post.author?.lastName }}</h3>
+                <h3 class="author-name">
+                  @if (post.author?.userName; as handle) {
+                    <a [routerLink]="['/u', handle]">{{ post.author?.firstName }} {{ post.author?.lastName }}</a>
+                  } @else {
+                    {{ post.author?.firstName }} {{ post.author?.lastName }}
+                  }
+                </h3>
                 <p class="post-meta">
                   <span class="post-time">{{ formatDate(post.createdAt) }}</span>
                   @if (post.location) {

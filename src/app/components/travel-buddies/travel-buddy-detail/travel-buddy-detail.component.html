@@ -26,7 +26,22 @@
           <h1>{{ buddy.destination }}</h1>
           <span class="badge">{{ statusLabels[buddy.status] || buddy.status }}</span>
         </div>
-        <p class="requester">Requested by {{ requesterName }}</p>
+        <p class="requester">
+          Posted by
+          @if (buddy.requester?.userName; as handle) {
+            <a [routerLink]="['/u', handle]">{{ requesterName }}</a>
+          } @else {
+            {{ requesterName }}
+          }
+        </p>
+        @if (canMessage) {
+          <div class="contact">
+            <a class="btn btn-primary" routerLink="/chat" [queryParams]="{ with: buddy.requester?.id }">
+              <i class="fas fa-comment" aria-hidden="true"></i> Message {{ requesterFirstName }}
+            </a>
+            <span class="contact-hint">Say you're interested and agree the plan in chat</span>
+          </div>
+        }
         @if (buddy.description) {
           <p class="description">{{ buddy.description }}</p>
         }

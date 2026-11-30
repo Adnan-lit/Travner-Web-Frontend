@@ -118,3 +118,16 @@
     grid-template-columns: 1fr;
   }
 }
+
+.contact {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-3);
+  margin: var(--sp-4) 0;
+}
+
+.contact-hint {
+  font-size: var(--fs-13);
+  color: var(--text-3);
+}

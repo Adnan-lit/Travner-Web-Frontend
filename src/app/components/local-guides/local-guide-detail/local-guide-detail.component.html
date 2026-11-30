@@ -25,6 +25,16 @@
         <h1>{{ displayName }}</h1>
         <p class="rate">{{ currentGuide.currency }} {{ currentGuide.hourlyRate }} / hour</p>
       </header>
+      <div class="contact">
+        @if (canMessage) {
+          <a class="btn btn-primary" routerLink="/chat" [queryParams]="{ with: currentGuide.user?.id }">
+            <i class="fas fa-comment" aria-hidden="true"></i> Message guide
+          </a>
+        }
+        @if (currentGuide.user?.userName; as handle) {
+          <a class="btn btn-secondary" [routerLink]="['/u', handle]">View profile</a>
+        }
+      </div>
       <p class="location">{{ currentGuide.location }}</p>
       <p class="bio">{{ currentGuide.bio }}</p>
       <dl class="guide-facts">

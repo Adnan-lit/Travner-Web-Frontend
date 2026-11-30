@@ -43,7 +43,7 @@ describe('UserService', () => {
   it('maps follow status and fails closed on error', () => {
     let following: boolean | undefined;
     service.isFollowing('u1').subscribe((value) => (following = value));
-    httpMock.expectOne('/api/users/u1/follow-status').flush({ success: true, data: { following: true } });
+    httpMock.expectOne('/api/users/u1/follow-status').flush({ success: true, data: true });
     expect(following).toBeTrue();
 
     service.isFollowing('u2').subscribe((value) => (following = value));

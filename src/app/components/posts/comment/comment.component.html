@@ -1,9 +1,13 @@
 <div class="comment" [class.reply]="isReply" [class.has-replies]="hasReplies">
   <div class="comment-header">
     <div class="comment-author">
-      <div class="author-avatar">{{ getInitials(comment?.authorName || '') }}</div>
+      <div class="author-avatar">{{ getInitials(authorDisplayName) }}</div>
       <div class="author-info">
-        <span class="author-name">{{ comment?.authorName }}</span>
+        @if (comment?.author?.userName; as handle) {
+          <a class="author-name" [routerLink]="['/u', handle]">{{ authorDisplayName }}</a>
+        } @else {
+          <span class="author-name">{{ authorDisplayName }}</span>
+        }
         <span class="comment-date">{{ formatDate(comment?.createdAt || '') }}</span>
       </div>
     </div>

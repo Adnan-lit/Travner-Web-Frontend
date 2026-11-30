@@ -7,6 +7,16 @@ import { getApiBaseUrl } from '../config/runtime.config';
 import { User } from '../models/common.model';
 import { ApiResponse, ApiListResponse } from '../models/api-response.model';
 
+/** GET /api/users/{id}/stats */
+export interface UserStats {
+  postsCount: number;
+  followersCount: number;
+  followingCount: number;
+  likesReceived: number;
+  /** e.g. "October 2026" */
+  memberSince?: string;
+}
+
 @Injectable({
   providedIn: 'root',
 })
@@ -174,8 +184,9 @@ export class UserService {
   isFollowing(userId: string): Observable<boolean> {
     const endpoint = `${this.API_BASE_URL}/api/users/${userId}/follow-status`;
 
-    return this.http.get<ApiResponse<{ following: boolean }>>(endpoint).pipe(
-      map((response) => response.data?.following || false),
+    // The API returns a bare boolean as data
+    return this.http.get<ApiResponse<boolean>>(endpoint).pipe(
+      map((response) => response.data === true),
       catchError((error) => {
         logger.error('Error checking follow status:', error);
         return of(false);
@@ -186,29 +197,15 @@ export class UserService {
   /**
    * Get user statistics
    */
-  getUserStats(userId: string): Observable<{
-    postsCount: number;
-    followersCount: number;
-    followingCount: number;
-    likesReceived: number;
-  }> {
+  getUserStats(userId: string): Observable<UserStats> {
     const endpoint = `${this.API_BASE_URL}/api/users/${userId}/stats`;
 
-    return this.http
-      .get<
-        ApiResponse<{
-          postsCount: number;
-          followersCount: number;
-          followingCount: number;
-          likesReceived: number;
-        }>
-      >(endpoint)
-      .pipe(
-        map((response) => response.data!),
-        catchError((error) => {
-          logger.error('Error fetching user stats:', error);
-          throw error;
-        }),
-      );
+    return this.http.get<ApiResponse<UserStats>>(endpoint).pipe(
+      map((response) => response.data!),
+      catchError((error) => {
+        logger.error('Error fetching user stats:', error);
+        throw error;
+      }),
+    );
   }
 }

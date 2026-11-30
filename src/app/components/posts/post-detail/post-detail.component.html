@@ -46,7 +46,13 @@
               {{ getInitials((post.author?.firstName || '') + ' ' + (post.author?.lastName || '')) }}
             </div>
             <div>
-              <div class="author-name">{{ post.author?.firstName }} {{ post.author?.lastName }}</div>
+              <div class="author-name">
+                @if (post.author?.userName; as handle) {
+                  <a [routerLink]="['/u', handle]">{{ post.author?.firstName }} {{ post.author?.lastName }}</a>
+                } @else {
+                  {{ post.author?.firstName }} {{ post.author?.lastName }}
+                }
+              </div>
               <div class="post-date">{{ formatDate(post.createdAt) }}</div>
             </div>
           </div>

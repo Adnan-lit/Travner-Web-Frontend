@@ -14,7 +14,7 @@ import {
 
 import { CdkVirtualScrollViewport, ScrollingModule } from '@angular/cdk/scrolling';
 import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { Subscription, switchMap, timer } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AuthService } from '../../services/auth.service';
@@ -48,6 +48,7 @@ export class ChatComponent implements OnInit, OnDestroy, AfterViewInit {
   private webSocketService = inject(WebSocketService);
   private userService = inject(UserService);
   private router = inject(Router);
+  private route = inject(ActivatedRoute);
   private cdr = inject(ChangeDetectorRef);
 
   @ViewChild('messagesContainer') messagesContainer!: ElementRef;
@@ -91,6 +92,23 @@ export class ChatComponent implements OnInit, OnDestroy, AfterViewInit {
     this.loadConversations();
     this.connectWebSocket();
     this.setupSubscriptions();
+    this.openDirectFromLink();
+  }
+
+  /** /chat?with=<userId> (used by "Message" buttons) opens or starts a direct chat. */
+  private openDirectFromLink(): void {
+    const otherUserId = this.route.snapshot.queryParamMap.get('with');
+    if (!otherUserId || otherUserId === this.currentUser?.id) {
+      return;
+    }
+    this.chatService.getDirectConversation(otherUserId).subscribe({
+      next: (conversation) => {
+        this.selectConversation(conversation);
+        this.router.navigate(['/chat', conversation.id], { replaceUrl: true });
+        this.cdr.markForCheck();
+      },
+      error: () => logger.error('Unable to open the direct conversation.'),
+    });
   }
 
   ngAfterViewInit(): void {
@@ -126,6 +144,12 @@ export class ChatComponent implements OnInit, OnDestroy, AfterViewInit {
         this.conversations = conversations;
         this.filteredConversations = conversations;
         this.loadingConversations = false;
+        // /chat/:id opens that conversation once the list is known
+        const linkedId = this.route.snapshot.paramMap.get('id');
+        const linked = linkedId ? conversations.find((c) => c.id === linkedId) : undefined;
+        if (linked && !this.selectedConversation) {
+          this.selectConversation(linked);
+        }
         this.cdr.markForCheck();
       },
       error: () => {
