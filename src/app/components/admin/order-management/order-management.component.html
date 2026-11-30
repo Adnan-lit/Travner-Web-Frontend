@@ -2,17 +2,8 @@
   <!-- Header -->
   <div class="page-header">
     <div class="header-content">
-      <h1 class="page-title">
-        <i class="fas fa-shopping-cart"></i>
-        Order Management
-      </h1>
-      <p class="page-subtitle">Manage marketplace orders and track fulfillment</p>
-    </div>
-    <div class="header-actions">
-      <button class="btn btn-outline" (click)="exportOrders()">
-        <i class="fas fa-download"></i>
-        Export
-      </button>
+      <h1 class="page-title">Orders</h1>
+      <p class="page-subtitle">Marketplace orders, payments and fulfilment</p>
     </div>
   </div>
 
@@ -25,7 +16,7 @@
         </div>
         <div class="stat-content">
           <h3>{{ orderStats.totalOrders | number }}</h3>
-          <p>Total Orders</p>
+          <p>Orders</p>
         </div>
       </div>
 
@@ -75,7 +66,7 @@
         </div>
         <div class="stat-content">
           <h3>{{ formatCurrency(orderStats.totalRevenue) }}</h3>
-          <p>Total Revenue</p>
+          <p>Revenue received</p>
         </div>
       </div>
     </div>
@@ -88,16 +79,16 @@
         <i class="fas fa-search"></i>
         <input
           type="text"
-          placeholder="Search orders by ID, customer name, or email..."
+          placeholder="Search order, customer or transaction ID"
           [(ngModel)]="filters.search"
           (input)="onFilterChange()"
           class="search-input"
-          aria-label="Search orders by ID, customer name, or email..."
+          aria-label="Search orders"
         />
       </div>
 
       <select [(ngModel)]="filters.status" (change)="onFilterChange()" class="filter-select" aria-label="Status">
-        <option value="">All Statuses</option>
+        <option value="">Any status</option>
         <option value="PENDING">Pending</option>
         <option value="PAID">Paid</option>
         <option value="CONFIRMED">Confirmed</option>
@@ -115,7 +106,7 @@
         class="filter-select"
         aria-label="Payment status"
       >
-        <option value="">All Payment Statuses</option>
+        <option value="">Any payment</option>
         <option value="PENDING">Pending Payment</option>
         <option value="COMPLETED">Payment Completed</option>
         <option value="FAILED">Payment Failed</option>
@@ -141,56 +132,24 @@
       />
 
       <select [(ngModel)]="filters.sortBy" (change)="onSortChange()" class="filter-select" aria-label="Sort by">
-        <option value="createdAt">Sort by Date</option>
+        <option value="createdAt">Date</option>
         <option value="totalAmount">Sort by Amount</option>
         <option value="status">Sort by Status</option>
         <option value="customerName">Sort by Customer</option>
       </select>
 
       <select [(ngModel)]="filters.sortOrder" (change)="onSortChange()" class="filter-select" aria-label="Sort order">
-        <option value="desc">Newest First</option>
-        <option value="asc">Oldest First</option>
+        <option value="desc">Newest first</option>
+        <option value="asc">Oldest first</option>
       </select>
     </div>
   </div>
-
-  <!-- Bulk Actions -->
-  @if (showBulkActions) {
-    <div class="bulk-actions">
-      <div class="bulk-actions-content">
-        <span class="selected-count">{{ selectedOrders.size }} orders selected</span>
-        <div class="bulk-buttons">
-          <button class="btn btn-sm btn-primary" (click)="bulkAction('mark_shipped')">
-            <i class="fas fa-truck"></i>
-            Mark as Shipped
-          </button>
-          <button class="btn btn-sm btn-danger" (click)="bulkAction('cancel')">
-            <i class="fas fa-times"></i>
-            Cancel
-          </button>
-          <button class="btn btn-sm btn-outline" (click)="selectedOrders.clear(); showBulkActions = false">
-            <i class="fas fa-times"></i>
-            Cancel
-          </button>
-        </div>
-      </div>
-    </div>
-  }
 
   <!-- Orders Table -->
   <div class="table-container">
     <table class="orders-table">
       <thead>
         <tr>
-          <th class="checkbox-column">
-            <input
-              type="checkbox"
-              [checked]="selectedOrders.size === orders.length && orders.length > 0"
-              [indeterminate]="selectedOrders.size > 0 && selectedOrders.size < orders.length"
-              aria-label="Select all orders"
-              (change)="selectAllOrders()"
-            />
-          </th>
           <th>Order ID</th>
           <th>Customer</th>
           <th>Items</th>
@@ -204,14 +163,6 @@
       <tbody>
         @for (order of orders; track order) {
           <tr class="order-row">
-            <td class="checkbox-column">
-              <input
-                type="checkbox"
-                [checked]="selectedOrders.has(order.id)"
-                aria-label="Select order"
-                (change)="toggleOrderSelection(order.id)"
-              />
-            </td>
             <td class="order-id">
               <strong>{{ order.orderNumber }}</strong>
             </td>
@@ -243,10 +194,10 @@
             </td>
             <td class="actions-cell">
               <div class="action-buttons">
-                <button class="btn btn-sm btn-outline" (click)="viewOrder(order)" title="View Details">
+                <button class="btn btn-sm btn-ghost" (click)="viewOrder(order)" title="View details">
                   <i class="fas fa-eye"></i>
                 </button>
-                <button class="btn btn-sm btn-primary" (click)="updateOrderStatus(order)" title="Update Status">
+                <button class="btn btn-sm btn-ghost" (click)="updateOrderStatus(order)" title="Update status">
                   <i class="fas fa-edit"></i>
                 </button>
               </div>

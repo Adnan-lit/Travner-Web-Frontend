@@ -79,12 +79,9 @@ test.describe('chat', () => {
     await page.locator('.conversation-item').click();
     await page.locator('input.message-input').fill('Hello Bob');
 
-    page.once('dialog', async (dialog) => {
-      expect(dialog.message()).toContain('Not connected to chat server');
-      await dialog.dismiss();
-    });
     await page.locator('button.send-btn').click();
 
+    await expect(page.getByText('Not connected to chat')).toBeVisible();
     await expect(page.locator('input.message-input')).toHaveValue('Hello Bob');
   });
 });

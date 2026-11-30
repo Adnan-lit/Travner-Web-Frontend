@@ -18,6 +18,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { Subscription, switchMap, timer } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AuthService } from '../../services/auth.service';
+import { ToastService } from '../../services/toast.service';
 import { ChatService, UserPresence } from '../../services/chat.service';
 import { WebSocketService } from '../../services/websocket.service';
 import { UserService } from '../../services/user.service';
@@ -44,6 +45,7 @@ import { ChatAutosizeViewportDirective } from './chat-virtual-scroll';
 })
 export class ChatComponent implements OnInit, OnDestroy, AfterViewInit {
   private authService = inject(AuthService);
+  private toast = inject(ToastService);
   private chatService = inject(ChatService);
   private webSocketService = inject(WebSocketService);
   private userService = inject(UserService);
@@ -269,7 +271,7 @@ export class ChatComponent implements OnInit, OnDestroy, AfterViewInit {
     }
 
     if (!this.isConnected) {
-      alert('Not connected to chat server. Please refresh the page and try again.');
+      this.toast.error('Not connected to chat', 'Reconnecting; your message is still in the box.');
       return;
     }
 
@@ -295,14 +297,14 @@ export class ChatComponent implements OnInit, OnDestroy, AfterViewInit {
         this.cdr.markForCheck();
 
         if (error.status === 401) {
-          alert('Authentication failed. Please sign in again.');
+          this.toast.error('Signed out', 'Please sign in again.');
           this.router.navigate(['/signin']);
         } else if (error.status === 403) {
-          alert('You do not have permission to send messages in this conversation.');
+          this.toast.error('Message not sent', "You can't send messages in this conversation.");
         } else if (error.status === 404) {
-          alert('Conversation not found. Please refresh and try again.');
+          this.toast.error('Message not sent', 'This conversation no longer exists.');
         } else {
-          alert('Failed to send message. Please try again.');
+          this.toast.error('Message not sent', 'Please try again.');
         }
       },
     });
@@ -526,7 +528,7 @@ export class ChatComponent implements OnInit, OnDestroy, AfterViewInit {
       },
       error: () => {
         logger.error('Unable to start conversation.');
-        alert('Failed to start conversation. Please try again.');
+        this.toast.error('Chat not started', 'Please try again.');
       },
     });
   }
@@ -562,7 +564,7 @@ export class ChatComponent implements OnInit, OnDestroy, AfterViewInit {
 
     // Mirror the server-side limits as UX validation; the backend is authoritative.
     if (file.size > 10 * 1024 * 1024) {
-      alert('File size must be less than 10MB');
+      this.toast.error('File too large', 'Choose a file under 10 MB.');
       return;
     }
 
@@ -579,7 +581,7 @@ export class ChatComponent implements OnInit, OnDestroy, AfterViewInit {
     ];
     const allowedExtension = /\.(jpe?g|png|gif|webp|bmp|pdf|docx?|txt|text|md|csv)$/i;
     if (!allowedTypes.includes(file.type) && !allowedExtension.test(file.name)) {
-      alert('File type not supported. Please select an image, PDF, or document file.');
+      this.toast.error('File type not supported', 'Send an image, PDF or document.');
       return;
     }
 
@@ -607,7 +609,7 @@ export class ChatComponent implements OnInit, OnDestroy, AfterViewInit {
             logger.error('Unable to send attachment message.');
             this.sendingMessage = false;
             this.cdr.markForCheck();
-            alert('Failed to send file. Please try again.');
+            this.toast.error('File not sent', 'Please try again.');
             // Best-effort cleanup so a failed send does not leave an orphan.
             this.chatService.deleteAttachment(attachment.id).subscribe({
               error: () => logger.error('Unable to clean up attachment.'),
@@ -619,7 +621,7 @@ export class ChatComponent implements OnInit, OnDestroy, AfterViewInit {
         logger.error('Unable to upload file.');
         this.sendingMessage = false;
         this.cdr.markForCheck();
-        alert('Failed to upload file. Please try again.');
+        this.toast.error('File not sent', 'Please try again.');
       },
     });
   }

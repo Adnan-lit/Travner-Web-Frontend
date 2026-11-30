@@ -279,25 +279,6 @@
   font-size: 16px;
 }
 
-.start-chat-btn {
-  background: var(--accent);
-  border: none;
-  border-radius: 25px;
-  padding: 12px 24px;
-  color: white;
-  font-size: 16px;
-  font-weight: 600;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  transition: background-color 0.2s;
-}
-
-.start-chat-btn:hover {
-  background: var(--accent);
-}
-
 /* Messages Container */
 .messages-container {
   flex: 1;

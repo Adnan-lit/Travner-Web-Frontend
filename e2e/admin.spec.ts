@@ -20,8 +20,8 @@ test.describe('admin access', () => {
     );
 
     await page.goto('/admin');
-    await expect(page.getByRole('heading', { name: 'Admin Dashboard' })).toBeVisible();
-    await expect(page.locator('app-admin').getByRole('link', { name: 'Users' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Dashboard', exact: true })).toBeVisible();
+    await expect(page.locator('app-admin').getByRole('link', { name: 'Users', exact: true })).toBeVisible();
   });
 
   test('a regular user is redirected away from /admin', async ({ page }) => {

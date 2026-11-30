@@ -40,9 +40,15 @@ export class AdminService {
     size: number = 20,
     search?: string,
     role?: string,
+    sortBy = 'createdAt',
+    direction: 'asc' | 'desc' = 'desc',
   ): Observable<ApiListResponse<AdminUser>> {
     const endpoint = `${this.API_BASE_URL}/api/admin/users`;
-    let params = new HttpParams().set('page', page.toString()).set('size', size.toString());
+    let params = new HttpParams()
+      .set('page', page.toString())
+      .set('size', size.toString())
+      .set('sortBy', sortBy)
+      .set('direction', direction);
 
     if (search) {
       params = params.set('search', search);

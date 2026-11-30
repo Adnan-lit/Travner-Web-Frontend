@@ -1,82 +1,33 @@
-<div class="admin-container">
-  <!-- Admin Navigation -->
-  <nav class="admin-nav">
-    <div class="nav-brand">
-      <i class="fas fa-user-shield"></i>
-      <span>Admin Panel</span>
-    </div>
-    <div class="nav-links">
-      <a routerLink="/admin" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">
-        <i class="fas fa-tachometer-alt"></i>
-        Dashboard
-      </a>
-      <a routerLink="/admin/users" routerLinkActive="active">
-        <i class="fas fa-users"></i>
-        Users
-      </a>
-      <a routerLink="/admin/posts" routerLinkActive="active">
-        <i class="fas fa-comments"></i>
-        Posts
-      </a>
-      <a routerLink="/admin/orders" routerLinkActive="active">
-        <i class="fas fa-shopping-cart"></i>
-        Orders
-      </a>
-      <a routerLink="/admin/products" routerLinkActive="active">
-        <i class="fas fa-box"></i>
-        Products
-      </a>
-      <a routerLink="/admin/analytics" routerLinkActive="active">
-        <i class="fas fa-chart-bar"></i>
-        Analytics
-      </a>
-      <a routerLink="/admin/chat" routerLinkActive="active">
-        <i class="fas fa-comments"></i>
-        Chat
-      </a>
-      <a routerLink="/admin/settings" routerLinkActive="active">
-        <i class="fas fa-cogs"></i>
-        Settings
-      </a>
-    </div>
-    <div class="nav-user">
-      @if (currentUser) {
-        <div class="user-info">
-          <div class="user-avatar">
-            @if (currentUser.profileImageUrl) {
-              <img
-                [ngSrc]="
-                  'https://ui-avatars.com/api/?name=' +
-                  currentUser.firstName +
-                  '+' +
-                  currentUser.lastName +
-                  '&background=e74c3c&color=fff&size=32'
-                "
-                alt="{{ currentUser.firstName }} {{ currentUser.lastName }}"
-                width="40"
-                height="40"
-                disableOptimizedSrcset
-              />
-            } @else {
-              <div class="avatar-placeholder">
-                {{ currentUser.firstName?.charAt(0) }}{{ currentUser.lastName?.charAt(0) }}
-              </div>
-            }
-          </div>
-          <div class="user-details">
-            <span class="user-name">{{ currentUser.firstName }} {{ currentUser.lastName }}</span>
-            <span class="user-role">Administrator</span>
-          </div>
-        </div>
+<div class="admin">
+  <nav class="side" aria-label="Admin">
+    <div class="side-scroll">
+      @for (section of sections; track section.label) {
+        <p class="section-label">{{ section.label }}</p>
+        <ul>
+          @for (link of section.links; track link.path) {
+            <li>
+              <a [routerLink]="link.path" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: link.exact }">
+                <i class="fas" [class]="link.icon" aria-hidden="true"></i>
+                {{ link.label }}
+              </a>
+            </li>
+          }
+        </ul>
       }
-      <button class="logout-btn" (click)="logout()">
-        <i class="fas fa-sign-out-alt"></i>
+    </div>
+    <div class="me">
+      <app-avatar [name]="displayName" [imageUrl]="currentUser?.profileImageUrl" [size]="32" />
+      <span class="me-text">
+        <span class="me-name">{{ displayName }}</span>
+        <span class="me-role">Administrator</span>
+      </span>
+      <button type="button" class="signout" (click)="logout()" aria-label="Sign out" title="Sign out">
+        <i class="fas fa-arrow-right-from-bracket" aria-hidden="true"></i>
       </button>
     </div>
   </nav>
 
-  <!-- Admin Content -->
-  <main class="admin-content">
+  <main class="content">
     <router-outlet></router-outlet>
   </main>
 </div>

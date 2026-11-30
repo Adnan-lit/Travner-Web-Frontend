@@ -1,252 +1,137 @@
 import { logger } from '../../../core/logging/logger';
 import { Component, DestroyRef, OnInit, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-
-import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
+import { RouterLink } from '@angular/router';
+import { DecimalPipe } from '@angular/common';
+import { MarketplaceService } from '../../../services/marketplace.service';
+import { Order } from '../../../models/marketplace.model';
+import { AvatarComponent } from '../../../shared/avatar.component';
+import { formatMoney } from '../../../shared/format';
+import { paymentMethodLabel, paymentState } from '../../../shared/order-payment';
 
 interface DashboardStats {
-  users: {
-    total: number;
-    active: number;
-    newThisWeek: number;
-  };
-  content: {
-    posts: number;
-    comments: number;
-    itineraries: number;
-    travelBuddies: number;
-  };
-  engagement: {
-    votes: number;
-    chatMessages: number;
-  };
-  marketplace: {
-    products: number;
-    orders: number;
-    revenue: number;
-  };
+  users: { total: number; active: number; newThisWeek: number };
+  content: { posts: number; comments: number; itineraries: number; travelBuddies: number };
+  engagement: { votes: number; chatMessages: number };
+  marketplace: { products: number; orders: number; revenue: number };
 }
 
-interface User {
+interface NewUser {
   id: string;
   userName: string;
-  firstName: string;
-  lastName: string;
-  email: string;
-  roles: string[];
-  active: boolean;
-  createdAt: string;
-  lastLogin: string;
+  firstName?: string;
+  lastName?: string;
+  profileImageUrl?: string;
+  createdAt?: string;
 }
 
 interface SystemHealth {
-  database: {
-    connected: boolean;
-    status: string;
-  };
-  memory: {
-    total: number;
-    used: number;
-    free: number;
-    usagePercent: number;
-  };
-  system: {
-    uptime: number;
-    javaVersion: string;
-    osName: string;
-    osVersion: string;
-  };
+  database: { connected: boolean; status: string };
+  memory: { usagePercent: number };
+  system: { uptime: number };
 }
 
 @Component({
   selector: 'app-admin-dashboard',
   standalone: true,
-  imports: [FormsModule],
+  imports: [RouterLink, DecimalPipe, AvatarComponent],
   templateUrl: './admin-dashboard.component.html',
   styleUrls: ['./admin-dashboard.component.css'],
 })
 export class AdminDashboardComponent implements OnInit {
   private http = inject(HttpClient);
-
+  private marketplace = inject(MarketplaceService);
   private readonly destroyRef = inject(DestroyRef);
 
   loading = false;
-  dashboardStats: DashboardStats | null = null;
-  systemHealth: SystemHealth | null = null;
-  users: User[] = [];
-  filteredUsers: User[] = [];
-  userSearch = '';
-  selectedRole = '';
+  stats: DashboardStats | null = null;
+  health: SystemHealth | null = null;
+  newestUsers: NewUser[] = [];
+  /** Wallet transfers waiting for an admin to check them in the wallet app */
+  pendingPayments: Order[] = [];
+  openOrders = 0;
 
   ngOnInit(): void {
-    this.loadDashboardData();
-    this.loadUsers();
-    this.loadSystemHealth();
+    this.refresh();
   }
 
-  loadDashboardData(): void {
+  refresh(): void {
     this.loading = true;
     this.http
-      .get<any>('/api/admin/dashboard')
+      .get<{ data: DashboardStats }>('/api/admin/dashboard')
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (response) => {
-          this.dashboardStats = response.data;
+          this.stats = response.data;
           this.loading = false;
         },
         error: (error) => {
-          logger.error('Error loading dashboard data:', error);
+          logger.error('admin.dashboard.load_failed', error?.status);
           this.loading = false;
         },
       });
-  }
 
-  loadUsers(): void {
     this.http
-      .get<any>('/api/admin/users')
+      .get<{ data: { content: NewUser[] } }>('/api/admin/users', { params: { page: 0, size: 5 } })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (response) => (this.newestUsers = response.data?.content ?? []),
+        error: () => (this.newestUsers = []),
+      });
+
+    this.http
+      .get<{ data: SystemHealth }>('/api/admin/health')
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (response) => (this.health = response.data),
+        error: () => (this.health = null),
+      });
+
+    this.marketplace
+      .getAllOrders()
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (response) => {
-          this.users = response.data.content;
-          this.filterUsers();
+          const orders = response.data ?? [];
+          this.pendingPayments = orders.filter((order) => paymentState(order).awaitingCheck);
+          this.openOrders = orders.filter((o) => o.status === 'PAID' || o.status === 'CONFIRMED').length;
         },
-        error: (error) => {
-          logger.error('Error loading users:', error);
-        },
+        error: () => (this.pendingPayments = []),
       });
   }
 
-  loadSystemHealth(): void {
-    this.http
-      .get<any>('/api/admin/health')
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: (response) => {
-          this.systemHealth = response.data;
-        },
-        error: (error) => {
-          logger.error('Error loading system health:', error);
-        },
-      });
+  money(amount: number | undefined): string {
+    return formatMoney(amount ?? 0);
   }
 
-  refreshData(): void {
-    this.loadDashboardData();
-    this.loadUsers();
-    this.loadSystemHealth();
+  method(order: Order): string {
+    return paymentMethodLabel(order.paymentInfo?.paymentMethod);
   }
 
-  filterUsers(): void {
-    this.filteredUsers = this.users.filter((user) => {
-      const matchesSearch =
-        !this.userSearch ||
-        user.userName.toLowerCase().includes(this.userSearch.toLowerCase()) ||
-        user.firstName?.toLowerCase().includes(this.userSearch.toLowerCase()) ||
-        user.lastName?.toLowerCase().includes(this.userSearch.toLowerCase()) ||
-        user.email?.toLowerCase().includes(this.userSearch.toLowerCase());
-
-      const matchesRole = !this.selectedRole || user.roles?.includes(this.selectedRole);
-
-      return matchesSearch && matchesRole;
-    });
+  name(user: NewUser): string {
+    const full = [user.firstName, user.lastName].filter((p) => !!p?.trim()).join(' ');
+    return full || user.userName;
   }
 
-  activateUser(username: string): void {
-    this.loading = true;
-    this.http
-      .put<any>(`/api/admin/users/${username}/activate`, {})
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: () => {
-          this.loadUsers();
-          this.loading = false;
-        },
-        error: (error) => {
-          logger.error('Error activating user:', error);
-          this.loading = false;
-        },
-      });
-  }
-
-  deactivateUser(username: string): void {
-    this.loading = true;
-    this.http
-      .put<any>(`/api/admin/users/${username}/deactivate`, {})
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: () => {
-          this.loadUsers();
-          this.loading = false;
-        },
-        error: (error) => {
-          logger.error('Error deactivating user:', error);
-          this.loading = false;
-        },
-      });
-  }
-
-  deleteUser(username: string): void {
-    if (confirm(`Are you sure you want to delete user ${username}?`)) {
-      this.loading = true;
-      this.http
-        .delete<any>(`/api/admin/users/${username}`)
-        .pipe(takeUntilDestroyed(this.destroyRef))
-        .subscribe({
-          next: () => {
-            this.loadUsers();
-            this.loading = false;
-          },
-          error: (error) => {
-            logger.error('Error deleting user:', error);
-            this.loading = false;
-          },
-        });
+  joined(value: string | undefined): string {
+    if (!value) {
+      return '';
     }
+    const days = Math.floor((Date.now() - new Date(value).getTime()) / 86_400_000);
+    return days <= 0 ? 'Today' : days === 1 ? 'Yesterday' : `${days} days ago`;
   }
 
-  cleanupMediaUrls(): void {
-    this.loading = true;
-    this.http
-      .post<any>('/api/admin/cleanup/media-urls', {})
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: () => {
-          alert('Media URL cleanup completed.');
-          this.loading = false;
-        },
-        error: (error) => {
-          logger.error('Error cleaning up media URLs:', error);
-          this.loading = false;
-        },
-      });
-  }
-
-  exportUserData(): void {
-    // Implementation for data export
-    alert('Data export is not available yet');
-  }
-
-  viewSystemLogs(): void {
-    // Implementation for viewing system logs
-    alert('System logs are not available yet');
-  }
-
-  formatDate(dateString: string): string {
-    return new Date(dateString).toLocaleDateString();
-  }
-
-  formatUptime(uptime: number | undefined): string {
-    if (!uptime) return 'Unknown';
-
-    const seconds = Math.floor(uptime / 1000);
-    const minutes = Math.floor(seconds / 60);
+  /** The health endpoint reports JVM uptime in milliseconds. */
+  uptime(ms: number | undefined): string {
+    if (!ms) {
+      return '—';
+    }
+    const minutes = Math.floor(ms / 60_000);
     const hours = Math.floor(minutes / 60);
     const days = Math.floor(hours / 24);
-
     if (days > 0) return `${days}d ${hours % 24}h`;
     if (hours > 0) return `${hours}h ${minutes % 60}m`;
-    if (minutes > 0) return `${minutes}m ${seconds % 60}s`;
-    return `${seconds}s`;
+    return `${minutes}m`;
   }
 }

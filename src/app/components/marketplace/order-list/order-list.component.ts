@@ -1,3 +1,4 @@
+import { formatMoney } from '../../../shared/format';
 import { logger } from '../../../core/logging/logger';
 import { Component, OnInit, inject } from '@angular/core';
 import { Router } from '@angular/router';
@@ -163,10 +164,7 @@ export class OrderListComponent implements OnInit {
   }
 
   formatPrice(price: number): string {
-    return new Intl.NumberFormat('bn-BD', {
-      style: 'currency',
-      currency: 'BDT',
-    }).format(price);
+    return formatMoney(price);
   }
 
   formatDate(dateString: string): string {

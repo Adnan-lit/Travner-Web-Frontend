@@ -5,7 +5,7 @@
     <div class="chat-header">
       <h2>Messages</h2>
       <div class="header-actions">
-        <button class="new-message-btn" (click)="toggleUserSearch()" title="New Message">
+        <button class="new-message-btn" (click)="toggleUserSearch()" title="New message" aria-label="New message">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M12 5v14m-7-7h14"></path>
           </svg>
@@ -20,7 +20,7 @@
     <div class="chat-search">
       <input
         type="text"
-        placeholder="Search conversations..."
+        placeholder="Search conversations"
         [(ngModel)]="conversationSearchQuery"
         (input)="onConversationSearch($event)"
         class="search-input"
@@ -100,13 +100,13 @@
           <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
             <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
           </svg>
-          <h3>Select a conversation</h3>
-          <p>Choose a conversation from the sidebar to start messaging</p>
-          <button class="start-chat-btn" (click)="toggleUserSearch()">
+          <h3>Your messages</h3>
+          <p>Pick a conversation, or message a traveller from their profile, trip or guide page</p>
+          <button class="btn btn-secondary start-chat-btn" (click)="toggleUserSearch()">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <path d="M12 5v14m-7-7h14"></path>
             </svg>
-            Start New Chat
+            Start a chat
           </button>
         </div>
       </div>
@@ -185,7 +185,7 @@
     @if (selectedConversation) {
       <div class="message-input-container">
         <div class="message-input-wrapper">
-          <button class="attach-btn" (click)="attachFile()" title="Attach File">
+          <button class="attach-btn" (click)="attachFile()" title="Attach a file" aria-label="Attach a file">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <path
                 d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66L9.64 16.2a2 2 0 0 1-2.83-2.83l8.49-8.49"
@@ -197,7 +197,7 @@
             [(ngModel)]="newMessage"
             (input)="onMessageInput()"
             (keydown)="onKeyDown($event)"
-            placeholder="Type a message..."
+            placeholder="Write a message"
             class="message-input"
             [disabled]="sendingMessage"
             #messageInput
@@ -207,7 +207,8 @@
             class="send-btn"
             (click)="sendMessage()"
             [disabled]="!newMessage.trim() || sendingMessage"
-            title="Send Message"
+            title="Send"
+            aria-label="Send"
           >
             @if (!sendingMessage) {
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -230,7 +231,7 @@
   }
 
   <!-- Floating Action Button for Mobile -->
-  <button class="floating-action-btn" (click)="toggleUserSearch()" title="New Message">
+  <button class="floating-action-btn" (click)="toggleUserSearch()" title="New message" aria-label="New message">
     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
       <path d="M12 5v14m-7-7h14"></path>
     </svg>

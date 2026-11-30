@@ -8,6 +8,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MarketplaceService } from '../../../services/marketplace.service';
 import { AuthService } from '../../../services/auth.service';
 import { Order } from '../../../models/marketplace.model';
+import { formatMoney } from '../../../shared/format';
 import { PaymentState, paymentState } from '../../../shared/order-payment';
 import { User } from '../../../models/common.model';
 import { ApiResponse } from '../../../models/api-response.model';
@@ -38,7 +39,7 @@ interface OrderStats {
   standalone: true,
   imports: [CommonModule, FormsModule, RouterModule],
   templateUrl: './order-management.component.html',
-  styleUrls: ['./order-management.component.css'],
+  styleUrls: ['../admin-page.css', './order-management.component.css'],
 })
 export class OrderManagementComponent implements OnInit {
   private marketplaceService = inject(MarketplaceService);
@@ -75,8 +76,6 @@ export class OrderManagementComponent implements OnInit {
   };
 
   isLoading = false;
-  selectedOrders: Set<string> = new Set();
-  showBulkActions = false;
 
   // Modal states
   showOrderModal = false;
@@ -225,25 +224,6 @@ export class OrderManagementComponent implements OnInit {
     this.loadOrders();
   }
 
-  toggleOrderSelection(orderId: string): void {
-    if (this.selectedOrders.has(orderId)) {
-      this.selectedOrders.delete(orderId);
-    } else {
-      this.selectedOrders.add(orderId);
-    }
-    this.showBulkActions = this.selectedOrders.size > 0;
-  }
-
-  selectAllOrders(): void {
-    if (this.selectedOrders.size === this.orders.length) {
-      this.selectedOrders.clear();
-    } else {
-      this.selectedOrders.clear();
-      this.orders.forEach((order) => this.selectedOrders.add(order.id));
-    }
-    this.showBulkActions = this.selectedOrders.size > 0;
-  }
-
   viewOrder(order: Order): void {
     this.selectedOrder = order;
     this.selectedPayment = paymentState(order);
@@ -328,32 +308,6 @@ export class OrderManagementComponent implements OnInit {
     });
   }
 
-  bulkAction(action: string): void {
-    const orderIds = Array.from(this.selectedOrders);
-
-    switch (action) {
-      case 'mark_shipped':
-        // Implement bulk mark as shipped
-        logger.debug('Bulk mark as shipped:', orderIds);
-        break;
-      case 'cancel':
-        // Implement bulk cancel
-        logger.debug('Bulk cancel:', orderIds);
-        break;
-      default:
-        logger.debug('Unknown bulk action:', action);
-    }
-
-    // Clear selection after action
-    this.selectedOrders.clear();
-    this.showBulkActions = false;
-  }
-
-  exportOrders(): void {
-    // Implement order export functionality
-    logger.debug('Export orders');
-  }
-
   getStatusBadgeClass(status: string): string {
     switch (status) {
       case 'PENDING':
@@ -405,10 +359,7 @@ export class OrderManagementComponent implements OnInit {
   }
 
   formatCurrency(amount: number): string {
-    return new Intl.NumberFormat('en-US', {
-      style: 'currency',
-      currency: 'USD',
-    }).format(amount);
+    return formatMoney(amount);
   }
 
   closeModal(): void {

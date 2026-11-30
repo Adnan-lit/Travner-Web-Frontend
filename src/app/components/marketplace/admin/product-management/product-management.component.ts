@@ -1,3 +1,4 @@
+import { formatMoney } from '../../../../shared/format';
 import { logger } from '../../../../core/logging/logger';
 import { Component, OnInit, ViewChild, inject } from '@angular/core';
 import { Router } from '@angular/router';
@@ -309,10 +310,7 @@ export class ProductManagementComponent implements OnInit {
 
   formatPrice(price: number | null | undefined): string {
     if (price === null || price === undefined) return 'Price not available';
-    return new Intl.NumberFormat('bn-BD', {
-      style: 'currency',
-      currency: 'BDT',
-    }).format(price);
+    return formatMoney(price);
   }
 
   getStockStatus(stock: number | null | undefined): string {

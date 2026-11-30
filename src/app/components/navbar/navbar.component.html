@@ -14,26 +14,16 @@
 
     <!-- Main Navigation -->
     <div class="navbar-nav">
-      <!-- Regular User Navigation -->
-      @if (!isAdmin()) {
-        <div class="nav-links">
-          <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Home</a>
-          <a routerLink="/community" routerLinkActive="active">Community</a>
-          <a routerLink="/marketplace" routerLinkActive="active">Marketplace</a>
-          <a routerLink="/itineraries" routerLinkActive="active">Itineraries</a>
-          <a routerLink="/travel-buddies" routerLinkActive="active">Travel buddies</a>
-        </div>
-      }
-
-      <!-- Admin Navigation -->
-      @if (isAdmin()) {
-        <div class="nav-links admin-nav">
-          <a routerLink="/admin" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Dashboard</a>
-          <a routerLink="/admin/users" routerLinkActive="active">Users</a>
-          <a routerLink="/admin/posts" routerLinkActive="active">Content</a>
-          <a routerLink="/admin/orders" routerLinkActive="active">Orders</a>
-        </div>
-      }
+      <div class="nav-links">
+        <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Home</a>
+        <a routerLink="/community" routerLinkActive="active">Community</a>
+        <a routerLink="/marketplace" routerLinkActive="active">Marketplace</a>
+        <a routerLink="/itineraries" routerLinkActive="active">Itineraries</a>
+        <a routerLink="/travel-buddies" routerLinkActive="active">Travel buddies</a>
+        @if (isAdmin()) {
+          <a routerLink="/admin" routerLinkActive="active">Admin</a>
+        }
+      </div>
     </div>
 
     <!-- Right Side Actions -->

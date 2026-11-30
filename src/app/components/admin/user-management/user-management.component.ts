@@ -31,7 +31,7 @@ interface UserStats {
   standalone: true,
   imports: [CommonModule, FormsModule, RouterModule, NgOptimizedImage],
   templateUrl: './user-management.component.html',
-  styleUrls: ['./user-management.component.css'],
+  styleUrls: ['../admin-page.css'],
 })
 export class UserManagementComponent implements OnInit {
   private adminService = inject(AdminService);
@@ -64,8 +64,6 @@ export class UserManagementComponent implements OnInit {
   };
 
   isLoading = false;
-  selectedUsers: Set<string> = new Set();
-  showBulkActions = false;
 
   // Modal states
   showUserModal = false;
@@ -99,7 +97,14 @@ export class UserManagementComponent implements OnInit {
     this.isLoading = true;
 
     this.adminService
-      .getUsers(this.pagination.page, this.pagination.size, this.filters.search, this.filters.role)
+      .getUsers(
+        this.pagination.page,
+        this.pagination.size,
+        this.filters.search,
+        this.filters.role,
+        this.filters.sortBy,
+        this.filters.sortOrder as 'asc' | 'desc',
+      )
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (response: any) => {
@@ -141,6 +146,15 @@ export class UserManagementComponent implements OnInit {
     this.searchSubject$.next(searchTerm);
   }
 
+  /** The API filters by role and search; deactivated/active is filtered on the loaded page. */
+  get visibleUsers(): AdminUser[] {
+    if (!this.filters.status) {
+      return this.users;
+    }
+    const wantActive = this.filters.status === 'active';
+    return this.users.filter((user) => (user.active !== false) === wantActive);
+  }
+
   onFilterChange(): void {
     this.pagination.page = 0; // Reset to first page
     this.loadUsers();
@@ -159,25 +173,6 @@ export class UserManagementComponent implements OnInit {
     this.pagination.size = typeof size === 'string' ? parseInt(size, 10) : size;
     this.pagination.page = 0;
     this.loadUsers();
-  }
-
-  toggleUserSelection(userId: string): void {
-    if (this.selectedUsers.has(userId)) {
-      this.selectedUsers.delete(userId);
-    } else {
-      this.selectedUsers.add(userId);
-    }
-    this.showBulkActions = this.selectedUsers.size > 0;
-  }
-
-  selectAllUsers(): void {
-    if (this.selectedUsers.size === this.users.length) {
-      this.selectedUsers.clear();
-    } else {
-      this.selectedUsers.clear();
-      this.users.forEach((user) => this.selectedUsers.add(user.id));
-    }
-    this.showBulkActions = this.selectedUsers.size > 0;
   }
 
   viewUser(user: AdminUser): void {
@@ -215,47 +210,14 @@ export class UserManagementComponent implements OnInit {
       });
   }
 
-  bulkAction(action: string): void {
-    const userIds = Array.from(this.selectedUsers);
-
-    switch (action) {
-      case 'delete':
-        // Implement bulk delete
-        logger.debug('Bulk delete users:', userIds);
-        break;
-      case 'ban':
-        // Implement bulk ban
-        logger.debug('Bulk ban users:', userIds);
-        break;
-      case 'activate':
-        // Implement bulk activate
-        logger.debug('Bulk activate users:', userIds);
-        break;
-      default:
-        logger.debug('Unknown bulk action:', action);
-    }
-
-    // Clear selection after action
-    this.selectedUsers.clear();
-    this.showBulkActions = false;
-  }
-
-  exportUsers(): void {
-    // Implement user export functionality
-    logger.debug('Export users');
+  /** The API sends a roles list; the highest one is what the table shows. */
+  roleOf(user: { roles?: string[]; role?: string }): string {
+    const roles = user.roles ?? (user.role ? [user.role] : []);
+    return roles.includes('ADMIN') ? 'Admin' : 'Member';
   }
 
   getRoleBadgeClass(role: string): string {
-    switch (role?.toLowerCase()) {
-      case 'admin':
-        return 'badge-danger';
-      case 'user':
-        return 'badge-primary';
-      case 'moderator':
-        return 'badge-warning';
-      default:
-        return 'badge-secondary';
-    }
+    return role === 'Admin' ? 'badge-primary' : 'badge-secondary';
   }
 
   getStatusBadgeClass(status: string): string {
