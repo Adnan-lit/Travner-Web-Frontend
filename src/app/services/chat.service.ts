@@ -14,6 +14,13 @@ import {
 import { ApiResponse } from '../models/common.model';
 import { getApiBaseUrl } from '../config/runtime.config';
 
+/** Presence of a chat contact: online now, or when they were last connected. */
+export interface UserPresence {
+  userId: string;
+  online: boolean;
+  lastSeen?: string | null;
+}
+
 @Injectable({
   providedIn: 'root',
 })
@@ -128,6 +135,18 @@ export class ChatService {
         logger.error('Error getting direct conversation:', error);
         throw error;
       }),
+    );
+  }
+
+  /** Presence for chat contacts; the backend ignores ids you share no conversation with. */
+  getPresence(userIds: string[]): Observable<UserPresence[]> {
+    if (userIds.length === 0) {
+      return of([]);
+    }
+    const params = new HttpParams().set('userIds', userIds.join(','));
+    return this.http.get<ApiResponse<UserPresence[]>>(`${this.API_BASE_URL}/api/chat/presence`, { params }).pipe(
+      map((response) => response.data ?? []),
+      catchError(() => of([])),
     );
   }
 

@@ -241,8 +241,12 @@
 
 .user-status {
   font-size: 14px;
-  color: #28a745;
+  color: #6c757d;
   font-weight: 500;
+}
+
+.user-status.online {
+  color: #28a745;
 }
 
 .chat-actions {

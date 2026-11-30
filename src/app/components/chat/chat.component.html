@@ -85,7 +85,9 @@
           </div>
           <div class="user-details">
             <h3>{{ getChatHeaderTitle() }}</h3>
-            <span class="user-status">Online</span>
+            @if (headerStatus) {
+              <span class="user-status" [class.online]="headerStatus === 'Online'">{{ headerStatus }}</span>
+            }
           </div>
         </div>
         <div class="chat-actions">

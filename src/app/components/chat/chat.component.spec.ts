@@ -4,7 +4,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { Router } from '@angular/router';
 import { BehaviorSubject, Subject, of } from 'rxjs';
-import { ChatAutosizeVirtualScrollStrategy, ChatComponent } from './chat.component';
+import { ChatAutosizeVirtualScrollStrategy, ChatComponent, describePresence } from './chat.component';
 import { ChatService } from '../../services/chat.service';
 import { WebSocketService } from '../../services/websocket.service';
 import { AuthService } from '../../services/auth.service';
@@ -26,6 +26,7 @@ describe('ChatComponent', () => {
       'uploadFile',
       'downloadAttachment',
       'deleteAttachment',
+      'getPresence',
     ]);
     const webSocketServiceSpy = jasmine.createSpyObj('WebSocketService', [
       'connect',
@@ -49,6 +50,7 @@ describe('ChatComponent', () => {
     chatServiceSpy.getConversations.and.returnValue(of([]));
     chatServiceSpy.getMessages.and.returnValue(of([]));
     chatServiceSpy.markMessagesAsRead.and.returnValue(of(void 0));
+    chatServiceSpy.getPresence.and.returnValue(of([]));
     webSocketServiceSpy.getConnectionStatus.and.returnValue(of(false));
     authServiceSpy.isAuthenticated.and.returnValue(true);
     authServiceSpy.getCurrentUser.and.returnValue({ id: 'user1', userName: 'currentuser' } as any);
@@ -524,5 +526,30 @@ describe('ChatComponent', () => {
     expect(mockChatService.downloadAttachment).toHaveBeenCalledWith('att1');
     expect(clickSpy).toHaveBeenCalled();
     expect(revokeSpy).toHaveBeenCalledWith('blob:download');
+  });
+
+  describe('describePresence', () => {
+    const now = new Date('2026-11-30T10:00:00Z');
+
+    it('says Online for connected users', () => {
+      expect(describePresence({ userId: 'u', online: true }, now)).toBe('Online');
+    });
+
+    it('formats last seen relative to now', () => {
+      expect(describePresence({ userId: 'u', online: false, lastSeen: '2026-11-30T09:59:40Z' }, now)).toBe(
+        'Last seen just now',
+      );
+      expect(describePresence({ userId: 'u', online: false, lastSeen: '2026-11-30T09:45:00Z' }, now)).toBe(
+        'Last seen 15m ago',
+      );
+      expect(describePresence({ userId: 'u', online: false, lastSeen: '2026-11-30T07:00:00Z' }, now)).toBe(
+        'Last seen 3h ago',
+      );
+    });
+
+    it('shows nothing when presence is unknown', () => {
+      expect(describePresence(undefined, now)).toBe('');
+      expect(describePresence({ userId: 'u', online: false, lastSeen: null }, now)).toBe('');
+    });
   });
 });

@@ -26,10 +26,10 @@ import {
 } from '@angular/cdk/scrolling';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
-import { Subject } from 'rxjs';
+import { Subject, Subscription, switchMap, timer } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AuthService } from '../../services/auth.service';
-import { ChatService } from '../../services/chat.service';
+import { ChatService, UserPresence } from '../../services/chat.service';
 import { WebSocketService } from '../../services/websocket.service';
 import { UserService } from '../../services/user.service';
 import {
@@ -389,12 +389,40 @@ export class ChatComponent implements OnInit, OnDestroy, AfterViewInit {
     }
 
     this.selectedConversation = conversation;
+    this.watchPresence(conversation);
     this.loadMessages(conversation.id);
     this.markMessagesAsRead(conversation.id);
 
     // Subscribe to conversation WebSocket channel
     this.webSocketService.subscribeToConversation(conversation.id);
     this.cdr.markForCheck();
+  }
+
+  /** Header status: live presence for direct chats (refreshed every 30s), member count for groups. */
+  headerStatus = '';
+  private presenceSubscription?: Subscription;
+
+  private watchPresence(conversation: ConversationWithParticipants): void {
+    this.presenceSubscription?.unsubscribe();
+    this.headerStatus = '';
+    if (conversation.type === 'GROUP') {
+      const count = conversation.participants?.length ?? 0;
+      this.headerStatus = count > 0 ? `${count} members` : '';
+      return;
+    }
+    const otherId = this.getOtherParticipantFromConversation(conversation)?.id;
+    if (!otherId) {
+      return;
+    }
+    this.presenceSubscription = timer(0, 30_000)
+      .pipe(
+        switchMap(() => this.chatService.getPresence([otherId])),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe((presence) => {
+        this.headerStatus = describePresence(presence[0]);
+        this.cdr.markForCheck();
+      });
   }
 
   private loadMessages(conversationId: string): void {
@@ -875,4 +903,28 @@ export class ChatComponent implements OnInit, OnDestroy, AfterViewInit {
     logger.debug('Show conversation info');
     // TODO: Implement conversation info
   }
+}
+
+/** "Online", "Last seen 5m ago", or '' when nothing is known (never online since the server started). */
+export function describePresence(presence: UserPresence | undefined, now: Date = new Date()): string {
+  if (!presence) {
+    return '';
+  }
+  if (presence.online) {
+    return 'Online';
+  }
+  if (!presence.lastSeen) {
+    return '';
+  }
+  const minutes = Math.floor((now.getTime() - new Date(presence.lastSeen).getTime()) / 60_000);
+  if (minutes < 1) {
+    return 'Last seen just now';
+  }
+  if (minutes < 60) {
+    return `Last seen ${minutes}m ago`;
+  }
+  if (minutes < 24 * 60) {
+    return `Last seen ${Math.floor(minutes / 60)}h ago`;
+  }
+  return `Last seen ${new Date(presence.lastSeen).toLocaleDateString()}`;
 }
