@@ -2,7 +2,7 @@
 
 /* Container */
 .modern-create-container {
-  background: #f8fafc;
+  background: var(--raised);
   padding: 0.5rem;
 }
 
@@ -13,12 +13,12 @@
 
 /* Compact Header */
 .create-header {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: var(--raised);
   border-radius: 12px;
   padding: 1rem 1.5rem;
   margin-bottom: 1rem;
-  color: white;
-  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.15);
+  color: var(--text);
+  box-shadow: var(--shadow-1);
 }
 
 .header-content {
@@ -85,11 +85,11 @@
 }
 
 .form-card {
-  background: white;
+  background: var(--surface);
   border-radius: 10px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  box-shadow: var(--shadow-1);
   padding: 1rem;
-  border: 1px solid #e5e7eb;
+  border: 1px solid var(--line);
 }
 
 .card-header {
@@ -102,12 +102,12 @@
 .card-icon {
   width: 1.25rem;
   height: 1.25rem;
-  background: #667eea;
+  background: var(--raised);
   border-radius: 4px;
   display: flex;
   align-items: center;
   justify-content: center;
-  color: white;
+  color: var(--text);
   flex-shrink: 0;
 }
 
@@ -123,12 +123,12 @@
 .card-title {
   font-size: 1rem;
   font-weight: 600;
-  color: #1f2937;
+  color: var(--text);
   margin: 0 0 0.125rem 0;
 }
 
 .card-subtitle {
-  color: #6b7280;
+  color: var(--text-3);
   font-size: 0.75rem;
   margin: 0;
 }
@@ -152,30 +152,28 @@
 
 .form-label {
   font-weight: 500;
-  color: #374151;
+  color: var(--text);
   font-size: 0.75rem;
-  text-transform: uppercase;
-  letter-spacing: 0.025em;
 }
 
 .required {
-  color: #ef4444;
+  color: var(--accent-ink);
   margin-right: 0.125rem;
 }
 
 .form-input {
   padding: 0.75rem;
-  border: 1px solid #d1d5db;
+  border: 1px solid var(--line-strong);
   border-radius: 6px;
   font-size: 0.875rem;
-  transition: all 0.2s ease;
-  background: white;
+  transition: var(--transition-all);
+  background: var(--surface);
 }
 
 .form-input:focus {
   outline: none;
-  border-color: #667eea;
-  box-shadow: 0 0 0 2px rgba(102, 126, 234, 0.1);
+  border-color: var(--accent);
+  box-shadow: var(--shadow-1);
 }
 
 /* Custom scrollbar for better UX */
@@ -184,17 +182,17 @@
 }
 
 ::-webkit-scrollbar-track {
-  background: #f1f5f9;
+  background: var(--raised);
   border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #667eea;
+  background: var(--raised);
   border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #5a67d8;
+  background: var(--raised);
 }
 
 /* Buttons */
@@ -207,31 +205,31 @@
   font-weight: 500;
   font-size: 0.75rem;
   text-decoration: none;
-  transition: all 0.2s ease;
+  transition: var(--transition-all);
   cursor: pointer;
   border: none;
 }
 
 .modern-btn.primary {
-  background: #667eea;
+  background: var(--accent);
   color: white;
-  box-shadow: 0 2px 4px rgba(102, 126, 234, 0.2);
+  box-shadow: var(--shadow-1);
 }
 
 .modern-btn.primary:hover {
-  background: #5a67d8;
-  box-shadow: 0 4px 8px rgba(102, 126, 234, 0.3);
+  background: var(--accent);
+  box-shadow: var(--shadow-1);
 }
 
 .modern-btn.secondary {
-  background: white;
-  color: #667eea;
-  border: 1px solid #d1d5db;
+  background: var(--surface);
+  color: var(--accent-ink);
+  border: 1px solid var(--line-strong);
 }
 
 .modern-btn.secondary:hover {
-  background: #f8fafc;
-  border-color: #667eea;
+  background: var(--raised);
+  border-color: var(--accent);
 }
 
 .modern-btn:disabled {
@@ -246,17 +244,17 @@
 
 /* Item Cards */
 .item-card {
-  background: #f9fafb;
-  border: 1px solid #e5e7eb;
+  background: var(--raised);
+  border: 1px solid var(--line);
   border-radius: 8px;
   padding: 1rem;
   margin-bottom: 1rem;
-  transition: all 0.2s ease;
+  transition: var(--transition-all);
 }
 
 .item-card:hover {
-  border-color: #667eea;
-  box-shadow: 0 2px 8px rgba(102, 126, 234, 0.1);
+  border-color: var(--line-strong);
+  box-shadow: var(--shadow-1);
 }
 
 .item-header {
@@ -269,8 +267,8 @@
 .item-number {
   width: 1.5rem;
   height: 1.5rem;
-  background: #667eea;
-  color: white;
+  background: var(--raised);
+  color: var(--text);
   border-radius: 50%;
   display: flex;
   align-items: center;
@@ -284,43 +282,41 @@
   border-radius: 20px;
   font-size: 0.75rem;
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
 }
 
 .category-activity {
-  background: #dbeafe;
-  color: #1e40af;
+  background: var(--raised);
+  color: var(--text);
 }
 
 .category-accommodation {
-  background: #dcfce7;
-  color: #166534;
+  background: var(--positive-soft);
+  color: var(--positive);
 }
 
 .category-transportation {
-  background: #fef3c7;
-  color: #92400e;
+  background: var(--warning-soft);
+  color: var(--text);
 }
 
 .category-food {
-  background: #fce7f3;
-  color: #be185d;
+  background: var(--raised);
+  color: var(--text);
 }
 
 .category-sightseeing {
-  background: #e0e7ff;
-  color: #3730a3;
+  background: var(--raised);
+  color: var(--text);
 }
 
 .category-shopping {
-  background: #f3e8ff;
-  color: #7c3aed;
+  background: var(--raised);
+  color: var(--text);
 }
 
 .category-other {
-  background: #f1f5f9;
-  color: #475569;
+  background: var(--raised);
+  color: var(--text);
 }
 
 .item-content {
@@ -330,13 +326,13 @@
 
 .item-title {
   font-size: 1.25rem;
-  font-weight: 700;
-  color: #1f2937;
+  font-weight: 600;
+  color: var(--text);
   margin: 0 0 1rem 0;
 }
 
 .item-description {
-  color: #6b7280;
+  color: var(--text-3);
   font-size: 1rem;
   line-height: 1.6;
   margin-bottom: 1.5rem;
@@ -353,7 +349,7 @@
   display: flex;
   align-items: center;
   gap: 0.75rem;
-  color: #6b7280;
+  color: var(--text-3);
   font-size: 0.875rem;
   font-weight: 500;
 }
@@ -361,12 +357,12 @@
 .detail-icon {
   width: 1rem;
   height: 1rem;
-  color: #667eea;
+  color: var(--text);
 }
 
 .item-notes {
-  background: rgba(102, 126, 234, 0.05);
-  border: 1px solid rgba(102, 126, 234, 0.1);
+  background: rgba(200, 64, 43, 0.05);
+  border: 1px solid rgba(200, 64, 43, 0.1);
   border-radius: 12px;
   padding: 1rem;
 }
@@ -381,17 +377,17 @@
 .notes-icon {
   width: 1rem;
   height: 1rem;
-  color: #667eea;
+  color: var(--text);
 }
 
 .notes-label {
   font-weight: 600;
-  color: #374151;
+  color: var(--text);
   font-size: 0.875rem;
 }
 
 .notes-content {
-  color: #6b7280;
+  color: var(--text-3);
   font-size: 0.875rem;
   line-height: 1.5;
   margin: 0;
@@ -401,20 +397,20 @@
 .empty-items {
   text-align: center;
   padding: 2rem 1rem;
-  color: #6b7280;
+  color: var(--text-3);
 }
 
 .empty-icon {
   width: 2rem;
   height: 2rem;
-  color: #6b7280;
+  color: var(--text-3);
   margin: 0 auto 1rem;
 }
 
 .empty-items h3 {
   font-size: 1rem;
   font-weight: 600;
-  color: #374151;
+  color: var(--text);
   margin: 0 0 0.25rem 0;
 }
 
@@ -427,8 +423,8 @@
 .loading-spinner {
   width: 3rem;
   height: 3rem;
-  border: 4px solid #f3f4f6;
-  border-top: 4px solid #667eea;
+  border: 4px solid var(--line);
+  border-top: 4px solid var(--accent);
   border-radius: 50%;
   animation: spin 1s linear infinite;
   margin: 0 auto 1.5rem;
@@ -444,11 +440,11 @@
 }
 
 .error-message {
-  background: #fef2f2;
-  border: 2px solid #fecaca;
+  background: var(--raised);
+  border: 2px solid var(--line-strong);
   border-radius: 12px;
   padding: 1rem;
-  color: #dc2626;
+  color: var(--text);
   font-size: 0.875rem;
   margin-bottom: 1rem;
 }
@@ -536,41 +532,32 @@
 
 .form-input:focus {
   transform: translateY(-1px);
-  box-shadow:
-    0 10px 25px -5px rgba(16, 185, 129, 0.1),
-    0 4px 6px -2px rgba(16, 185, 129, 0.05);
+  box-shadow: var(--shadow-1);
 }
 
 /* Bangladesh flag colors accent */
 .bangladesh-accent {
-  background: linear-gradient(135deg, #006a4e 0%, #f42a41 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
+  color: var(--accent-ink);
 }
 
 /* Card hover effects */
 .itinerary-card {
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: var(--transition-all);
 }
 
 .itinerary-card:hover {
-  transform: translateY(-2px);
-  box-shadow:
-    0 20px 25px -5px rgba(0, 0, 0, 0.1),
-    0 10px 10px -5px rgba(0, 0, 0, 0.04);
+  box-shadow: var(--shadow-2);
 }
 
 /* Tag styling with Bangladesh colors */
 .tag-bangladesh {
-  background: linear-gradient(135deg, #006a4e, #f42a41);
+  background: var(--positive);
   color: white;
   font-weight: 600;
 }
 
 .tag-bangladesh:hover {
-  background: linear-gradient(135deg, #005a3e, #e41a30);
-  transform: scale(1.05);
+  background: var(--positive);
 }
 
 /* Button animations */
@@ -586,7 +573,7 @@
   left: -100%;
   width: 100%;
   height: 100%;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+  background: none;
   transition: left 0.5s;
 }
 
@@ -596,8 +583,8 @@
 
 /* Loading spinner with Bangladesh colors */
 .loading-spinner {
-  border: 3px solid #f3f4f6;
-  border-top: 3px solid #10b981;
+  border: 3px solid var(--line);
+  border-top: 3px solid var(--positive);
   border-radius: 50%;
   animation: spin 1s linear infinite;
 }
@@ -613,13 +600,13 @@
 
 /* Form validation styles */
 .form-error {
-  border-color: #ef4444 !important;
-  box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.1) !important;
+  border-color: var(--line-strong) !important;
+  box-shadow: var(--shadow-1) !important;
 }
 
 .form-success {
-  border-color: #10b981 !important;
-  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1) !important;
+  border-color: var(--positive) !important;
+  box-shadow: var(--shadow-1) !important;
 }
 
 /* Responsive design improvements */
@@ -656,7 +643,7 @@
 
 /* Focus indicators for keyboard navigation */
 .focus-visible:focus {
-  outline: 2px solid #10b981;
+  outline: 2px solid var(--positive);
   outline-offset: 2px;
 }
 
@@ -674,12 +661,12 @@
 /* Dark mode support (if needed in future) */
 @media (prefers-color-scheme: dark) {
   .dark-mode {
-    background-color: #1f2937;
+    background-color: var(--ink);
     color: #f9fafb;
   }
 
   .dark-mode .bg-white {
-    background-color: #374151;
+    background-color: var(--ink);
   }
 
   .dark-mode .text-gray-800 {
@@ -687,7 +674,7 @@
   }
 
   .dark-mode .text-gray-600 {
-    color: #6b7280;
+    color: var(--text-3);
   }
 }
 
@@ -726,19 +713,19 @@
   left: 0;
   height: 20px;
   width: 20px;
-  background-color: #f3f4f6;
-  border: 2px solid #d1d5db;
+  background-color: var(--raised);
+  border: 2px solid var(--line-strong);
   border-radius: 4px;
-  transition: all 0.3s ease;
+  transition: var(--transition-all);
 }
 
 .custom-checkbox:hover .checkmark {
-  background-color: #e5e7eb;
+  background-color: var(--sunken);
 }
 
 .custom-checkbox input:checked ~ .checkmark {
-  background-color: #10b981;
-  border-color: #10b981;
+  background-color: var(--positive);
+  border-color: var(--positive);
 }
 
 .custom-checkbox .checkmark:after {
@@ -749,7 +736,7 @@
   top: 2px;
   width: 6px;
   height: 10px;
-  border: solid white;
+  border: solid var(--line);
   border-width: 0 2px 2px 0;
   transform: rotate(45deg);
 }
@@ -761,29 +748,29 @@
 /* Additional styles for new form elements */
 .form-textarea {
   padding: 0.75rem;
-  border: 1px solid #d1d5db;
+  border: 1px solid var(--line-strong);
   border-radius: 6px;
   font-size: 0.875rem;
-  transition: all 0.2s ease;
-  background: white;
+  transition: var(--transition-all);
+  background: var(--surface);
   resize: vertical;
   min-height: 80px;
-  font-family: inherit;
+  font-family: var(--font-ui);
 }
 
 .form-textarea:focus {
   outline: none;
-  border-color: #667eea;
-  box-shadow: 0 0 0 2px rgba(102, 126, 234, 0.1);
+  border-color: var(--accent);
+  box-shadow: var(--shadow-1);
 }
 
 .form-textarea::placeholder {
-  color: #6b7280;
+  color: var(--text-3);
 }
 
 .form-input.readonly {
-  background: #f9fafb;
-  color: #6b7280;
+  background: var(--raised);
+  color: var(--text-3);
   cursor: not-allowed;
 }
 
@@ -797,7 +784,7 @@
 .budget-symbol {
   position: absolute;
   left: 0.75rem;
-  color: #6b7280;
+  color: var(--text-3);
   font-weight: 500;
   font-size: 0.875rem;
   z-index: 1;
@@ -820,7 +807,7 @@
   align-items: center;
   gap: 0.25rem;
   padding: 0.25rem 0.5rem;
-  background: #667eea;
+  background: var(--accent);
   color: white;
   border-radius: 12px;
   font-size: 0.75rem;
@@ -865,17 +852,17 @@
 .modern-checkbox {
   width: 16px;
   height: 16px;
-  border: 1px solid #d1d5db;
+  border: 1px solid var(--line-strong);
   border-radius: 3px;
-  background: white;
+  background: var(--surface);
   cursor: pointer;
   position: relative;
-  transition: all 0.2s ease;
+  transition: var(--transition-all);
 }
 
 .modern-checkbox:checked {
-  background: #667eea;
-  border-color: #667eea;
+  background: var(--accent);
+  border-color: var(--accent);
 }
 
 .modern-checkbox:checked::after {
@@ -886,33 +873,33 @@
   transform: translate(-50%, -50%);
   color: white;
   font-size: 10px;
-  font-weight: bold;
+  font-weight: 600;
 }
 
 .checkbox-label {
   font-size: 0.75rem;
   font-weight: 500;
-  color: #374151;
+  color: var(--text);
   cursor: pointer;
   margin: 0;
 }
 
 /* Item Remove Button */
 .item-remove-btn {
-  background: #fee2e2;
+  background: var(--accent-soft);
   border: none;
-  color: #dc2626;
+  color: var(--accent-ink);
   padding: 0.25rem;
   border-radius: 4px;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: var(--transition-all);
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
 .item-remove-btn:hover {
-  background: #fecaca;
+  background: var(--accent-soft);
 }
 
 .item-remove-btn svg {
@@ -922,8 +909,8 @@
 
 /* Submit Card */
 .submit-card {
-  background: #f8fafc;
-  border: 1px solid #e5e7eb;
+  background: var(--raised);
+  border: 1px solid var(--line);
 }
 
 .submit-content {
@@ -937,12 +924,12 @@
 .submit-info h2 {
   font-size: 1rem;
   font-weight: 600;
-  color: #1f2937;
+  color: var(--text);
   margin: 0 0 0.25rem 0;
 }
 
 .submit-info p {
-  color: #6b7280;
+  color: var(--text-3);
   margin: 0;
   font-size: 0.75rem;
 }
@@ -955,8 +942,8 @@
 
 /* Error Message */
 .error-message {
-  background: #fef2f2;
-  border: 1px solid #fecaca;
+  background: var(--raised);
+  border: 1px solid var(--line-strong);
   border-radius: 8px;
   padding: 1rem;
   margin-top: 1rem;
@@ -968,7 +955,7 @@
 .error-icon {
   width: 1.5rem;
   height: 1.5rem;
-  background: #fee2e2;
+  background: var(--raised);
   border-radius: 4px;
   display: flex;
   align-items: center;
@@ -979,18 +966,18 @@
 .error-icon svg {
   width: 0.875rem;
   height: 0.875rem;
-  color: #dc2626;
+  color: var(--text);
 }
 
 .error-content h3 {
   font-size: 0.875rem;
   font-weight: 600;
-  color: #dc2626;
+  color: var(--text);
   margin: 0 0 0.125rem 0;
 }
 
 .error-content p {
-  color: #991b1b;
+  color: var(--text);
   margin: 0;
   font-size: 0.75rem;
 }
@@ -1057,7 +1044,7 @@
 .budget-symbol {
   position: absolute;
   left: 0.75rem;
-  color: #059669;
+  color: var(--positive);
   font-weight: 600;
   font-size: 0.875rem;
   z-index: 1;
@@ -1068,10 +1055,10 @@
 }
 
 .readonly {
-  background: #f0fdf4 !important;
-  color: #166534 !important;
+  background: var(--raised) !important;
+  color: var(--positive) !important;
   cursor: not-allowed !important;
-  border-color: #bbf7d0 !important;
+  border-color: var(--positive) !important;
 }
 
 .loading-spinner {

@@ -79,7 +79,7 @@ import { User } from '../../../models/common.model';
         left: 0;
         right: 0;
         bottom: 0;
-        background: white;
+        background: var(--surface);
         z-index: 1000;
         display: flex;
         flex-direction: column;
@@ -90,14 +90,14 @@ import { User } from '../../../models/common.model';
         justify-content: space-between;
         align-items: center;
         padding: 20px;
-        border-bottom: 1px solid #e9ecef;
+        border-bottom: 1px solid var(--line);
       }
 
       .search-header h3 {
         margin: 0;
         font-size: 18px;
         font-weight: 600;
-        color: #212529;
+        color: var(--text);
       }
 
       .close-btn {
@@ -105,7 +105,7 @@ import { User } from '../../../models/common.model';
         border: none;
         font-size: 24px;
         cursor: pointer;
-        color: #6c757d;
+        color: var(--text-3);
         padding: 0;
         width: 30px;
         height: 30px;
@@ -115,18 +115,18 @@ import { User } from '../../../models/common.model';
       }
 
       .close-btn:hover {
-        color: #212529;
+        color: var(--text);
       }
 
       .search-input-container {
         padding: 15px 20px;
-        border-bottom: 1px solid #e9ecef;
+        border-bottom: 1px solid var(--line);
       }
 
       .search-input {
         width: 100%;
         padding: 12px 15px;
-        border: 1px solid #e9ecef;
+        border: 1px solid var(--line);
         border-radius: 25px;
         font-size: 14px;
         outline: none;
@@ -134,7 +134,7 @@ import { User } from '../../../models/common.model';
       }
 
       .search-input:focus {
-        border-color: #007bff;
+        border-color: var(--accent);
       }
 
       .search-results {
@@ -148,15 +148,15 @@ import { User } from '../../../models/common.model';
         align-items: center;
         justify-content: center;
         padding: 40px;
-        color: #6c757d;
+        color: var(--text-3);
         gap: 10px;
       }
 
       .spinner {
         width: 20px;
         height: 20px;
-        border: 2px solid #f3f3f3;
-        border-top: 2px solid #007bff;
+        border: 2px solid var(--line);
+        border-top: 2px solid var(--accent);
         border-radius: 50%;
         animation: spin 1s linear infinite;
       }
@@ -174,7 +174,7 @@ import { User } from '../../../models/common.model';
       .start-search {
         text-align: center;
         padding: 40px 20px;
-        color: #6c757d;
+        color: var(--text-3);
       }
 
       .user-list {
@@ -186,12 +186,12 @@ import { User } from '../../../models/common.model';
         align-items: center;
         padding: 15px 0;
         cursor: pointer;
-        border-bottom: 1px solid #f8f9fa;
+        border-bottom: 1px solid var(--line);
         transition: background-color 0.2s;
       }
 
       .user-item:hover {
-        background: #f8f9fa;
+        background: var(--raised);
       }
 
       .user-avatar {
@@ -203,8 +203,8 @@ import { User } from '../../../models/common.model';
         width: 50px;
         height: 50px;
         border-radius: 50%;
-        background: #007bff;
-        color: white;
+        background: var(--raised);
+        color: var(--text);
         display: flex;
         align-items: center;
         justify-content: center;
@@ -219,12 +219,12 @@ import { User } from '../../../models/common.model';
         width: 12px;
         height: 12px;
         border-radius: 50%;
-        background: #dc3545;
-        border: 2px solid white;
+        background: var(--accent);
+        border: 2px solid var(--line);
       }
 
       .online-indicator.online {
-        background: #28a745;
+        background: var(--positive);
       }
 
       .user-info {
@@ -234,13 +234,13 @@ import { User } from '../../../models/common.model';
       .user-name {
         font-size: 16px;
         font-weight: 600;
-        color: #212529;
+        color: var(--text);
         margin-bottom: 2px;
       }
 
       .user-username {
         font-size: 14px;
-        color: #6c757d;
+        color: var(--text-3);
       }
 
       .user-actions {
@@ -248,7 +248,7 @@ import { User } from '../../../models/common.model';
       }
 
       .chat-btn {
-        background: #007bff;
+        background: var(--accent);
         border: none;
         border-radius: 50%;
         width: 36px;
@@ -262,7 +262,7 @@ import { User } from '../../../models/common.model';
       }
 
       .chat-btn:hover {
-        background: #0056b3;
+        background: var(--accent);
       }
 
       @media (max-width: 768px) {

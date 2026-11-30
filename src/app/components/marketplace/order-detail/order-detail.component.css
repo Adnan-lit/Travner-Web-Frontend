@@ -7,7 +7,7 @@
 .page-title {
   font-size: 2rem;
   margin-bottom: 20px;
-  color: #333;
+  color: var(--text);
 }
 
 .loading-state,
@@ -19,8 +19,8 @@
 .spinner {
   width: 50px;
   height: 50px;
-  border: 5px solid #f3f3f3;
-  border-top: 5px solid #007bff;
+  border: 5px solid var(--line);
+  border-top: 5px solid var(--accent);
   border-radius: 50%;
   animation: spin 1s linear infinite;
   margin: 0 auto 20px;
@@ -37,7 +37,7 @@
 }
 
 .error-message {
-  color: #dc3545;
+  color: var(--text);
   font-size: 1.2rem;
   margin-bottom: 20px;
 }
@@ -48,17 +48,17 @@
   align-items: center;
   margin-bottom: 30px;
   padding-bottom: 20px;
-  border-bottom: 1px solid #e0e0e0;
+  border-bottom: 1px solid var(--line-strong);
 }
 
 .order-info h2 {
   margin: 0 0 10px 0;
-  color: #333;
+  color: var(--text);
 }
 
 .order-date {
   margin: 0;
-  color: #666;
+  color: var(--text-2);
   font-size: 1rem;
 }
 
@@ -70,23 +70,23 @@
 }
 
 .order-status.status-placed {
-  background-color: #d1ecf1;
-  color: #0c5460;
+  background-color: var(--raised);
+  color: var(--text);
 }
 
 .order-status.status-paid {
-  background-color: #d4edda;
-  color: #155724;
+  background-color: var(--positive-soft);
+  color: var(--positive);
 }
 
 .order-status.status-fulfilled {
-  background-color: #cce5ff;
-  color: #004085;
+  background-color: var(--raised);
+  color: var(--text);
 }
 
 .order-status.status-canceled {
-  background-color: #f8d7da;
-  color: #721c24;
+  background-color: var(--raised);
+  color: var(--text);
 }
 
 .order-content {
@@ -96,8 +96,8 @@
 }
 
 .order-section {
-  background-color: #fff;
-  border: 1px solid #e0e0e0;
+  background-color: var(--surface);
+  border: 1px solid var(--line-strong);
   border-radius: 8px;
   padding: 20px;
 }
@@ -105,9 +105,9 @@
 .order-section h3 {
   margin-top: 0;
   margin-bottom: 20px;
-  color: #333;
+  color: var(--text);
   padding-bottom: 10px;
-  border-bottom: 1px solid #e0e0e0;
+  border-bottom: 1px solid var(--line-strong);
 }
 
 .order-items {
@@ -120,7 +120,7 @@
   display: flex;
   justify-content: space-between;
   padding: 15px 0;
-  border-bottom: 1px solid #f0f0f0;
+  border-bottom: 1px solid var(--line);
 }
 
 .order-item:last-child {
@@ -129,22 +129,22 @@
 
 .item-details h4 {
   margin: 0 0 5px 0;
-  color: #333;
+  color: var(--text);
 }
 
 .item-details p {
   margin: 0;
-  color: #666;
+  color: var(--text-2);
 }
 
 .item-total {
   font-weight: 500;
-  color: #007bff;
+  color: var(--text);
   align-self: center;
 }
 
 .order-summary {
-  border-top: 1px solid #e0e0e0;
+  border-top: 1px solid var(--line-strong);
   padding-top: 15px;
 }
 
@@ -156,14 +156,14 @@
 
 .total-row {
   font-size: 1.2rem;
-  font-weight: bold;
+  font-weight: 600;
   margin-top: 10px;
   padding-top: 10px;
-  border-top: 1px solid #e0e0e0;
+  border-top: 1px solid var(--line-strong);
 }
 
 .total {
-  color: #007bff;
+  color: var(--text);
 }
 
 .shipping-info p {
@@ -183,27 +183,27 @@
   font-size: 1rem;
   font-weight: 500;
   cursor: pointer;
-  transition: all 0.2s;
+  transition: var(--transition-all);
   text-align: center;
 }
 
 .btn-secondary {
-  background-color: #6c757d;
+  background-color: var(--text-3);
   color: white;
 }
 
 .btn-secondary:hover:not(:disabled) {
-  background-color: #545b62;
+  background-color: var(--text-3);
 }
 
 .btn-outline {
   background-color: transparent;
-  border: 1px solid #dc3545;
-  color: #dc3545;
+  border: 1px solid var(--accent);
+  color: var(--accent-ink);
 }
 
 .btn-outline:hover:not(:disabled) {
-  background-color: #dc3545;
+  background-color: var(--accent);
   color: white;
 }
 

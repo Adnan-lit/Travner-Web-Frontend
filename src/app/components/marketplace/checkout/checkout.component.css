@@ -7,7 +7,7 @@
 .page-title {
   font-size: 2rem;
   margin-bottom: 20px;
-  color: #333;
+  color: var(--text);
 }
 
 .loading-state,
@@ -19,8 +19,8 @@
 .spinner {
   width: 50px;
   height: 50px;
-  border: 5px solid #f3f3f3;
-  border-top: 5px solid #007bff;
+  border: 5px solid var(--line);
+  border-top: 5px solid var(--accent);
   border-radius: 50%;
   animation: spin 1s linear infinite;
   margin: 0 auto 20px;
@@ -37,7 +37,7 @@
 }
 
 .error-message {
-  color: #dc3545;
+  color: var(--text);
   font-size: 1.2rem;
   margin-bottom: 20px;
 }
@@ -54,8 +54,8 @@
 }
 
 .form-section {
-  background-color: #fff;
-  border: 1px solid #e0e0e0;
+  background-color: var(--surface);
+  border: 1px solid var(--line-strong);
   border-radius: 8px;
   padding: 20px;
   margin-bottom: 20px;
@@ -64,9 +64,9 @@
 .form-section h2 {
   margin-top: 0;
   margin-bottom: 20px;
-  color: #333;
+  color: var(--text);
   padding-bottom: 10px;
-  border-bottom: 1px solid #e0e0e0;
+  border-bottom: 1px solid var(--line-strong);
 }
 
 .form-row {
@@ -85,13 +85,13 @@
   display: block;
   margin-bottom: 5px;
   font-weight: 500;
-  color: #333;
+  color: var(--text);
 }
 
 .form-control {
   width: 100%;
   padding: 10px;
-  border: 1px solid #ddd;
+  border: 1px solid var(--line-strong);
   border-radius: 4px;
   font-size: 1rem;
   transition: border-color 0.2s;
@@ -99,16 +99,16 @@
 
 .form-control:focus {
   outline: none;
-  border-color: #007bff;
-  box-shadow: 0 0 0 2px rgba(0, 123, 255, 0.25);
+  border-color: var(--accent);
+  box-shadow: var(--shadow-1);
 }
 
 .form-control.error {
-  border-color: #dc3545;
+  border-color: var(--line-strong);
 }
 
 .error-message {
-  color: #dc3545;
+  color: var(--text);
   font-size: 0.875rem;
   margin-top: 5px;
 }
@@ -121,7 +121,7 @@
   display: flex;
   justify-content: space-between;
   padding: 15px 0;
-  border-bottom: 1px solid #e0e0e0;
+  border-bottom: 1px solid var(--line-strong);
 }
 
 .order-item:last-child {
@@ -131,22 +131,22 @@
 .item-details h3 {
   margin: 0 0 5px 0;
   font-size: 1rem;
-  color: #333;
+  color: var(--text);
 }
 
 .item-details p {
   margin: 0;
-  color: #666;
+  color: var(--text-2);
   font-size: 0.9rem;
 }
 
 .item-total {
   font-weight: 500;
-  color: #007bff;
+  color: var(--text);
 }
 
 .order-summary {
-  border-top: 1px solid #e0e0e0;
+  border-top: 1px solid var(--line-strong);
   padding-top: 15px;
 }
 
@@ -158,14 +158,14 @@
 
 .total-row {
   font-size: 1.2rem;
-  font-weight: bold;
+  font-weight: 600;
   margin-top: 10px;
   padding-top: 10px;
-  border-top: 1px solid #e0e0e0;
+  border-top: 1px solid var(--line-strong);
 }
 
 .total {
-  color: #007bff;
+  color: var(--text);
 }
 
 .form-actions {
@@ -183,28 +183,28 @@
   font-size: 1rem;
   font-weight: 500;
   cursor: pointer;
-  transition: all 0.2s;
+  transition: var(--transition-all);
   text-align: center;
   flex: 1;
   min-width: 120px;
 }
 
 .btn-primary {
-  background-color: #007bff;
+  background-color: var(--accent);
   color: white;
 }
 
 .btn-primary:hover:not(:disabled) {
-  background-color: #0056b3;
+  background-color: var(--accent);
 }
 
 .btn-secondary {
-  background-color: #6c757d;
+  background-color: var(--text-3);
   color: white;
 }
 
 .btn-secondary:hover:not(:disabled) {
-  background-color: #545b62;
+  background-color: var(--text-3);
 }
 
 .btn:disabled {

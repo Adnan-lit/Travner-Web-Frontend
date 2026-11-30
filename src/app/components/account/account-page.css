@@ -18,7 +18,7 @@
 }
 
 .account-card .lead {
-  color: #64748b;
+  color: var(--text-3);
   margin: 0 0 24px;
   line-height: 1.5;
 }
@@ -35,7 +35,7 @@
 }
 
 .account-links a {
-  color: #e74c3c;
+  color: var(--accent-ink);
   text-decoration: none;
   font-weight: 600;
 }

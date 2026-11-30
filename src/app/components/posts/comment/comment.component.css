@@ -1,15 +1,15 @@
 .comment {
-  background-color: white;
+  background-color: var(--surface);
   border-radius: 8px;
   padding: 15px;
   margin-bottom: 15px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  box-shadow: var(--shadow-1);
 }
 
 .comment.reply {
   margin-left: 40px;
   margin-top: 10px;
-  border-left: 3px solid #e1e1e1;
+  border-left: 3px solid var(--line-strong);
 }
 
 .comment-header {
@@ -49,7 +49,7 @@
 
 .comment-date {
   font-size: 12px;
-  color: #777;
+  color: var(--text-3);
 }
 
 .comment-actions {
@@ -62,7 +62,7 @@
   border: none;
   padding: 0;
   font-size: 12px;
-  color: #666;
+  color: var(--text-2);
   cursor: pointer;
   margin-left: 10px;
 }
@@ -84,11 +84,11 @@
 
 .form-control {
   width: 100%;
-  border: 1px solid #ccc;
+  border: 1px solid var(--line-strong);
   border-radius: 4px;
   padding: 8px;
   font-size: 14px;
-  font-family: inherit;
+  font-family: var(--font-ui);
   resize: vertical;
 }
 
@@ -109,8 +109,8 @@
 }
 
 .cancel-btn {
-  background-color: #f1f1f1;
-  color: #333;
+  background-color: var(--raised);
+  color: var(--text);
   margin-right: 10px;
 }
 
@@ -146,7 +146,7 @@
 }
 
 .vote-btn.active {
-  background-color: #f1f1f1;
+  background-color: var(--raised);
 }
 
 .vote-btn.upvote.active {
@@ -173,7 +173,7 @@
 .reply-form-container {
   margin-top: 15px;
   padding-top: 10px;
-  border-top: 1px solid #eee;
+  border-top: 1px solid var(--line);
 }
 
 .replies {

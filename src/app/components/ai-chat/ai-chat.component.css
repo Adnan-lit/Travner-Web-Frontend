@@ -3,13 +3,13 @@
   display: flex;
   flex-direction: column;
   height: 100vh;
-  background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+  background: var(--raised);
   font-family: var(--font-primary);
 }
 
 /* Chat Header */
 .chat-header {
-  background: white;
+  background: var(--surface);
   border-bottom: 1px solid var(--neutral-200);
   padding: var(--space-4) var(--space-6);
   display: flex;
@@ -27,12 +27,12 @@
 .ai-avatar {
   width: 48px;
   height: 48px;
-  background: var(--gradient-primary);
+  background: var(--raised);
   border-radius: var(--radius-full);
   display: flex;
   align-items: center;
   justify-content: center;
-  color: white;
+  color: var(--text);
   box-shadow: var(--shadow-md);
 }
 
@@ -59,7 +59,7 @@
   padding: var(--space-2) var(--space-3);
   border: 1px solid var(--neutral-300);
   border-radius: var(--radius-lg);
-  background: white;
+  background: var(--surface);
   font-size: var(--text-sm);
   color: var(--neutral-700);
   cursor: pointer;
@@ -69,7 +69,7 @@
 .model-selector:focus {
   outline: none;
   border-color: var(--primary-500);
-  box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.1);
+  box-shadow: var(--shadow-1);
 }
 
 .new-chat-btn {
@@ -88,14 +88,13 @@
 }
 
 .new-chat-btn:hover {
-  transform: translateY(-1px);
   box-shadow: var(--shadow-md);
 }
 
 /* Quick Actions */
 .quick-actions {
   padding: var(--space-4) var(--space-6);
-  background: white;
+  background: var(--surface);
   border-bottom: 1px solid var(--neutral-200);
   display: flex;
   gap: var(--space-3);
@@ -128,7 +127,6 @@
   background: var(--primary-50);
   border-color: var(--primary-300);
   color: var(--primary-700);
-  transform: translateY(-1px);
 }
 
 /* Messages Container */
@@ -156,19 +154,19 @@
 .welcome-icon {
   width: 80px;
   height: 80px;
-  background: var(--gradient-primary);
+  background: var(--raised);
   border-radius: var(--radius-full);
   display: flex;
   align-items: center;
   justify-content: center;
-  color: white;
+  color: var(--text);
   margin: 0 auto var(--space-6);
   box-shadow: var(--shadow-lg);
 }
 
 .welcome-content h3 {
   font-size: var(--text-2xl);
-  font-weight: 700;
+  font-weight: 600;
   color: var(--neutral-800);
   margin-bottom: var(--space-4);
 }
@@ -210,18 +208,18 @@
 .message-avatar {
   width: 32px;
   height: 32px;
-  background: var(--gradient-primary);
+  background: var(--raised);
   border-radius: var(--radius-full);
   display: flex;
   align-items: center;
   justify-content: center;
-  color: white;
+  color: var(--text);
   flex-shrink: 0;
   box-shadow: var(--shadow-sm);
 }
 
 .user-message .message-avatar {
-  background: var(--gradient-secondary);
+  background: var(--raised);
 }
 
 .message-content {
@@ -230,7 +228,7 @@
 }
 
 .message-text {
-  background: white;
+  background: var(--surface);
   padding: var(--space-3) var(--space-4);
   border-radius: var(--radius-xl);
   box-shadow: var(--shadow-sm);
@@ -241,12 +239,12 @@
 }
 
 .user-message .message-text {
-  background: var(--gradient-primary);
-  color: white;
+  background: var(--raised);
+  color: var(--text);
 }
 
 .ai-message .message-text {
-  background: white;
+  background: var(--surface);
   border: 1px solid var(--neutral-200);
 }
 
@@ -304,7 +302,7 @@
 
 /* Input Container */
 .input-container {
-  background: white;
+  background: var(--surface);
   border-top: 1px solid var(--neutral-200);
   padding: var(--space-4) var(--space-6);
 }
@@ -322,7 +320,7 @@
 
 .input-wrapper:focus-within {
   border-color: var(--primary-500);
-  box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.1);
+  box-shadow: var(--shadow-1);
 }
 
 .message-input {
@@ -359,7 +357,6 @@
 }
 
 .send-button:hover:not(:disabled) {
-  transform: translateY(-1px);
   box-shadow: var(--shadow-md);
 }
 
@@ -372,7 +369,7 @@
   width: 16px;
   height: 16px;
   border: 2px solid rgba(255, 255, 255, 0.3);
-  border-top: 2px solid white;
+  border-top: 2px solid var(--line);
   border-radius: 50%;
   animation: spin 1s linear infinite;
 }

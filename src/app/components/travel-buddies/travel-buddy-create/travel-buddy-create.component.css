@@ -10,7 +10,7 @@
 
 .back-link,
 .cancel-link {
-  color: #2e7d32;
+  color: var(--positive);
   text-decoration: none;
 }
 
@@ -26,12 +26,12 @@ h1 {
 
 .intro {
   margin: 0 0 1.25rem;
-  color: #555;
+  color: var(--text-2);
 }
 
 .card {
-  background: #fff;
-  border: 1px solid #dcdcdc;
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
   border-radius: 8px;
   padding: 1.25rem;
 }
@@ -57,20 +57,20 @@ label {
 input,
 select {
   padding: 0.55rem 0.65rem;
-  border: 1px solid #bbb;
+  border: 1px solid var(--line-strong);
   border-radius: 4px;
   font: inherit;
 }
 
 .hint {
   margin: 0.3rem 0 0;
-  color: #666;
+  color: var(--text-2);
   font-size: 0.85rem;
 }
 
 .field-error {
   margin: 0.3rem 0 0;
-  color: #b71c1c;
+  color: var(--text);
   font-size: 0.85rem;
 }
 
@@ -81,9 +81,9 @@ select {
 }
 
 .alert-error {
-  background: #ffebee;
-  border: 1px solid #ffcdd2;
-  color: #b71c1c;
+  background: var(--raised);
+  border: 1px solid var(--line-strong);
+  color: var(--text);
 }
 
 .actions {
@@ -97,7 +97,7 @@ button {
   padding: 0.6rem 1.1rem;
   border: 0;
   border-radius: 4px;
-  background: #2e7d32;
+  background: var(--positive);
   color: #fff;
   font: inherit;
   cursor: pointer;

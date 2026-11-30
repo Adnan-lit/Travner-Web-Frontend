@@ -79,29 +79,28 @@ import { ChangeDetectionStrategy, Component, Input, Output, EventEmitter, OnInit
         left: 0;
         right: 0;
         bottom: 0;
-        background: rgba(0, 0, 0, 0.9);
+        background: rgba(31, 27, 22, 0.9);
         display: flex;
         align-items: center;
         justify-content: center;
         z-index: 10000;
-        backdrop-filter: blur(10px);
       }
 
       .media-viewer-container {
         position: relative;
         max-width: 90vw;
         max-height: 90vh;
-        background: white;
+        background: var(--surface);
         border-radius: 12px;
         overflow: hidden;
-        box-shadow: 0 25px 50px rgba(0, 0, 0, 0.3);
+        box-shadow: var(--shadow-3);
       }
 
       .close-btn {
         position: absolute;
         top: 16px;
         right: 16px;
-        background: rgba(0, 0, 0, 0.7);
+        background: rgba(31, 27, 22, 0.7);
         color: white;
         border: none;
         border-radius: 50%;
@@ -112,19 +111,18 @@ import { ChangeDetectionStrategy, Component, Input, Output, EventEmitter, OnInit
         justify-content: center;
         cursor: pointer;
         z-index: 10001;
-        transition: all 0.3s ease;
+        transition: var(--transition-all);
       }
 
       .close-btn:hover {
-        background: rgba(0, 0, 0, 0.9);
-        transform: scale(1.1);
+        background: rgba(31, 27, 22, 0.9);
       }
 
       .nav-btn {
         position: absolute;
         top: 50%;
         transform: translateY(-50%);
-        background: rgba(0, 0, 0, 0.7);
+        background: rgba(31, 27, 22, 0.7);
         color: white;
         border: none;
         border-radius: 50%;
@@ -135,7 +133,7 @@ import { ChangeDetectionStrategy, Component, Input, Output, EventEmitter, OnInit
         justify-content: center;
         cursor: pointer;
         z-index: 10001;
-        transition: all 0.3s ease;
+        transition: var(--transition-all);
       }
 
       .prev-btn {
@@ -147,8 +145,7 @@ import { ChangeDetectionStrategy, Component, Input, Output, EventEmitter, OnInit
       }
 
       .nav-btn:hover {
-        background: rgba(0, 0, 0, 0.9);
-        transform: translateY(-50%) scale(1.1);
+        background: rgba(31, 27, 22, 0.9);
       }
 
       .media-content {
@@ -169,29 +166,29 @@ import { ChangeDetectionStrategy, Component, Input, Output, EventEmitter, OnInit
 
       .media-info {
         padding: 16px 20px;
-        background: white;
-        border-top: 1px solid #e0e0e0;
+        background: var(--surface);
+        border-top: 1px solid var(--line-strong);
       }
 
       .media-title {
         margin: 0 0 8px 0;
         font-size: 18px;
         font-weight: 600;
-        color: #333;
+        color: var(--text);
       }
 
       .media-counter {
         margin: 0;
         font-size: 14px;
-        color: #666;
+        color: var(--text-2);
       }
 
       .thumbnail-nav {
         display: flex;
         gap: 8px;
         padding: 16px 20px;
-        background: #f8f9fa;
-        border-top: 1px solid #e0e0e0;
+        background: var(--raised);
+        border-top: 1px solid var(--line-strong);
         overflow-x: auto;
       }
 
@@ -203,11 +200,11 @@ import { ChangeDetectionStrategy, Component, Input, Output, EventEmitter, OnInit
         overflow: hidden;
         cursor: pointer;
         border: 2px solid transparent;
-        transition: all 0.3s ease;
+        transition: var(--transition-all);
       }
 
       .thumbnail-item.active {
-        border-color: #007bff;
+        border-color: var(--accent);
       }
 
       .thumbnail-item img {
@@ -217,7 +214,6 @@ import { ChangeDetectionStrategy, Component, Input, Output, EventEmitter, OnInit
       }
 
       .thumbnail-item:hover {
-        transform: scale(1.05);
       }
 
       @media (max-width: 768px) {

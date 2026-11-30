@@ -14,15 +14,15 @@
   gap: 5px;
   padding: 8px 12px;
   background: none;
-  border: 1px solid #ddd;
+  border: 1px solid var(--line-strong);
   border-radius: 4px;
   cursor: pointer;
   font-size: 14px;
-  transition: all 0.2s;
+  transition: var(--transition-all);
 }
 
 .back-button:hover {
-  background-color: #f5f5f5;
+  background-color: var(--raised);
 }
 
 .loading-state {
@@ -34,8 +34,8 @@
 }
 
 .loader {
-  border: 4px solid #f3f3f3;
-  border-top: 4px solid #4caf50;
+  border: 4px solid var(--line);
+  border-top: 4px solid var(--positive);
   border-radius: 50%;
   width: 40px;
   height: 40px;
@@ -55,12 +55,12 @@
 .error-state {
   text-align: center;
   padding: 30px;
-  color: #f44336;
+  color: var(--text);
 }
 
 .retry-button {
   padding: 8px 15px;
-  background-color: #f44336;
+  background-color: var(--accent);
   color: white;
   border: none;
   border-radius: 4px;
@@ -69,21 +69,21 @@
 }
 
 .post-content {
-  background-color: white;
+  background-color: var(--surface);
   border-radius: 8px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  box-shadow: var(--shadow-1);
   overflow: hidden;
 }
 
 .post-header {
   padding: 20px;
-  border-bottom: 1px solid #eee;
+  border-bottom: 1px solid var(--line);
 }
 
 .post-title {
   margin: 0 0 15px 0;
   font-size: 28px;
-  color: #333;
+  color: var(--text);
 }
 
 .post-meta {
@@ -103,12 +103,12 @@
   width: 50px;
   height: 50px;
   border-radius: 50%;
-  background-color: #4caf50;
+  background-color: var(--positive);
   color: white;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-weight: bold;
+  font-weight: 600;
   font-size: 18px;
 }
 
@@ -116,23 +116,23 @@
   width: 30px;
   height: 30px;
   border-radius: 50%;
-  background-color: #4caf50;
+  background-color: var(--positive);
   color: white;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-weight: bold;
+  font-weight: 600;
   font-size: 12px;
 }
 
 .author-name {
-  font-weight: bold;
-  color: #333;
+  font-weight: 600;
+  color: var(--text);
 }
 
 .post-date {
   font-size: 12px;
-  color: #888;
+  color: var(--text-3);
 }
 
 .post-actions {
@@ -150,12 +150,12 @@
 }
 
 .edit-btn {
-  background-color: #2196f3;
+  background-color: var(--accent);
   color: white;
 }
 
 .delete-btn {
-  background-color: #f44336;
+  background-color: var(--accent);
   color: white;
 }
 
@@ -163,7 +163,7 @@
   display: flex;
   align-items: center;
   gap: 5px;
-  color: #666;
+  color: var(--text-2);
   font-size: 14px;
 }
 
@@ -173,7 +173,7 @@
 
 .post-text {
   margin-bottom: 20px;
-  color: #333;
+  color: var(--text);
   line-height: 1.6;
   font-size: 16px;
 }
@@ -216,8 +216,8 @@
 
 .tag {
   padding: 4px 10px;
-  background-color: #e1f5fe;
-  color: #0288d1;
+  background-color: var(--accent-soft);
+  color: var(--accent-ink);
   border-radius: 16px;
   font-size: 12px;
 }
@@ -234,7 +234,7 @@
   gap: 5px;
   background: none;
   border: none;
-  color: #666;
+  color: var(--text-2);
   cursor: pointer;
   padding: 5px 10px;
   border-radius: 4px;
@@ -242,12 +242,12 @@
 }
 
 .vote-btn:hover:not(:disabled) {
-  background-color: #f0f0f0;
+  background-color: var(--raised);
 }
 
 .vote-btn.active {
-  color: #4caf50;
-  font-weight: bold;
+  color: var(--positive);
+  font-weight: 600;
 }
 
 .vote-btn:disabled {
@@ -263,7 +263,7 @@
 .comments-title {
   margin: 0 0 20px 0;
   font-size: 20px;
-  color: #333;
+  color: var(--text);
 }
 
 .comment-form-container {
@@ -280,7 +280,7 @@
 .reply-textarea {
   width: 100%;
   padding: 12px;
-  border: 1px solid #ddd;
+  border: 1px solid var(--line-strong);
   border-radius: 4px;
   resize: vertical;
   font-size: 15px;
@@ -289,7 +289,7 @@
 .comment-submit-btn {
   align-self: flex-end;
   padding: 8px 15px;
-  background-color: #4caf50;
+  background-color: var(--positive);
   color: white;
   border: none;
   border-radius: 4px;
@@ -301,15 +301,15 @@
   margin-bottom: 30px;
   text-align: center;
   padding: 15px;
-  background-color: #f8f9fa;
+  background-color: var(--raised);
   border-radius: 4px;
-  color: #666;
+  color: var(--text-2);
 }
 
 .login-to-comment a {
-  color: #4caf50;
+  color: var(--positive);
   text-decoration: none;
-  font-weight: bold;
+  font-weight: 600;
 }
 
 .comments-list {
@@ -324,7 +324,7 @@
 
 .comment {
   padding: 15px;
-  background-color: #f9f9f9;
+  background-color: var(--raised);
   border-radius: 8px;
 }
 
@@ -341,14 +341,14 @@
 }
 
 .comment-author-name {
-  font-weight: bold;
+  font-weight: 600;
   font-size: 14px;
-  color: #333;
+  color: var(--text);
 }
 
 .comment-date {
   font-size: 12px;
-  color: #888;
+  color: var(--text-3);
 }
 
 .comment-actions {
@@ -366,20 +366,20 @@
 }
 
 .btn-edit {
-  background-color: #e3f2fd;
-  color: #2196f3;
+  background-color: var(--accent-soft);
+  color: var(--accent-ink);
 }
 
 .btn-delete {
-  background-color: #ffebee;
-  color: #f44336;
+  background-color: var(--raised);
+  color: var(--accent-ink);
 }
 
 .comment-text {
   margin: 0 0 10px 0;
   line-height: 1.5;
   font-size: 14px;
-  color: #333;
+  color: var(--text);
 }
 
 .comment-footer {
@@ -400,7 +400,7 @@
   gap: 3px;
   background: none;
   border: none;
-  color: #666;
+  color: var(--text-2);
   cursor: pointer;
   padding: 3px 6px;
   border-radius: 4px;
@@ -408,12 +408,12 @@
 }
 
 .vote-btn-small:hover:not(:disabled) {
-  background-color: #f0f0f0;
+  background-color: var(--raised);
 }
 
 .vote-btn-small.active {
-  color: #4caf50;
-  font-weight: bold;
+  color: var(--positive);
+  font-weight: 600;
 }
 
 .vote-btn-small:disabled {
@@ -424,7 +424,7 @@
 .reply-btn {
   background: none;
   border: none;
-  color: #2196f3;
+  color: var(--accent-ink);
   cursor: pointer;
   font-size: 12px;
   padding: 3px 6px;
@@ -437,9 +437,9 @@
 .reply-form-container {
   margin-top: 10px;
   padding: 10px;
-  background-color: #fff;
+  background-color: var(--surface);
   border-radius: 4px;
-  border: 1px solid #eee;
+  border: 1px solid var(--line);
 }
 
 .reply-form {
@@ -456,7 +456,7 @@
 
 .reply-submit-btn {
   padding: 6px 12px;
-  background-color: #4caf50;
+  background-color: var(--positive);
   color: white;
   border: none;
   border-radius: 4px;
@@ -466,8 +466,8 @@
 
 .cancel-btn {
   padding: 6px 12px;
-  background-color: #f1f1f1;
-  color: #333;
+  background-color: var(--raised);
+  color: var(--text);
   border: none;
   border-radius: 4px;
   cursor: pointer;
@@ -477,12 +477,12 @@
 .replies {
   margin-top: 15px;
   padding-left: 20px;
-  border-left: 2px solid #eee;
+  border-left: 2px solid var(--line);
 }
 
 .reply {
   padding: 10px;
-  background-color: #fff;
+  background-color: var(--surface);
   border-radius: 4px;
   margin-bottom: 10px;
 }
@@ -490,14 +490,14 @@
 .no-comments {
   text-align: center;
   padding: 30px;
-  color: #666;
-  background-color: #f8f9fa;
+  color: var(--text-2);
+  background-color: var(--raised);
   border-radius: 8px;
-  border: 1px dashed #ddd;
+  border: 1px dashed var(--line-strong);
 }
 
 .error-message {
-  color: #f44336;
+  color: var(--text);
   font-size: 12px;
   margin-top: 4px;
 }
@@ -512,7 +512,7 @@
 
 .pagination-btn {
   padding: 8px 15px;
-  background-color: #2196f3;
+  background-color: var(--accent);
   color: white;
   border: none;
   border-radius: 4px;
@@ -520,15 +520,15 @@
 }
 
 .pagination-btn:hover:not(:disabled) {
-  background-color: #0b7dda;
+  background-color: var(--accent);
 }
 
 .pagination-btn:disabled {
-  background-color: #cccccc;
+  background-color: var(--text-3);
   cursor: not-allowed;
 }
 
 .page-info {
   font-size: 14px;
-  color: #555;
+  color: var(--text-2);
 }

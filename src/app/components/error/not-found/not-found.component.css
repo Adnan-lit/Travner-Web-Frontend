@@ -3,16 +3,16 @@
   margin: 4rem auto;
   padding: 2rem;
   text-align: center;
-  background: #fff;
-  border: 1px solid #e1e5ea;
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
   border-radius: 10px;
 }
 
 .code {
   margin: 0;
-  color: #2563eb;
+  color: var(--text);
   font-size: 3.5rem;
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1;
 }
 
@@ -22,12 +22,12 @@
 }
 
 .not-found p:not(.code) {
-  color: #5c6773;
+  color: var(--text-2);
   margin: 0 0 1.5rem;
 }
 
 .home-link {
-  background: #2563eb;
+  background: var(--accent);
   border-radius: 6px;
   color: #fff;
   display: inline-block;

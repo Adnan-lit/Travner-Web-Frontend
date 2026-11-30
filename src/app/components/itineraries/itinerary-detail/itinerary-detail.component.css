@@ -1,7 +1,7 @@
 /* Modern Itinerary Detail Container */
 .modern-detail-container {
   min-height: 100vh;
-  background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+  background: var(--raised);
   padding: 2rem;
 }
 
@@ -13,7 +13,7 @@
 /* Hero Section */
 .hero-section {
   position: relative;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: var(--raised);
   border-radius: 24px;
   margin-bottom: 3rem;
   overflow: hidden;
@@ -28,7 +28,7 @@
   left: 0;
   right: 0;
   bottom: 0;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: var(--raised);
 }
 
 .hero-overlay {
@@ -37,7 +37,7 @@
   left: 0;
   right: 0;
   bottom: 0;
-  background: rgba(0, 0, 0, 0.2);
+  background: rgba(31, 27, 22, 0.2);
 }
 
 .hero-content {
@@ -59,29 +59,24 @@
   border-radius: 20px;
   font-size: 0.875rem;
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
 }
 
 .hero-badge.public {
-  background: rgba(34, 197, 94, 0.9);
+  background: rgba(47, 125, 79, 0.9);
   color: white;
 }
 
 .hero-badge.template {
-  background: rgba(59, 130, 246, 0.9);
+  background: rgba(200, 64, 43, 0.9);
   color: white;
 }
 
 .hero-title {
   font-size: 3.5rem;
-  font-weight: 800;
+  font-weight: 600;
   margin: 0 0 1.5rem 0;
   line-height: 1.2;
-  background: linear-gradient(135deg, #ffffff 0%, #f0f9ff 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
+  color: var(--text);
 }
 
 .hero-description {
@@ -126,7 +121,7 @@
   border-radius: 20px;
   font-size: 0.875rem;
   font-weight: 600;
-  backdrop-filter: blur(10px);
+
   border: 1px solid rgba(255, 255, 255, 0.3);
 }
 
@@ -156,9 +151,9 @@
   justify-content: center;
   align-items: center;
   min-height: 400px;
-  background: white;
+  background: var(--surface);
   border-radius: 20px;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+  box-shadow: var(--shadow-2);
   margin: 2rem 0;
 }
 
@@ -170,8 +165,8 @@
 .modern-spinner {
   width: 3rem;
   height: 3rem;
-  border: 4px solid #f3f4f6;
-  border-top: 4px solid #667eea;
+  border: 4px solid var(--line);
+  border-top: 4px solid var(--accent);
   border-radius: 50%;
   animation: spin 1s linear infinite;
   margin: 0 auto 1.5rem;
@@ -187,14 +182,14 @@
 }
 
 .loading-content h3 {
-  color: #374151;
+  color: var(--text);
   font-size: 1.5rem;
   font-weight: 600;
   margin: 0 0 0.5rem 0;
 }
 
 .loading-content p {
-  color: #6b7280;
+  color: var(--text-3);
   font-size: 1rem;
   margin: 0;
 }
@@ -204,10 +199,10 @@
   justify-content: center;
   align-items: center;
   min-height: 400px;
-  background: white;
+  background: var(--surface);
   border-radius: 20px;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
-  border: 2px solid #fecaca;
+  box-shadow: var(--shadow-2);
+  border: 2px solid var(--line-strong);
   margin: 2rem 0;
 }
 
@@ -219,19 +214,19 @@
 .error-icon {
   width: 4rem;
   height: 4rem;
-  color: #ef4444;
+  color: var(--text);
   margin: 0 auto 1.5rem;
 }
 
 .error-content h3 {
-  color: #dc2626;
+  color: var(--text);
   font-size: 1.5rem;
   font-weight: 600;
   margin: 0 0 0.5rem 0;
 }
 
 .error-content p {
-  color: #6b7280;
+  color: var(--text-3);
   font-size: 1rem;
   margin: 0 0 1.5rem 0;
 }
@@ -245,21 +240,20 @@
   font-weight: 600;
   font-size: 0.875rem;
   text-decoration: none;
-  transition: all 0.3s ease;
+  transition: var(--transition-all);
   cursor: pointer;
   border: none;
 }
 
 .modern-btn.secondary {
-  background: white;
-  color: #667eea;
-  border: 2px solid #667eea;
+  background: var(--surface);
+  color: var(--accent-ink);
+  border: 2px solid var(--accent);
 }
 
 .modern-btn.secondary:hover {
-  background: #667eea;
+  background: var(--accent);
   color: white;
-  transform: translateY(-2px);
 }
 
 .btn-icon {
@@ -269,9 +263,9 @@
 
 /* Items Section */
 .items-section {
-  background: white;
+  background: var(--surface);
   border-radius: 20px;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+  box-shadow: var(--shadow-2);
   padding: 3rem;
   margin-bottom: 2rem;
 }
@@ -286,12 +280,12 @@
 .section-icon {
   width: 4rem;
   height: 4rem;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: var(--raised);
   border-radius: 16px;
   display: flex;
   align-items: center;
   justify-content: center;
-  color: white;
+  color: var(--text);
 }
 
 .section-icon svg {
@@ -305,13 +299,13 @@
 
 .section-title {
   font-size: 2rem;
-  font-weight: 700;
-  color: #1f2937;
+  font-weight: 600;
+  color: var(--text);
   margin: 0 0 0.5rem 0;
 }
 
 .section-subtitle {
-  color: #6b7280;
+  color: var(--text-3);
   font-size: 1rem;
   margin: 0;
 }
@@ -322,19 +316,18 @@
 }
 
 .item-card {
-  background: #f8fafc;
-  border: 2px solid #e5e7eb;
+  background: var(--raised);
+  border: 2px solid var(--line);
   border-radius: 16px;
   padding: 2rem;
-  transition: all 0.3s ease;
+  transition: var(--transition-all);
   position: relative;
   overflow: hidden;
 }
 
 .item-card:hover {
-  border-color: #667eea;
-  box-shadow: 0 10px 25px rgba(102, 126, 234, 0.15);
-  transform: translateY(-2px);
+  border-color: var(--line-strong);
+  box-shadow: var(--shadow-1);
 }
 
 .item-card::before {
@@ -344,7 +337,7 @@
   left: 0;
   right: 0;
   bottom: 0;
-  background: linear-gradient(135deg, rgba(102, 126, 234, 0.05) 0%, rgba(118, 75, 162, 0.05) 100%);
+  background: none;
   opacity: 0;
   transition: opacity 0.3s ease;
 }
@@ -365,13 +358,13 @@
 .item-number {
   width: 3rem;
   height: 3rem;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  color: white;
+  background: var(--raised);
+  color: var(--text);
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-weight: 700;
+  font-weight: 600;
   font-size: 1.125rem;
 }
 
@@ -380,43 +373,41 @@
   border-radius: 20px;
   font-size: 0.75rem;
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
 }
 
 .category-activity {
-  background: #dbeafe;
-  color: #1e40af;
+  background: var(--raised);
+  color: var(--text);
 }
 
 .category-accommodation {
-  background: #dcfce7;
-  color: #166534;
+  background: var(--positive-soft);
+  color: var(--positive);
 }
 
 .category-transportation {
-  background: #fef3c7;
-  color: #92400e;
+  background: var(--warning-soft);
+  color: var(--text);
 }
 
 .category-food {
-  background: #fce7f3;
-  color: #be185d;
+  background: var(--raised);
+  color: var(--text);
 }
 
 .category-sightseeing {
-  background: #e0e7ff;
-  color: #3730a3;
+  background: var(--raised);
+  color: var(--text);
 }
 
 .category-shopping {
-  background: #f3e8ff;
-  color: #7c3aed;
+  background: var(--raised);
+  color: var(--text);
 }
 
 .category-other {
-  background: #f1f5f9;
-  color: #475569;
+  background: var(--raised);
+  color: var(--text);
 }
 
 .item-content {
@@ -426,13 +417,13 @@
 
 .item-title {
   font-size: 1.5rem;
-  font-weight: 700;
-  color: #1f2937;
+  font-weight: 600;
+  color: var(--text);
   margin: 0 0 1rem 0;
 }
 
 .item-description {
-  color: #6b7280;
+  color: var(--text-3);
   font-size: 1rem;
   line-height: 1.6;
   margin-bottom: 1.5rem;
@@ -449,7 +440,7 @@
   display: flex;
   align-items: center;
   gap: 0.75rem;
-  color: #6b7280;
+  color: var(--text-3);
   font-size: 0.875rem;
   font-weight: 500;
 }
@@ -457,12 +448,12 @@
 .detail-icon {
   width: 1rem;
   height: 1rem;
-  color: #667eea;
+  color: var(--text);
 }
 
 .item-notes {
-  background: rgba(102, 126, 234, 0.05);
-  border: 1px solid rgba(102, 126, 234, 0.1);
+  background: rgba(200, 64, 43, 0.05);
+  border: 1px solid rgba(200, 64, 43, 0.1);
   border-radius: 12px;
   padding: 1rem;
 }
@@ -477,17 +468,17 @@
 .notes-icon {
   width: 1rem;
   height: 1rem;
-  color: #667eea;
+  color: var(--text);
 }
 
 .notes-label {
   font-weight: 600;
-  color: #374151;
+  color: var(--text);
   font-size: 0.875rem;
 }
 
 .notes-content {
-  color: #6b7280;
+  color: var(--text-3);
   font-size: 0.875rem;
   line-height: 1.5;
   margin: 0;
@@ -496,20 +487,20 @@
 .empty-items {
   text-align: center;
   padding: 4rem 2rem;
-  color: #6b7280;
+  color: var(--text-3);
 }
 
 .empty-icon {
   width: 4rem;
   height: 4rem;
-  color: #d1d5db;
+  color: var(--text-3);
   margin: 0 auto 1.5rem;
 }
 
 .empty-items h3 {
   font-size: 1.25rem;
   font-weight: 600;
-  color: #374151;
+  color: var(--text);
   margin: 0 0 0.5rem 0;
 }
 

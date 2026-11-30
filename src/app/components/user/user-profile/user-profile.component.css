@@ -10,7 +10,7 @@ header h1 {
 
 header p {
   margin: 0 0 1.5rem;
-  color: #5c6773;
+  color: var(--text-2);
 }
 
 .profile-form {
@@ -32,7 +32,7 @@ header p {
 
 .profile-form input,
 .profile-form textarea {
-  border: 1px solid #cbd5e1;
+  border: 1px solid var(--line-strong);
   border-radius: 6px;
   font: inherit;
   padding: 0.6rem;
@@ -40,7 +40,7 @@ header p {
 }
 
 .profile-form small {
-  color: #b91c1c;
+  color: var(--text);
   font-weight: 400;
 }
 
@@ -50,7 +50,7 @@ header p {
 }
 
 .actions button {
-  background: #2563eb;
+  background: var(--accent);
   border: 0;
   border-radius: 6px;
   color: #fff;
@@ -71,13 +71,13 @@ header p {
 }
 
 .message.error {
-  background: #fef2f2;
-  color: #991b1b;
+  background: var(--raised);
+  color: var(--text);
 }
 
 .message.success {
-  background: #ecfdf5;
-  color: #065f46;
+  background: var(--raised);
+  color: var(--positive);
 }
 
 @media (max-width: 600px) {

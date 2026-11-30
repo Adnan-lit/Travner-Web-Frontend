@@ -1,7 +1,7 @@
 /* Admin Dashboard Styles */
 .admin-dashboard {
   min-height: 100vh;
-  background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+  background: var(--raised);
   padding: var(--space-6);
   font-family: var(--font-primary);
 }
@@ -13,14 +13,14 @@
   align-items: center;
   margin-bottom: var(--space-8);
   padding: var(--space-6);
-  background: white;
+  background: var(--surface);
   border-radius: var(--radius-xl);
   box-shadow: var(--shadow-lg);
 }
 
 .dashboard-header h1 {
   font-size: var(--text-3xl);
-  font-weight: 700;
+  font-weight: 600;
   color: var(--neutral-800);
   margin: 0;
 }
@@ -45,7 +45,6 @@
 }
 
 .refresh-btn:hover:not(:disabled) {
-  transform: translateY(-1px);
   box-shadow: var(--shadow-md);
 }
 
@@ -61,7 +60,7 @@
   align-items: center;
   justify-content: center;
   padding: var(--space-12);
-  background: white;
+  background: var(--surface);
   border-radius: var(--radius-xl);
   box-shadow: var(--shadow-lg);
 }
@@ -94,7 +93,7 @@
 }
 
 .stat-card {
-  background: white;
+  background: var(--surface);
   border-radius: var(--radius-xl);
   padding: var(--space-6);
   box-shadow: var(--shadow-lg);
@@ -105,7 +104,6 @@
 }
 
 .stat-card:hover {
-  transform: translateY(-2px);
   box-shadow: var(--shadow-xl);
 }
 
@@ -121,24 +119,24 @@
 }
 
 .stat-icon.users {
-  background: var(--gradient-primary);
+  background: var(--raised);
 }
 
 .stat-icon.content {
-  background: var(--gradient-secondary);
+  background: var(--raised);
 }
 
 .stat-icon.engagement {
-  background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+  background: var(--positive);
 }
 
 .stat-icon.revenue {
-  background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+  background: var(--raised);
 }
 
 .stat-content h3 {
   font-size: var(--text-2xl);
-  font-weight: 700;
+  font-weight: 600;
   color: var(--neutral-800);
   margin: 0 0 var(--space-1) 0;
 }
@@ -174,7 +172,7 @@
 
 /* Health Section */
 .health-section {
-  background: white;
+  background: var(--surface);
   border-radius: var(--radius-xl);
   padding: var(--space-6);
   box-shadow: var(--shadow-lg);
@@ -241,7 +239,7 @@
 
 .memory-fill {
   height: 100%;
-  background: var(--gradient-primary);
+  background: var(--raised);
   transition: width 0.3s ease;
 }
 
@@ -253,7 +251,7 @@
 
 /* User Management */
 .user-management {
-  background: white;
+  background: var(--surface);
   border-radius: var(--radius-xl);
   padding: var(--space-6);
   box-shadow: var(--shadow-lg);
@@ -295,7 +293,7 @@
   border: 1px solid var(--neutral-300);
   border-radius: var(--radius-lg);
   font-size: var(--text-sm);
-  background: white;
+  background: var(--surface);
 }
 
 /* Users Table */
@@ -332,8 +330,8 @@
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  background: var(--gradient-primary);
-  color: white;
+  background: var(--raised);
+  color: var(--text);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -413,7 +411,6 @@
 }
 
 .action-btn:hover:not(:disabled) {
-  transform: translateY(-1px);
   box-shadow: var(--shadow-sm);
 }
 
@@ -424,7 +421,7 @@
 
 /* Quick Actions */
 .quick-actions {
-  background: white;
+  background: var(--surface);
   border-radius: var(--radius-xl);
   padding: var(--space-6);
   box-shadow: var(--shadow-lg);
@@ -451,14 +448,14 @@
   padding: var(--space-6);
   border: 2px solid var(--neutral-200);
   border-radius: var(--radius-xl);
-  background: white;
+  background: var(--surface);
   cursor: pointer;
   transition: var(--transition-all);
 }
 
 .action-card:hover:not(:disabled) {
   border-color: var(--primary-300);
-  transform: translateY(-2px);
+
   box-shadow: var(--shadow-lg);
 }
 

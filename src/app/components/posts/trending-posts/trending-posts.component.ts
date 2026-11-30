@@ -36,19 +36,19 @@ import { PostService } from '../../../services/post.service';
   `,
   styles: `
     .trending {
-      background: #fff;
+      background: var(--surface);
       border-radius: 14px;
-      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+      box-shadow: var(--shadow-1);
       padding: 16px 20px;
       margin-bottom: 24px;
     }
     .trending-title {
       font-size: 1rem;
       margin: 0 0 10px;
-      color: #1e293b;
+      color: var(--text);
     }
     .trending-title i {
-      color: #e74c3c;
+      color: var(--text);
     }
     .trending-list {
       list-style: none;
@@ -69,11 +69,11 @@ import { PostService } from '../../../services/post.service';
     }
     .trending-item:hover,
     .trending-item:focus-visible {
-      background: #fef2f2;
+      background: var(--raised);
     }
     .rank {
-      font-weight: 700;
-      color: #e74c3c;
+      font-weight: 600;
+      color: var(--text);
       min-width: 1.2em;
     }
     .item-text {
@@ -89,7 +89,7 @@ import { PostService } from '../../../services/post.service';
     }
     .item-meta {
       font-size: 0.8rem;
-      color: #64748b;
+      color: var(--text-3);
     }
   `,
 })

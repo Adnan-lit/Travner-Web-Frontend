@@ -12,7 +12,7 @@
   padding: var(--space-8);
   text-align: center;
   cursor: pointer;
-  transition: all 0.3s ease;
+  transition: var(--transition-all);
   background: var(--neutral-50);
   position: relative;
   overflow: hidden;
@@ -21,7 +21,7 @@
 .upload-area:hover {
   border-color: var(--primary-500);
   background: var(--primary-50);
-  transform: translateY(-2px);
+
   box-shadow: var(--shadow-lg);
 }
 
@@ -45,7 +45,6 @@
 .upload-icon {
   color: var(--primary-500);
   margin-bottom: var(--space-4);
-  animation: float 3s ease-in-out infinite;
 }
 
 .upload-area h3 {
@@ -114,7 +113,7 @@
 
 .progress-fill {
   height: 100%;
-  background: linear-gradient(90deg, var(--success-500), var(--success-400));
+  background: var(--positive);
   border-radius: var(--radius-full);
   transition: width 0.3s ease;
   position: relative;
@@ -127,8 +126,7 @@
   left: 0;
   right: 0;
   bottom: 0;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
-  animation: shimmer 2s infinite;
+  background: var(--surface);
 }
 
 .upload-progress p {
@@ -167,7 +165,7 @@
   font-size: var(--text-sm);
   font-weight: 500;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: var(--transition-all);
 }
 
 .clear-btn:hover {
@@ -183,19 +181,18 @@
 }
 
 .file-item {
-  background: white;
+  background: var(--surface);
   border: 1px solid var(--neutral-200);
   border-radius: var(--radius-lg);
   padding: var(--space-4);
   position: relative;
-  transition: all 0.3s ease;
+  transition: var(--transition-all);
   overflow: hidden;
 }
 
 .file-item:hover {
   border-color: var(--primary-300);
   box-shadow: var(--shadow-md);
-  transform: translateY(-2px);
 }
 
 .file-item.uploading {
@@ -338,7 +335,7 @@
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: var(--transition-all);
   opacity: 0;
 }
 

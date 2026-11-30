@@ -10,12 +10,12 @@ header h1 {
 
 header p {
   margin: 0 0 1.5rem;
-  color: #5c6773;
+  color: var(--text-2);
 }
 
 .panel {
-  background: #fff;
-  border: 1px solid #e1e5ea;
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
   border-radius: 8px;
   margin-bottom: 1rem;
   padding: 1.25rem;
@@ -34,10 +34,8 @@ dl {
 }
 
 dt {
-  color: #6b7280;
+  color: var(--text-3);
   font-size: 0.8rem;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
 }
 
 dd {
@@ -59,17 +57,17 @@ dd {
 }
 
 .password-form input {
-  border: 1px solid #cbd5e1;
+  border: 1px solid var(--line-strong);
   border-radius: 6px;
   font: inherit;
   padding: 0.6rem;
 }
 
 .button {
-  background: #eef2f7;
+  background: var(--raised);
   border: 0;
   border-radius: 6px;
-  color: #1f2937;
+  color: var(--accent-ink);
   cursor: pointer;
   font: inherit;
   padding: 0.55rem 1rem;
@@ -77,7 +75,7 @@ dd {
 
 .password-form button {
   align-self: flex-start;
-  background: #2563eb;
+  background: var(--accent);
   border: 0;
   border-radius: 6px;
   color: #fff;
@@ -97,11 +95,11 @@ button:disabled {
 }
 
 .message.error {
-  background: #fef2f2;
-  color: #991b1b;
+  background: var(--raised);
+  color: var(--text);
 }
 
 .message.success {
-  background: #ecfdf5;
-  color: #065f46;
+  background: var(--raised);
+  color: var(--positive);
 }

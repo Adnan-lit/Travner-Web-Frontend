@@ -9,7 +9,7 @@
 }
 
 .back-link {
-  color: #2e7d32;
+  color: var(--positive);
   text-decoration: none;
 }
 
@@ -20,8 +20,8 @@
 .state {
   margin-top: 1rem;
   padding: 1rem;
-  background: #fafafa;
-  border: 1px solid #ddd;
+  background: var(--raised);
+  border: 1px solid var(--line-strong);
   border-radius: 6px;
 }
 
@@ -31,14 +31,14 @@
 }
 
 .state-error {
-  background: #ffebee;
-  border-color: #ffcdd2;
-  color: #b71c1c;
+  background: var(--raised);
+  border-color: var(--line-strong);
+  color: var(--text);
 }
 
 .state button {
   padding: 0.45rem 0.9rem;
-  border: 1px solid #b71c1c;
+  border: 1px solid var(--accent);
   border-radius: 4px;
   background: transparent;
   color: inherit;
@@ -49,8 +49,8 @@
 .card {
   margin-top: 1rem;
   padding: 1.25rem;
-  background: #fff;
-  border: 1px solid #dcdcdc;
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
   border-radius: 8px;
 }
 
@@ -69,15 +69,15 @@
 .badge {
   padding: 0.25rem 0.6rem;
   border-radius: 999px;
-  background: #e8f5e9;
-  color: #2e7d32;
+  background: var(--positive-soft);
+  color: var(--positive);
   font-size: 0.85rem;
   white-space: nowrap;
 }
 
 .requester {
   margin: 0.5rem 0 1rem;
-  color: #555;
+  color: var(--text-2);
 }
 
 .description {
@@ -109,7 +109,7 @@
 .tag {
   padding: 0.2rem 0.55rem;
   border-radius: 999px;
-  background: #f1f1f1;
+  background: var(--raised);
   font-size: 0.85rem;
 }
 

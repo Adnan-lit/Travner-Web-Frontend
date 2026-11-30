@@ -7,7 +7,7 @@
 .page-title {
   font-size: var(--text-3xl);
   margin-bottom: var(--space-4);
-  color: #333;
+  color: var(--text);
 }
 
 .loading-state,
@@ -20,8 +20,8 @@
 .spinner {
   width: 50px;
   height: 50px;
-  border: 5px solid #f3f3f3;
-  border-top: 5px solid #007bff;
+  border: 5px solid var(--line);
+  border-top: 5px solid var(--accent);
   border-radius: 50%;
   animation: spin 1s linear infinite;
   margin: 0 auto 20px;
@@ -38,25 +38,25 @@
 }
 
 .error-message {
-  color: #dc3545;
+  color: var(--text);
   font-size: 1.2rem;
   margin-bottom: 20px;
 }
 
 .empty-cart-icon {
   font-size: 4rem;
-  color: #6b7280;
+  color: var(--text-3);
   margin-bottom: 20px;
 }
 
 .empty-cart h2 {
   margin-bottom: 10px;
-  color: #333;
+  color: var(--text);
 }
 
 .empty-cart p {
   margin-bottom: 20px;
-  color: #666;
+  color: var(--text-2);
 }
 
 .cart-content {
@@ -75,10 +75,10 @@
   align-items: center;
   gap: var(--space-4);
   padding: var(--space-4);
-  border: var(--border-width) solid #e0e0e0;
+  border: var(--border-width) solid var(--line-strong);
   border-radius: var(--border-radius);
   margin-bottom: var(--space-3);
-  background-color: #fff;
+  background-color: var(--surface);
   flex-wrap: wrap;
   box-shadow: var(--shadow-card);
 }
@@ -98,11 +98,11 @@
 .item-title {
   font-size: 1.2rem;
   margin-bottom: 5px;
-  color: #333;
+  color: var(--text);
 }
 
 .item-price {
-  color: #007bff;
+  color: var(--accent-ink);
   font-weight: 500;
 }
 
@@ -125,8 +125,8 @@
 .quantity-btn {
   width: 30px;
   height: 30px;
-  border: var(--border-width) solid #ddd;
-  background-color: #f8f9fa;
+  border: var(--border-width) solid var(--line-strong);
+  background-color: var(--raised);
   border-radius: var(--border-radius);
   font-size: 1rem;
   cursor: pointer;
@@ -134,7 +134,7 @@
 }
 
 .quantity-btn:hover:not(:disabled) {
-  background-color: #e9ecef;
+  background-color: var(--sunken);
 }
 
 .quantity-btn:disabled {
@@ -146,7 +146,7 @@
   width: 50px;
   height: 30px;
   text-align: center;
-  border: var(--border-width) solid #ddd;
+  border: var(--border-width) solid var(--line-strong);
   border-radius: var(--border-radius);
   font-size: 1rem;
 }
@@ -159,13 +159,13 @@
 .total-label {
   display: block;
   font-size: 0.9rem;
-  color: #666;
+  color: var(--text-2);
 }
 
 .total-amount {
   font-size: 1.2rem;
   font-weight: 500;
-  color: #007bff;
+  color: var(--accent-ink);
 }
 
 .item-actions {
@@ -180,7 +180,7 @@
 
 .cart-summary {
   width: 300px;
-  background-color: #f8f9fa;
+  background-color: var(--raised);
   border-radius: var(--border-radius);
   padding: var(--space-4);
   align-self: flex-start;
@@ -190,7 +190,7 @@
 .summary-content h2 {
   margin-top: 0;
   margin-bottom: var(--space-4);
-  color: #333;
+  color: var(--text);
 }
 
 .summary-row {
@@ -198,17 +198,17 @@
   justify-content: space-between;
   margin-bottom: 10px;
   padding-bottom: 10px;
-  border-bottom: 1px solid #e0e0e0;
+  border-bottom: 1px solid var(--line-strong);
 }
 
 .total-row {
   font-size: 1.2rem;
-  font-weight: bold;
+  font-weight: 600;
   border-bottom: none;
 }
 
 .total {
-  color: #007bff;
+  color: var(--text);
 }
 
 .summary-actions {
@@ -225,46 +225,46 @@
   font-size: 1rem;
   font-weight: 500;
   cursor: pointer;
-  transition: all 0.2s;
+  transition: var(--transition-all);
   text-align: center;
   box-shadow: var(--shadow-sm);
 }
 
 .btn-primary {
-  background-color: #007bff;
+  background-color: var(--accent);
   color: white;
 }
 
 .btn-primary:hover:not(:disabled) {
-  background-color: #0056b3;
+  background-color: var(--accent);
 }
 
 .btn-secondary {
-  background-color: #6c757d;
+  background-color: var(--text-3);
   color: white;
 }
 
 .btn-secondary:hover:not(:disabled) {
-  background-color: #545b62;
+  background-color: var(--text-3);
 }
 
 .btn-danger {
-  background-color: #dc3545;
+  background-color: var(--accent);
   color: white;
 }
 
 .btn-danger:hover:not(:disabled) {
-  background-color: #c82333;
+  background-color: var(--accent);
 }
 
 .btn-outline {
   background-color: transparent;
-  border: var(--border-width) solid #007bff;
-  color: #007bff;
+  border: var(--border-width) solid var(--accent);
+  color: var(--accent-ink);
 }
 
 .btn-outline:hover:not(:disabled) {
-  background-color: #007bff;
+  background-color: var(--accent);
   color: white;
 }
 

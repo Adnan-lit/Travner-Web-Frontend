@@ -54,10 +54,10 @@ import { Cart } from '@app/models/marketplace.model';
         position: fixed;
         top: 90px;
         right: 20px;
-        background: var(--surface-primary, #ffffff);
-        border: 1px solid var(--border-color, #e2e8f0);
+        background: var(--surface-primary, var(--surface));
+        border: 1px solid var(--border-color, var(--line-strong));
         border-radius: 12px;
-        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+        box-shadow: var(--shadow-2);
         min-width: 280px;
         max-width: 320px;
         z-index: 999;
@@ -77,12 +77,12 @@ import { Cart } from '@app/models/marketplace.model';
         justify-content: space-between;
         align-items: center;
         padding: 16px;
-        border-bottom: 1px solid var(--border-color, #e2e8f0);
+        border-bottom: 1px solid var(--border-color, var(--line-strong));
       }
 
       .cart-header h4 {
         margin: 0;
-        color: var(--text-primary, #1a202c);
+        color: var(--text-primary, var(--text));
         font-size: 1.1rem;
         font-weight: 600;
       }
@@ -92,13 +92,13 @@ import { Cart } from '@app/models/marketplace.model';
         border: none;
         cursor: pointer;
         padding: 4px;
-        color: var(--text-secondary, #64748b);
+        color: var(--text-secondary, var(--text-3));
         border-radius: 4px;
         transition: background-color 0.2s;
       }
 
       .close-btn:hover {
-        background-color: var(--hover-bg, #f1f5f9);
+        background-color: var(--hover-bg, var(--raised));
       }
 
       .cart-items {
@@ -113,7 +113,7 @@ import { Cart } from '@app/models/marketplace.model';
       }
 
       .cart-item:not(:last-child) {
-        border-bottom: 1px solid var(--border-light, #f1f5f9);
+        border-bottom: 1px solid var(--border-light, var(--line));
       }
 
       .item-info {
@@ -123,19 +123,19 @@ import { Cart } from '@app/models/marketplace.model';
       .item-title {
         font-size: 0.9rem;
         font-weight: 500;
-        color: var(--text-primary, #1a202c);
+        color: var(--text-primary, var(--text));
         margin-bottom: 4px;
         line-height: 1.3;
       }
 
       .item-details {
         font-size: 0.8rem;
-        color: var(--text-secondary, #64748b);
+        color: var(--text-secondary, var(--text-3));
       }
 
       .more-items {
         text-align: center;
-        color: var(--text-secondary, #64748b);
+        color: var(--text-secondary, var(--text-3));
         font-size: 0.85rem;
         margin: 8px 0;
         font-style: italic;
@@ -145,8 +145,8 @@ import { Cart } from '@app/models/marketplace.model';
         text-align: center;
         margin: 16px 0;
         padding-top: 16px;
-        border-top: 1px solid var(--border-color, #e2e8f0);
-        color: var(--text-primary, #1a202c);
+        border-top: 1px solid var(--border-color, var(--line-strong));
+        color: var(--text-primary, var(--text));
       }
 
       .cart-actions {
@@ -162,28 +162,28 @@ import { Cart } from '@app/models/marketplace.model';
         text-decoration: none;
         font-size: 0.9rem;
         font-weight: 500;
-        transition: all 0.2s;
+        transition: var(--transition-all);
       }
 
       .btn-primary {
-        background: var(--primary-500, #3b82f6);
+        background: var(--primary-500, var(--accent));
         color: white;
-        border: 1px solid var(--primary-500, #3b82f6);
+        border: 1px solid var(--primary-500, var(--accent));
       }
 
       .btn-primary:hover {
-        background: var(--primary-600, #2563eb);
-        border-color: var(--primary-600, #2563eb);
+        background: var(--primary-600, var(--accent));
+        border-color: var(--primary-600, var(--accent));
       }
 
       .btn-secondary {
         background: transparent;
-        color: var(--primary-500, #3b82f6);
-        border: 1px solid var(--primary-500, #3b82f6);
+        color: var(--primary-500, var(--accent-ink));
+        border: 1px solid var(--primary-500, var(--accent));
       }
 
       .btn-secondary:hover {
-        background: var(--primary-50, #eff6ff);
+        background: var(--primary-50, var(--raised));
       }
 
       @keyframes slideInRight {

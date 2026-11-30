@@ -19,12 +19,12 @@
 .settings-header p,
 .muted {
   margin: 0;
-  color: #5c6773;
+  color: var(--text-2);
 }
 
 .panel {
-  background: #fff;
-  border: 1px solid #e1e5ea;
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
   border-radius: 8px;
   padding: 1.25rem;
   margin-bottom: 1rem;
@@ -44,9 +44,8 @@
 
 .health-grid dt {
   font-size: 0.8rem;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: #6b7280;
+
+  color: var(--text-3);
 }
 
 .health-grid dd {
@@ -68,12 +67,12 @@
 }
 
 .button.secondary {
-  background: #eef2f7;
-  color: #1f2937;
+  background: var(--raised);
+  color: var(--accent-ink);
 }
 
 .button.danger {
-  background: #b91c1c;
+  background: var(--accent);
   color: #fff;
 }
 
@@ -83,11 +82,11 @@
 }
 
 .message.error {
-  background: #fef2f2;
-  color: #991b1b;
+  background: var(--raised);
+  color: var(--text);
 }
 
 .message.success {
-  background: #ecfdf5;
-  color: #065f46;
+  background: var(--raised);
+  color: var(--positive);
 }

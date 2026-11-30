@@ -50,10 +50,10 @@ import { ToastService, ToastMessage } from '../../services/toast.service';
       .toast {
         margin-bottom: 10px;
         border-radius: 6px;
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        box-shadow: var(--shadow-2);
         opacity: 0;
         transform: translateX(100%);
-        transition: all 0.3s ease-in-out;
+        transition: var(--transition-all);
         cursor: pointer;
         overflow: hidden;
       }
@@ -67,7 +67,7 @@ import { ToastService, ToastMessage } from '../../services/toast.service';
         display: flex;
         align-items: center;
         padding: 16px;
-        color: white;
+        color: var(--on-ink);
       }
 
       .toast-icon {
@@ -90,13 +90,13 @@ import { ToastService, ToastMessage } from '../../services/toast.service';
       .toast-message {
         font-size: 13px;
         font-weight: 400;
-        opacity: 0.9;
+        color: var(--on-ink-2);
       }
 
       .toast-close {
         background: none;
         border: none;
-        color: white;
+        color: var(--on-ink-2);
         font-size: 20px;
         cursor: pointer;
         padding: 0;
@@ -119,20 +119,26 @@ import { ToastService, ToastMessage } from '../../services/toast.service';
         animation: progress linear;
       }
 
+      /* Dark ink toast; the type shows as a coloured edge, text stays readable */
+      .toast {
+        background: var(--ink);
+        border-left: 3px solid var(--on-ink-2);
+      }
+
       .toast-success {
-        background: #2e7d32;
+        border-left-color: #5fb784;
       }
 
       .toast-error {
-        background: #c62828;
+        border-left-color: #ef6a5a;
       }
 
       .toast-warning {
-        background: #b45309;
+        border-left-color: #e0b04a;
       }
 
       .toast-info {
-        background: #1565c0;
+        border-left-color: var(--on-ink-2);
       }
 
       @keyframes progress {
