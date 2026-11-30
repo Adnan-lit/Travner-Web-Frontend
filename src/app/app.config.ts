@@ -6,7 +6,7 @@ import {
   provideAppInitializer,
   provideZoneChangeDetection,
 } from '@angular/core';
-import { provideRouter, withPreloading } from '@angular/router';
+import { provideRouter, withPreloading, withViewTransitions } from '@angular/router';
 import { provideHttpClient, withFetch, withInterceptors } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
 
@@ -35,7 +35,11 @@ export const appConfig: ApplicationConfig = {
       runCoalescing: true,
     }),
     { provide: ErrorHandler, useClass: GlobalErrorHandler },
-    provideRouter(routes, withPreloading(SelectivePreloadingStrategy)),
+    provideRouter(
+      routes,
+      withPreloading(SelectivePreloadingStrategy),
+      withViewTransitions({ skipInitialTransition: true }),
+    ),
     provideAppInitializer(initializeApp),
     provideHttpClient(
       withFetch(),

@@ -6,6 +6,8 @@
   height: var(--nav-h);
   background: var(--bg);
   border-bottom: 1px solid var(--line);
+  /* Own transition layer, so page crossfades leave the bar still */
+  view-transition-name: site-nav;
   transition:
     transform var(--dur-menu) var(--ease),
     box-shadow var(--dur-menu) var(--ease);

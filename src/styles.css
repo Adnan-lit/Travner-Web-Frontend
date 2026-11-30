@@ -685,6 +685,12 @@ time {
   animation-timing-function: var(--ease);
 }
 
+::view-transition-group(site-nav),
+::view-transition-old(site-nav),
+::view-transition-new(site-nav) {
+  animation: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
