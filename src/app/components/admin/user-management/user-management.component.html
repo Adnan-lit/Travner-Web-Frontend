@@ -62,6 +62,26 @@
           <p>Inactive Users</p>
         </div>
       </div>
+
+      <div class="stat-card">
+        <div class="stat-icon">
+          <i class="fas fa-user-plus"></i>
+        </div>
+        <div class="stat-content">
+          <h3>{{ userStats.newUsersToday | number }}</h3>
+          <p>New Today</p>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon">
+          <i class="fas fa-calendar-plus"></i>
+        </div>
+        <div class="stat-content">
+          <h3>{{ userStats.newUsersThisWeek | number }}</h3>
+          <p>New This Week</p>
+        </div>
+      </div>
     </div>
   </div>
 

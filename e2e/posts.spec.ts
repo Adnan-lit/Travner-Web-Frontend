@@ -34,6 +34,47 @@ test.describe('community posts', () => {
     await expect(page.getByText('Weekend in Lisbon')).toBeVisible();
   });
 
+  test('trending posts come from the ranked endpoint and link to the post', async ({ page }) => {
+    let trendingQuery = '';
+    await page.route('**/api/posts/trending**', async (route) => {
+      trendingQuery = new URL(route.request().url()).search;
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          success: true,
+          data: [
+            { id: 't1', title: 'Sajek Valley sunrise', upvotes: 12, downvotes: 2, commentCount: 4, location: 'Sajek' },
+            { id: 't2', title: 'Sylhet tea gardens', upvotes: 5, downvotes: 0, commentCount: 1 },
+          ],
+        }),
+      });
+    });
+
+    await page.goto('/community');
+    const trending = page.getByRole('region', { name: 'Trending this week' });
+    await expect(trending.getByRole('link')).toHaveCount(2);
+    await expect(trending).toContainText('10 votes · 4 comments · Sajek');
+    expect(trendingQuery).toBe('?days=7&limit=5');
+
+    await trending.getByRole('link', { name: /Sajek Valley sunrise/ }).click();
+    await expect(page).toHaveURL(/\/community\/t1$/);
+  });
+
+  test('the trending section stays hidden when there is nothing trending', async ({ page }) => {
+    await page.route('**/api/posts/trending**', (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ success: true, data: [] }),
+      }),
+    );
+
+    await page.goto('/community');
+    await expect(page.getByText('No posts found')).toBeVisible();
+    await expect(page.getByRole('region', { name: 'Trending this week' })).toHaveCount(0);
+  });
+
   test('a signed-in traveler can create a post', async ({ page }) => {
     let created = false;
     await page.route(/\/api\/posts(?:\?|$)/, async (route) => {

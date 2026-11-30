@@ -10,6 +10,7 @@ import { Post, User } from '../../models/common.model';
 import { ApiListResponse } from '../../models/api-response.model';
 import { Subject, debounceTime, distinctUntilChanged } from 'rxjs';
 import { MediaViewerComponent } from './media-viewer/media-viewer.component';
+import { TrendingPostsComponent } from './trending-posts/trending-posts.component';
 import { MediaService } from '../../services/media.service';
 
 interface PostWithExtras extends Post {
@@ -23,7 +24,7 @@ interface PostWithExtras extends Post {
 // loaded media are written onto post objects in place, which OnPush would not repaint.
 @Component({
   selector: 'app-post-list',
-  imports: [CommonModule, RouterModule, FormsModule, NgOptimizedImage, MediaViewerComponent],
+  imports: [CommonModule, RouterModule, FormsModule, NgOptimizedImage, MediaViewerComponent, TrendingPostsComponent],
   templateUrl: './post-list.component.html',
   styleUrls: ['./post-list.component.css'],
 })

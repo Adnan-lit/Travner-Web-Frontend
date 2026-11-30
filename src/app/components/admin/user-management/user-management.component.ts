@@ -22,6 +22,8 @@ interface UserStats {
   activeUsers: number;
   adminUsers: number;
   inactiveUsers: number;
+  newUsersToday: number;
+  newUsersThisWeek: number;
 }
 
 @Component({
@@ -42,6 +44,8 @@ export class UserManagementComponent implements OnInit {
     activeUsers: 0,
     adminUsers: 0,
     inactiveUsers: 0,
+    newUsersToday: 0,
+    newUsersThisWeek: 0,
   };
 
   filters: UserFilters = {
@@ -125,6 +129,8 @@ export class UserManagementComponent implements OnInit {
             activeUsers: stats.activeUsers,
             adminUsers: stats.adminUsers,
             inactiveUsers: Math.max(0, stats.totalUsers - stats.activeUsers),
+            newUsersToday: stats.newUsersToday ?? 0,
+            newUsersThisWeek: stats.newUsersThisWeek ?? 0,
           };
         },
         error: (error) => logger.error('Error loading user stats:', error),

@@ -2,7 +2,7 @@ import { logger } from '../core/logging/logger';
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable, of } from 'rxjs';
-import { catchError } from 'rxjs/operators';
+import { catchError, map } from 'rxjs/operators';
 import { getApiBaseUrl } from '../config/runtime.config';
 import { Post, CreatePostRequest, UpdatePostRequest, VoteRequest } from '../models/common.model';
 import { ApiResponse, ApiListResponse } from '../models/api-response.model';
@@ -17,6 +17,18 @@ export class PostService {
   private mediaService = inject(MediaService);
 
   private readonly API_BASE_URL = getApiBaseUrl();
+
+  /** Trending published posts (server-ranked); an empty list on error so the widget just hides. */
+  getTrendingPosts(days = 7, limit = 5): Observable<Post[]> {
+    const params = new HttpParams().set('days', days.toString()).set('limit', limit.toString());
+    return this.http.get<ApiResponse<Post[]>>(`${this.API_BASE_URL}/api/posts/trending`, { params }).pipe(
+      map((response) => response.data ?? []),
+      catchError((error) => {
+        logger.error('Error fetching trending posts:', error);
+        return of([]);
+      }),
+    );
+  }
 
   /**
    * Get all published posts with pagination and sorting

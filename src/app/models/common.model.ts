@@ -122,6 +122,8 @@ export interface SystemStats {
   totalUsers: number;
   activeUsers: number;
   adminUsers: number;
+  newUsersToday: number;
+  newUsersThisWeek: number;
   totalPosts: number;
   totalProducts: number;
 }
