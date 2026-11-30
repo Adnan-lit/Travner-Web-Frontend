@@ -16,6 +16,7 @@ import { AuthService } from '@services/auth.service';
 import { TitleCasePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ImageUtil } from '@app/utils/image.util';
+import { PRODUCT_CATEGORIES } from '@app/shared/product-categories';
 import { MediaUploadComponent } from '../../../media/media-upload/media-upload.component';
 
 @Component({
@@ -53,7 +54,7 @@ export class ProductManagementComponent implements OnInit {
   searchQuery = '';
   categoryFilter = '';
 
-  categories: string[] = ['electronics', 'gadgets', 'home', 'fashion', 'books', 'sports', 'toys', 'other'];
+  readonly categories = PRODUCT_CATEGORIES;
 
   // Media upload properties
   uploadedMedia: MediaFile[] = [];

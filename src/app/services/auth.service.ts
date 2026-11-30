@@ -14,6 +14,9 @@ export interface AuthUser {
   email?: string;
   roles?: string[];
   emailVerified?: boolean | null;
+  firstName?: string | null;
+  lastName?: string | null;
+  profileImageUrl?: string | null;
 }
 
 interface AuthResponseData {
@@ -286,6 +289,14 @@ export class AuthService {
     return this.http.post<ApiResponse<void>>(`${this.API_BASE_URL}/api/admin/users/${userId}/deactivate`, {});
   }
 
+  /** Updates fields of the signed-in user in place, e.g. a new photo, so the navbar follows. */
+  patchCurrentUser(changes: Partial<User>): void {
+    const user = this.currentUserSubject.value;
+    if (user) {
+      this.setCurrentUser({ ...user, ...changes });
+    }
+  }
+
   // ------------------------------------------------------------------
   // Internals
   // ------------------------------------------------------------------
@@ -310,6 +321,9 @@ export class AuthService {
       email: authUser.email,
       roles: authUser.roles ?? [],
       emailVerified: authUser.emailVerified ?? undefined,
+      firstName: authUser.firstName ?? undefined,
+      lastName: authUser.lastName ?? undefined,
+      profileImageUrl: authUser.profileImageUrl ?? undefined,
     } as User;
   }
 

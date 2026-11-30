@@ -200,10 +200,10 @@
       <aside class="panel summary" aria-labelledby="summary-title">
         <h2 id="summary-title">Order summary</h2>
         <ul class="items">
-          @for (item of cart.items; track item.lineId || item.productId) {
+          @for (item of cart.items; track item.productId) {
             <li>
               <span class="item-name">
-                {{ item.titleSnapshot || item.productName }}
+                {{ item.productName }}
                 <span class="item-qty tabular">× {{ item.quantity }}</span>
               </span>
               <span class="tabular">{{ formatPrice(item.unitPrice * item.quantity) }}</span>

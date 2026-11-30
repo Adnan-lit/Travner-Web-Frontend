@@ -53,14 +53,16 @@ test.describe('marketplace browse to checkout', () => {
             id: 'cart1',
             items: [
               {
-                lineId: 'line1',
                 productId: 'prod1',
-                titleSnapshot: 'Lisbon Day Pack',
-                unitPrice: 45,
+                productName: 'Sylhet tea sampler',
+                unitPrice: 450,
                 quantity: 1,
+                subtotal: 450,
+                sellerId: 'seller1',
               },
             ],
-            totalAmount: 45,
+            totalAmount: 450,
+            totalItems: 1,
           },
         }),
       }),
@@ -87,9 +89,9 @@ test.describe('marketplace browse to checkout', () => {
 
     await page.goto('/marketplace/cart');
     await expect(page.getByRole('heading', { name: 'Your cart' })).toBeVisible();
-    await expect(page.locator('.cart-item').getByText('Lisbon Day Pack')).toBeVisible();
+    await expect(page.locator('.cart-item').getByText('Sylhet tea sampler')).toBeVisible();
 
-    await page.getByRole('button', { name: 'Proceed to Checkout' }).click();
+    await page.getByRole('link', { name: 'Proceed to checkout' }).click();
     await expect(page).toHaveURL(/\/marketplace\/checkout$/);
   });
 

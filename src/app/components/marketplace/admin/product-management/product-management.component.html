@@ -53,10 +53,8 @@
           class="form-control category-filter"
         >
           <option value="">All Categories</option>
-          @for (category of categories; track category) {
-            <option [value]="category">
-              {{ category | titlecase }}
-            </option>
+          @for (category of categories; track category.value) {
+            <option [value]="category.value">{{ category.label }}</option>
           }
         </select>
       </div>
@@ -198,10 +196,8 @@
                   [class.error]="productForm.get('category')?.invalid && productForm.get('category')?.touched"
                 >
                   <option value="">Select a category</option>
-                  @for (category of categories; track category) {
-                    <option [value]="category">
-                      {{ category | titlecase }}
-                    </option>
+                  @for (category of categories; track category.value) {
+                    <option [value]="category.value">{{ category.label }}</option>
                   }
                 </select>
                 @if (productForm.get('category')?.invalid && productForm.get('category')?.touched) {

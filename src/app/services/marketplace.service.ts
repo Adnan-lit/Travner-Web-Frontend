@@ -34,23 +34,23 @@ export class MarketplaceService {
    * Get all products with optional search and pagination
    */
   getProducts(params?: ProductSearchParams): Observable<ApiListResponse<Product>> {
-    const endpoint = `${this.API_BASE_URL}/api/market/products`;
-    const httpParams: any = {};
+    const base = `${this.API_BASE_URL}/api/market/products`;
+    const query = params?.query?.trim();
+    const category = params?.category?.trim();
+    const paging = { page: String(params?.page ?? 0), size: String(params?.size ?? 12) };
 
-    if (params) {
-      Object.keys(params).forEach((key) => {
-        if (params[key as keyof ProductSearchParams] !== undefined) {
-          httpParams[key] = params[key as keyof ProductSearchParams];
-        }
-      });
-    }
+    // The plain list ignores filters, so search and category use their own endpoints
+    const request = query
+      ? this.http.get<ApiListResponse<Product>>(`${base}/search`, { params: { ...paging, query } })
+      : category
+        ? this.http.get<ApiListResponse<Product>>(`${base}/category/${encodeURIComponent(category)}`, {
+            params: paging,
+          })
+        : this.http.get<ApiListResponse<Product>>(base, { params: paging });
 
-    logger.debug('🛒 MarketplaceService: Making request to:', endpoint);
-    logger.debug('🛒 MarketplaceService: Params:', httpParams);
-
-    return this.http.get<ApiListResponse<Product>>(endpoint, { params: httpParams }).pipe(
+    return request.pipe(
       catchError((error) => {
-        logger.error('❌ MarketplaceService: Error fetching products:', error);
+        logger.error('marketplace.products.load_failed', error?.status);
         throw error;
       }),
     );

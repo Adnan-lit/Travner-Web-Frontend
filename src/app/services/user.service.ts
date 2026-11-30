@@ -103,7 +103,7 @@ export class UserService {
    * Upload profile image
    */
   uploadProfileImage(file: File): Observable<{ imageUrl: string }> {
-    const endpoint = `${this.API_BASE_URL}/api/user/profile/image`;
+    const endpoint = `${this.API_BASE_URL}/api/users/profile/image`;
     const formData = new FormData();
     formData.append('image', file);
 

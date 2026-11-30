@@ -1,451 +1,284 @@
 import { logger } from '../../../core/logging/logger';
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit, OnDestroy, inject } from '@angular/core';
-import { FormBuilder, FormGroup, ReactiveFormsModule } from '@angular/forms';
-import { ActivatedRoute, Router } from '@angular/router';
-import { NgClass, NgOptimizedImage } from '@angular/common';
-import { Subscription } from 'rxjs';
-import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
-import { Product, ProductSearchParams } from '../../../models/marketplace.model';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { Product } from '../../../models/marketplace.model';
 import { MarketplaceService } from '../../../services/marketplace.service';
 import { ToastService } from '../../../services/toast.service';
 import { AuthService } from '../../../services/auth.service';
-import { CartSummaryComponent } from '../cart-summary/cart-summary.component';
+import { PRODUCT_CATEGORIES, categoryIcon, categoryLabel } from '../../../shared/product-categories';
+import { formatMoney } from '../../../shared/format';
+
+const PAGE_SIZE = 12;
 
 @Component({
   selector: 'app-product-list',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ReactiveFormsModule, NgClass, NgOptimizedImage, CartSummaryComponent],
+  imports: [FormsModule, RouterLink],
   template: `
-    <div class="product-list-container">
-      <!-- Cart Summary Widget -->
-      <app-cart-summary></app-cart-summary>
-
-      <!-- Search and Filters Section -->
-      <div class="search-filters-section">
-        <div class="search-container">
-          <form [formGroup]="searchForm" (ngSubmit)="onSearch()">
-            <div class="search-input-group">
-              <input type="text" formControlName="query" placeholder="Search products..." class="search-input" />
-              <button type="submit" class="search-button" aria-label="Search products">
-                <i class="fas fa-search"></i>
-              </button>
-            </div>
-
-            <div class="filters-container">
-              <div class="category-filter">
-                <label for="category-select">Category:</label>
-                <select
-                  id="category-select"
-                  formControlName="category"
-                  (change)="onCategorySelect()"
-                  class="category-select"
-                >
-                  <option value="">All Categories</option>
-                  @for (category of categories; track trackByCategory($index, category)) {
-                    <option [value]="category">
-                      {{ category.charAt(0).toUpperCase() + category.slice(1) }}
-                    </option>
-                  }
-                </select>
-              </div>
-
-              @if (currentQuery || currentCategory) {
-                <button (click)="clearFilters()" class="clear-filters-button">
-                  <i class="fas fa-times"></i> Clear filters
-                </button>
-              }
-            </div>
-          </form>
+    <div class="page">
+      <header class="head rise">
+        <div>
+          <h1>Marketplace</h1>
+          <p class="lead">Travel gear, crafts and tea from sellers across Bangladesh</p>
         </div>
+        @if (signedIn) {
+          <a routerLink="/marketplace/orders" class="btn btn-ghost btn-sm">
+            <i class="fas fa-receipt" aria-hidden="true"></i> Your orders
+          </a>
+        }
+      </header>
+
+      <div class="toolbar rise" style="--i: 1">
+        <nav class="chips" aria-label="Categories">
+          <button type="button" class="chip" [class.active]="!category && !query" (click)="setCategory(null)">
+            All
+          </button>
+          @for (c of categories; track c.value) {
+            <button type="button" class="chip" [class.active]="category === c.value" (click)="setCategory(c.value)">
+              {{ c.label }}
+            </button>
+          }
+        </nav>
+        <form class="search" role="search" (ngSubmit)="search()">
+          <i class="fas fa-magnifying-glass" aria-hidden="true"></i>
+          <input
+            type="search"
+            name="query"
+            class="form-input"
+            [(ngModel)]="queryInput"
+            placeholder="Search the marketplace"
+            aria-label="Search products"
+          />
+        </form>
       </div>
 
-      <!-- Loading State -->
-      @if (loading) {
-        <div class="loading-container">
-          <div class="spinner"></div>
-          <p>Loading products...</p>
-        </div>
+      @if (query) {
+        <p class="result-note">
+          Results for “{{ query }}”
+          <button type="button" class="btn btn-ghost btn-sm" (click)="setCategory(null)">Clear</button>
+        </p>
       }
 
-      <!-- Error State -->
-      @if (error && !loading) {
-        <div class="error-container">
-          <i class="fas fa-exclamation-triangle"></i>
+      @if (error) {
+        <div class="state">
           <p>{{ error }}</p>
-          <button (click)="loadProducts()" class="retry-button">Try Again</button>
+          <button type="button" class="btn btn-secondary" (click)="loadProducts()">Try again</button>
         </div>
-      }
-
-      <!-- Products Grid -->
-      @if (!loading && !error) {
-        <div class="products-grid">
-          @if (products && products.length > 0) {
-            <div class="grid">
-              @for (product of products; track trackByProductId($index, product)) {
-                <div class="product-card" [ngClass]="getStockClass(product.stockQuantity)">
-                  <div class="product-image-container">
-                    <img
-                      [ngSrc]="getProductImage(product)"
-                      [alt]="product.name"
-                      class="product-image"
-                      fill
-                      disableOptimizedSrcset
-                      (error)="handleImageError($event)"
-                    />
-                    @if (product.stockQuantity === 0) {
-                      <div class="out-of-stock-overlay">
-                        <span>Out of Stock</span>
-                      </div>
-                    }
-                  </div>
-                  <div class="product-info">
-                    <h3 class="product-title">{{ product.name }}</h3>
-                    <p class="product-description">
-                      {{
-                        product.description && product.description.length > 100
-                          ? product.description.substring(0, 100) + '...'
-                          : product.description || ''
-                      }}
-                    </p>
-                    <div class="product-meta">
-                      <span class="product-category">{{ product.category }}</span>
-                      <span class="product-stock" [class]="getStockClass(product.stockQuantity)">
-                        {{ getStockStatus(product.stockQuantity) }}
-                      </span>
-                    </div>
-                    <div class="product-footer">
-                      <span class="product-price">{{ formatPrice(product.price) }}</span>
-                      <div class="product-actions">
-                        @if (product.stockQuantity > 0) {
-                          <button (click)="viewProductDetails(product.id)" class="view-details-button">
-                            View Details
-                          </button>
-                        }
-                        @if (product.stockQuantity > 0) {
-                          <button (click)="addToCart(product)" class="add-to-cart-button" [disabled]="isAddingToCart">
-                            <i class="fas fa-shopping-cart"></i>
-                            @if (!isAddingToCart) {
-                              <span>Add to Cart</span>
-                            }
-                            @if (isAddingToCart) {
-                              <span>Adding...</span>
-                            }
-                          </button>
-                        }
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              }
-            </div>
-          }
-          <!-- No Products State -->
-          @if (!products || products.length === 0) {
-            <div class="no-products">
-              <i class="fas fa-box-open"></i>
-              <h3>No products found</h3>
-              @if (currentQuery || currentCategory) {
-                <p>Try adjusting your search or filters.</p>
-              }
-              @if (!currentQuery && !currentCategory) {
-                <p>Check back later for new products.</p>
-              }
-            </div>
-          }
+      } @else if (loading && products.length === 0) {
+        <p class="state" role="status">Loading products…</p>
+      } @else if (products.length === 0) {
+        <div class="state">
+          <i class="fas fa-store empty-icon" aria-hidden="true"></i>
+          <p>
+            {{
+              query
+                ? 'Nothing matches “' + query + '”'
+                : category
+                  ? 'Nothing in ' + label(category) + ' yet'
+                  : 'No products listed yet'
+            }}
+          </p>
         </div>
-      }
-
-      <!-- Pagination -->
-      @if (!loading && !error) {
-        <div class="pagination">
-          @if (totalPages > 1) {
-            <div>
-              <div class="pagination-container">
-                @if (currentPage > 0) {
-                  <button (click)="onPageChange(currentPage - 1)" class="pagination-button" [disabled]="loading">
-                    <i class="fas fa-chevron-left"></i> Previous
-                  </button>
+      } @else {
+        <ul class="grid" [class.dim]="loading">
+          @for (product of products; track product.id; let i = $index) {
+            <li class="product-card rise" [style.--i]="i % 8">
+              <a [routerLink]="['/marketplace/products', product.id]" class="card-link">
+                @if (product.images.length && product.images[0]) {
+                  <img
+                    class="photo"
+                    [src]="product.images[0]"
+                    [alt]="product.name"
+                    loading="lazy"
+                    (error)="noPhoto($event)"
+                  />
+                } @else {
+                  <span class="photo placeholder" aria-hidden="true"
+                    ><i class="fas" [class]="icon(product.category)"></i
+                  ></span>
                 }
-                <div class="pagination-info">
-                  Page {{ currentPage + 1 }} of {{ totalPages }}
-                  @if (totalElements > 0) {
-                    <span>({{ totalElements }} products)</span>
+                @if (product.stockQuantity === 0) {
+                  <span class="sold-out">Sold out</span>
+                }
+                <span class="name">{{ product.name }}</span>
+                <span class="meta">
+                  {{ label(product.category) }}{{ product.location ? ' · ' + product.location : '' }}
+                </span>
+              </a>
+              <div class="buy">
+                <span class="price tabular">{{ price(product.price) }}</span>
+                @if (product.stockQuantity > 0) {
+                  @if (product.stockQuantity < 5) {
+                    <span class="low tabular">{{ product.stockQuantity }} left</span>
                   }
-                </div>
-                @if (currentPage < totalPages - 1) {
-                  <button (click)="onPageChange(currentPage + 1)" class="pagination-button" [disabled]="loading">
-                    Next <i class="fas fa-chevron-right"></i>
+                  <button
+                    type="button"
+                    class="btn btn-secondary btn-sm add-to-cart-button"
+                    [disabled]="adding === product.id"
+                    (click)="addToCart(product)"
+                    [attr.aria-label]="'Add ' + product.name + ' to cart'"
+                  >
+                    <i
+                      class="fas"
+                      [class.fa-plus]="adding !== product.id"
+                      [class.fa-spinner]="adding === product.id"
+                      [class.fa-spin]="adding === product.id"
+                      aria-hidden="true"
+                    ></i>
+                    Add
                   </button>
                 }
               </div>
-            </div>
+            </li>
           }
-        </div>
+        </ul>
+
+        @if (totalPages > 1) {
+          <nav class="pager" aria-label="Pages">
+            <button type="button" class="btn btn-ghost btn-sm" [disabled]="page === 0" (click)="goToPage(page - 1)">
+              <i class="fas fa-arrow-left" aria-hidden="true"></i> Previous
+            </button>
+            <span class="pager-info tabular">Page {{ page + 1 }} of {{ totalPages }}</span>
+            <button
+              type="button"
+              class="btn btn-ghost btn-sm"
+              [disabled]="page >= totalPages - 1"
+              (click)="goToPage(page + 1)"
+            >
+              Next <i class="fas fa-arrow-right" aria-hidden="true"></i>
+            </button>
+          </nav>
+        }
       }
     </div>
   `,
   styleUrls: ['./product-list.component.css'],
 })
-export class ProductListComponent implements OnInit, OnDestroy {
+export class ProductListComponent implements OnInit {
   private marketplaceService = inject(MarketplaceService);
-  private fb = inject(FormBuilder);
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private toastService = inject(ToastService);
   private auth = inject(AuthService);
+  private cdr = inject(ChangeDetectorRef);
+
+  readonly categories = PRODUCT_CATEGORIES;
+  readonly signedIn = this.auth.isAuthenticated();
 
   products: Product[] = [];
   loading = false;
   error: string | null = null;
-  searchForm: FormGroup;
-  private readonly cdr = inject(ChangeDetectorRef);
-  private searchSubscription: Subscription | null = null;
+  adding: string | null = null;
 
-  // Pagination
-  currentPage = 0;
-  pageSize = 12;
+  page = 0;
   totalPages = 0;
-  totalElements = 0;
-
-  // Filters
-  currentCategory: string | null = null;
-  currentQuery: string | null = null;
-
-  // Available categories for filter
-  categories: string[] = ['electronics', 'gadgets', 'home', 'fashion', 'books', 'sports', 'toys', 'other'];
-
-  constructor() {
-    this.searchForm = this.fb.group({
-      query: [''],
-      category: [''],
-    });
-  }
+  category: string | null = null;
+  query = '';
+  queryInput = '';
 
   ngOnInit(): void {
-    logger.debug('🛒 ProductListComponent: Initializing...');
-
-    // Load products on init
+    const params = this.route.snapshot.queryParamMap;
+    this.category = params.get('category');
+    this.query = params.get('query') ?? '';
+    this.queryInput = this.query;
+    this.page = Number(params.get('page')) || 0;
     this.loadProducts();
-
-    // Set up search subscription
-    this.searchSubscription = this.searchForm.valueChanges
-      .pipe(debounceTime(300), distinctUntilChanged())
-      .subscribe(() => {
-        this.currentPage = 0;
-        this.loadProducts();
-      });
-
-    // Handle URL parameters
-    this.route.queryParams.subscribe((params) => {
-      if (params['query']) {
-        this.currentQuery = params['query'];
-        this.searchForm.patchValue({ query: params['query'] });
-      }
-      if (params['category']) {
-        this.currentCategory = params['category'];
-        this.searchForm.patchValue({ category: params['category'] });
-      }
-      if (params['page']) {
-        this.currentPage = parseInt(params['page']) || 0;
-      }
-      this.cdr.markForCheck();
-    });
   }
 
-  ngOnDestroy(): void {
-    if (this.searchSubscription) {
-      this.searchSubscription.unsubscribe();
-    }
+  setCategory(category: string | null): void {
+    this.category = category;
+    this.query = '';
+    this.queryInput = '';
+    this.page = 0;
+    this.sync();
+  }
+
+  search(): void {
+    this.query = this.queryInput.trim();
+    this.category = null;
+    this.page = 0;
+    this.sync();
+  }
+
+  goToPage(page: number): void {
+    this.page = page;
+    this.sync();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
   loadProducts(): void {
-    logger.debug('🛒 ProductListComponent: Loading products...');
     this.loading = true;
     this.error = null;
-
-    const params: ProductSearchParams = {
-      page: this.currentPage,
-      size: this.pageSize,
-      query: this.currentQuery || undefined,
-      category: this.currentCategory || undefined,
-    };
-
-    logger.debug('🛒 ProductListComponent: Params:', params);
-
-    this.marketplaceService.getProducts(params).subscribe({
-      next: (response: any) => {
-        logger.debug('✅ ProductListComponent: Products response:', response);
-
-        if (response && response.success && response.data) {
-          this.products = response.data;
-
-          if (response.pagination) {
-            this.totalPages = response.pagination.totalPages;
-            this.totalElements = response.pagination.totalElements;
-          } else {
-            this.totalPages = 0;
-            this.totalElements = 0;
-          }
-        } else {
-          this.products = [];
-          this.totalPages = 0;
-          this.totalElements = 0;
-        }
-
-        this.loading = false;
-        this.cdr.markForCheck();
-        logger.debug('✅ ProductListComponent: Products loaded:', this.products.length);
-      },
-      error: (err) => {
-        logger.error('❌ ProductListComponent: Error loading products:', err);
-        this.error = 'Failed to load products. Please try again later.';
-        this.loading = false;
-        this.products = [];
-        this.cdr.markForCheck();
-        this.toastService.error('Failed to load products', '');
-      },
-    });
-  }
-
-  onPageChange(page: number): void {
-    this.currentPage = page;
-    this.updateUrl();
-    this.loadProducts();
-  }
-
-  onCategorySelect(): void {
-    this.currentCategory = this.searchForm.get('category')?.value || null;
-    this.currentPage = 0;
-    this.updateUrl();
-    this.loadProducts();
-  }
-
-  onSearch(): void {
-    this.currentQuery = this.searchForm.get('query')?.value?.trim() || null;
-    this.currentPage = 0;
-    this.updateUrl();
-    this.loadProducts();
-  }
-
-  clearFilters(): void {
-    this.currentQuery = null;
-    this.currentCategory = null;
-    this.currentPage = 0;
-    this.searchForm.patchValue({ query: '', category: '' });
-    this.updateUrl();
-    this.loadProducts();
-  }
-
-  updateUrl(): void {
-    const queryParams: any = {};
-    if (this.currentQuery) queryParams.query = this.currentQuery;
-    if (this.currentCategory) queryParams.category = this.currentCategory;
-    if (this.currentPage > 0) queryParams.page = this.currentPage;
-
-    this.router.navigate([], {
-      relativeTo: this.route,
-      queryParams: queryParams,
-      queryParamsHandling: 'merge',
-    });
-  }
-
-  trackByProductId(_index: number, product: Product): string {
-    return product.id;
-  }
-
-  trackByCategory(_index: number, category: string): string {
-    return category;
-  }
-
-  handleImageError(event: any): void {
-    event.target.onerror = null;
-    event.target.src =
-      'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzAwIiBoZWlnaHQ9IjIwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSIjZjBmMGYwIi8+PHRleHQgeD0iNTAlIiB5PSI1MCUiIGZvbnQtZmFtaWx5PSJBcmlhbCwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxNCIgZmlsbD0iIzk5OSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZHk9Ii4zZW0iPkltYWdlIG5vdCBhdmFpbGFibGU8L3RleHQ+PC9zdmc+';
-  }
-
-  getProductImage(product: Product): string {
-    // Use placehold.co for placeholder images with product-specific dimensions and text
-    const placeholder = `https://placehold.co/300x300/cccccc/969696?text=${encodeURIComponent(product.name || 'Product')}`;
-    if (product.images && product.images.length > 0) {
-      const imageUrl = product.images[0];
-      // NgOptimizedImage requires a non-empty ngSrc.
-      if (!imageUrl) {
-        return placeholder;
-      }
-      // Check if it's a full URL
-      if (imageUrl.startsWith('http://') || imageUrl.startsWith('https://')) {
-        return imageUrl;
-      }
-      // Otherwise, assume it's a local image
-      return imageUrl;
-    }
-    return placeholder;
-  }
-
-  formatPrice(price: number): string {
-    return new Intl.NumberFormat('bn-BD', {
-      style: 'currency',
-      currency: 'BDT',
-    }).format(price);
-  }
-
-  getStockStatus(stock: number): string {
-    if (stock === 0) return 'Out of Stock';
-    if (stock < 10) return `Only ${stock} left`;
-    return 'In Stock';
-  }
-
-  getStockClass(stock: number): string {
-    if (stock === 0) return 'out-of-stock';
-    if (stock < 10) return 'low-stock';
-    return 'in-stock';
-  }
-
-  // Cart functionality
-  isAddingToCart = false;
-
-  viewProductDetails(productId: string): void {
-    this.router.navigate(['/marketplace/products', productId]);
-  }
-
-  async addToCart(product: any): Promise<void> {
-    if (this.isAddingToCart || product.stockQuantity === 0) return;
-
-    // Check if user is authenticated
-    if (!this.auth.isAuthenticated()) {
-      if (this.toastService) {
-        this.toastService.error('Please sign in to add items to cart', '');
-      } else {
-        logger.error('Please sign in to add items to cart');
-      }
-      this.router.navigate(['/signin'], {
-        queryParams: { returnUrl: this.router.url },
+    this.cdr.markForCheck();
+    this.marketplaceService
+      .getProducts({
+        page: this.page,
+        size: PAGE_SIZE,
+        query: this.query || undefined,
+        category: this.category || undefined,
+      })
+      .subscribe({
+        next: (response) => {
+          this.products = response.data ?? [];
+          this.totalPages = response.pagination?.totalPages ?? 0;
+          this.loading = false;
+          this.cdr.markForCheck();
+        },
+        error: (err) => {
+          logger.error('marketplace.list_failed', err?.status);
+          this.error = 'Products could not be loaded.';
+          this.loading = false;
+          this.cdr.markForCheck();
+        },
       });
+  }
+
+  addToCart(product: Product): void {
+    if (!this.signedIn) {
+      this.router.navigate(['/signin'], { queryParams: { returnUrl: this.router.url } });
       return;
     }
+    this.adding = product.id;
+    this.marketplaceService.addToCart({ productId: product.id, quantity: 1 }).subscribe({
+      next: () => {
+        this.adding = null;
+        this.toastService.success(`${product.name} added to cart`, '');
+        this.cdr.markForCheck();
+      },
+      error: () => {
+        this.adding = null;
+        this.toastService.error('Could not add to cart', 'Please try again.');
+        this.cdr.markForCheck();
+      },
+    });
+  }
 
-    this.isAddingToCart = true;
+  price(amount: number): string {
+    return formatMoney(amount);
+  }
 
-    try {
-      const response = await this.marketplaceService
-        .addToCart({
-          productId: product.id,
-          quantity: 1,
-        })
-        .toPromise();
+  label(category: string | null): string {
+    return categoryLabel(category);
+  }
 
-      if (response && response.success) {
-        this.toastService.success('Item added to cart successfully', '');
-      } else {
-        this.toastService.error('Failed to add item to cart', '');
-      }
-    } catch (error) {
-      logger.error('Error adding to cart:', error);
-      this.toastService.error('Failed to add item to cart', '');
-    } finally {
-      this.isAddingToCart = false;
-      this.cdr.markForCheck();
-    }
+  icon(category: string): string {
+    return categoryIcon(category);
+  }
+
+  noPhoto(event: Event): void {
+    (event.target as HTMLImageElement).style.visibility = 'hidden';
+  }
+
+  /** Keeps filters in the URL so a filtered view can be shared or reloaded. */
+  private sync(): void {
+    const queryParams: Record<string, string | number | null> = {
+      category: this.category,
+      query: this.query || null,
+      page: this.page || null,
+    };
+    this.router.navigate([], { relativeTo: this.route, queryParams, replaceUrl: true });
+    this.loadProducts();
   }
 }

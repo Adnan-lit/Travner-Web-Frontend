@@ -1,120 +1,86 @@
-<div class="cart-container">
-  <h1 class="page-title">Your cart</h1>
+<div class="page">
+  <a routerLink="/marketplace" class="back"><i class="fas fa-arrow-left" aria-hidden="true"></i> Marketplace</a>
+  <h1>Your cart</h1>
 
-  <!-- Loading State -->
   @if (loading) {
-    <div class="loading-state">
-      <div class="spinner"></div>
-      <p>Loading your cart...</p>
+    <p class="state" role="status">Loading your cart…</p>
+  } @else if (error) {
+    <div class="state">
+      <p>{{ error }}</p>
+      <button type="button" class="btn btn-secondary" (click)="loadCart()">Try again</button>
     </div>
-  }
-
-  <!-- Error State -->
-  @if (error && !loading) {
-    <div class="error-state">
-      <p class="error-message">{{ error }}</p>
-      <button class="btn btn-secondary" (click)="loadCart()">Try Again</button>
+  } @else if (!cart || cart.items.length === 0) {
+    <div class="state">
+      <i class="fas fa-bag-shopping empty-icon" aria-hidden="true"></i>
+      <p>Your cart is empty</p>
+      <a routerLink="/marketplace" class="btn btn-primary">Browse the marketplace</a>
     </div>
-  }
-
-  <!-- Empty Cart -->
-  @if (!loading && !error && cart && cart.items.length === 0) {
-    <div class="empty-cart">
-      <div class="empty-cart-icon">
-        <i class="fas fa-shopping-cart"></i>
-      </div>
-      <h2>Your cart is empty</h2>
-      <p>Looks like you haven't added anything to your cart yet.</p>
-      <button class="btn btn-primary" (click)="continueShopping()">Continue Shopping</button>
-    </div>
-  }
-
-  <!-- Cart Content -->
-  @if (!loading && !error && cart && cart.items.length > 0) {
-    <div class="cart-content">
-      <div class="cart-items">
-        @for (item of cart.items; track item) {
-          <div class="cart-item">
-            <div class="item-image">
-              <img [src]="getCartItemImage()" alt="{{ item.titleSnapshot }}" (error)="handleImageError($event)" />
+  } @else {
+    <div class="layout">
+      <ul class="lines">
+        @for (item of cart.items; track item.productId) {
+          <li class="cart-item" [class.busy]="busy.has(item.productId)">
+            <a [routerLink]="['/marketplace/products', item.productId]" class="thumb">
+              @if (item.productImage) {
+                <img [src]="item.productImage" alt="" width="80" height="80" loading="lazy" />
+              } @else {
+                <i class="fas fa-box" aria-hidden="true"></i>
+              }
+            </a>
+            <div class="line-body">
+              <a [routerLink]="['/marketplace/products', item.productId]" class="line-name">{{ item.productName }}</a>
+              @if (item.sellerName) {
+                <span class="line-seller">Sold by {{ item.sellerName }}</span>
+              }
+              <span class="line-unit tabular">{{ price(item.unitPrice) }} each</span>
             </div>
-            <div class="item-details">
-              <h3 class="item-title">{{ item.titleSnapshot }}</h3>
-              <p class="item-price">{{ formatPrice(item.unitPrice) }}</p>
-            </div>
-            <div class="item-quantity">
-              <label for="quantity-{{ item.lineId }}">Quantity:</label>
-              <div class="quantity-controls">
-                <button
-                  class="quantity-btn"
-                  (click)="updateQuantity(item, item.quantity - 1)"
-                  [disabled]="updatingItemIds.has(item.lineId) || item.quantity <= 1"
-                >
-                  -
-                </button>
-                <input
-                  type="number"
-                  id="quantity-{{ item.lineId }}"
-                  [value]="item.quantity"
-                  min="1"
-                  max="10"
-                  class="quantity-input"
-                  (change)="onQuantityChange(item, $event)"
-                />
-                <button
-                  class="quantity-btn"
-                  (click)="updateQuantity(item, item.quantity + 1)"
-                  [disabled]="updatingItemIds.has(item.lineId) || item.quantity >= 10"
-                >
-                  +
-                </button>
-              </div>
-            </div>
-            <div class="item-total">
-              <span class="total-label">Total:</span>
-              <span class="total-amount">{{ formatPrice(getItemTotal(item)) }}</span>
-            </div>
-            <div class="item-actions">
+            <div class="qty" role="group" [attr.aria-label]="'Quantity of ' + item.productName">
               <button
-                class="btn btn-danger remove-btn"
-                (click)="removeItem(item.lineId)"
-                [disabled]="updatingItemIds.has(item.lineId)"
+                type="button"
+                (click)="setQuantity(item, item.quantity - 1)"
+                [attr.aria-label]="item.quantity === 1 ? 'Remove' : 'One fewer'"
               >
-                @if (!updatingItemIds.has(item.lineId)) {
-                  <span>Remove</span>
-                }
-                @if (updatingItemIds.has(item.lineId)) {
-                  <span>Removing...</span>
-                }
+                <i
+                  class="fas"
+                  [class.fa-minus]="item.quantity > 1"
+                  [class.fa-trash]="item.quantity === 1"
+                  aria-hidden="true"
+                ></i>
+              </button>
+              <span class="tabular" aria-live="polite">{{ item.quantity }}</span>
+              <button
+                type="button"
+                (click)="setQuantity(item, item.quantity + 1)"
+                [disabled]="item.quantity >= maxQuantity"
+                aria-label="One more"
+              >
+                <i class="fas fa-plus" aria-hidden="true"></i>
               </button>
             </div>
-          </div>
+            <span class="line-total tabular">{{ price(item.subtotal) }}</span>
+          </li>
         }
-      </div>
-      <div class="cart-summary">
-        <div class="summary-content">
-          <h2>Order Summary</h2>
-          <div class="summary-row">
-            <span>Subtotal:</span>
-            <span class="subtotal">{{ formatPrice(cart.totalAmount) }}</span>
+      </ul>
+
+      <aside class="summary">
+        <dl class="tabular">
+          <div>
+            <dt>Items</dt>
+            <dd>{{ cart.totalItems }}</dd>
           </div>
-          <div class="summary-row">
-            <span>Shipping:</span>
-            <span>Free</span>
+          <div>
+            <dt>Delivery</dt>
+            <dd>Free</dd>
           </div>
-          <div class="summary-row total-row">
-            <span>Total:</span>
-            <span class="total">{{ formatPrice(cart.totalAmount) }}</span>
+          <div class="grand">
+            <dt>Total</dt>
+            <dd>{{ price(cart.totalAmount) }}</dd>
           </div>
-          <div class="summary-actions">
-            <button class="btn btn-secondary" (click)="continueShopping()">Continue Shopping</button>
-            <button class="btn btn-primary" (click)="proceedToCheckout()">Proceed to Checkout</button>
-          </div>
-          @if (cart && cart.items.length > 0) {
-            <button class="btn btn-outline clear-cart-btn" (click)="clearCart()">Clear Cart</button>
-          }
-        </div>
-      </div>
+        </dl>
+        <a routerLink="/marketplace/checkout" class="btn btn-primary btn-lg checkout">Proceed to checkout</a>
+        <p class="pay-note">Cash on delivery, bKash, Rocket or Nagad</p>
+        <button type="button" class="btn btn-ghost btn-sm clear" (click)="clearCart()">Empty cart</button>
+      </aside>
     </div>
   }
 </div>

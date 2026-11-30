@@ -41,18 +41,17 @@ export interface UpdateProductRequest {
 }
 
 // Cart models
+/** Mirrors the backend CartDTO.CartItemDTO; a cart line is identified by its productId */
 export interface CartItem {
   productId: string;
   productName: string;
-  titleSnapshot: string;
   unitPrice: number;
   quantity: number;
   subtotal: number;
   sellerId: string;
-  sellerName: string;
-  productImage: string;
-  lineId: string;
-  addedAt: string;
+  sellerName?: string;
+  productImage?: string;
+  addedAt?: string;
 }
 
 export interface Cart {
@@ -71,6 +70,7 @@ export interface AddToCartRequest {
 }
 
 export interface UpdateCartItemRequest {
+  productId: string;
   quantity: number;
 }
 

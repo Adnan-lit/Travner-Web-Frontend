@@ -1,18 +1,21 @@
 import { logger } from '../../../core/logging/logger';
 import { Component, OnInit, inject } from '@angular/core';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { HttpErrorResponse } from '@angular/common/http';
+import { Observable, map } from 'rxjs';
 import { Product } from '../../../models/marketplace.model';
 import { MarketplaceService } from '../../../services/marketplace.service';
 import { ToastService } from '../../../services/toast.service';
 import { AuthService } from '../../../services/auth.service';
-import { NgOptimizedImage } from '@angular/common';
-import { FormsModule } from '@angular/forms';
-import { CartSummaryComponent } from '../cart-summary/cart-summary.component';
+import { formatMoney } from '../../../shared/format';
+import { categoryIcon, categoryLabel } from '../../../shared/product-categories';
+
+const MAX_QUANTITY = 10;
 
 @Component({
   selector: 'app-product-detail',
   standalone: true,
-  imports: [FormsModule, CartSummaryComponent, NgOptimizedImage],
+  imports: [RouterLink],
   templateUrl: './product-detail.component.html',
   styleUrls: ['./product-detail.component.css'],
 })
@@ -25,136 +28,120 @@ export class ProductDetailComponent implements OnInit {
 
   product: Product | null = null;
   loading = true;
+  notFound = false;
   error: string | null = null;
-  selectedImageIndex = 0;
+  selectedImage = 0;
   quantity = 1;
+  adding = false;
 
   ngOnInit(): void {
-    const productId = this.route.snapshot.paramMap.get('id');
-    if (productId) {
-      this.loadProduct(productId);
-    } else {
-      this.error = 'Product ID not provided';
-      this.loading = false;
-    }
+    this.load();
   }
 
-  loadProduct(id: string): void {
+  load(): void {
+    const id = this.route.snapshot.paramMap.get('id');
+    if (!id) {
+      this.notFound = true;
+      this.loading = false;
+      return;
+    }
     this.loading = true;
     this.error = null;
-
     this.marketplaceService.getProductById(id).subscribe({
-      next: (response: any) => {
-        // Handle the ApiResponse structure
-        if (response && response.success && response.data) {
-          this.product = response.data;
-        } else {
-          this.product = null;
-        }
+      next: (response) => {
+        this.product = response.data ?? null;
+        this.notFound = !this.product;
         this.loading = false;
       },
-      error: (err: any) => {
-        logger.error('Error loading product:', err);
-        this.error = 'Failed to load product details. Please try again later.';
+      error: (err: HttpErrorResponse) => {
         this.loading = false;
-        this.toastService.error('Failed to load product details', this.error || '');
+        if (err?.status === 404) {
+          this.notFound = true;
+        } else {
+          logger.error('product.load_failed', err?.status);
+          this.error = 'This product could not be loaded.';
+        }
       },
     });
   }
 
-  selectImage(index: number): void {
-    this.selectedImageIndex = index;
+  get maxQuantity(): number {
+    return Math.min(MAX_QUANTITY, this.product?.stockQuantity ?? 0);
   }
 
-  increaseQuantity(): void {
-    if (this.product && this.quantity < 10) {
-      this.quantity++;
-    }
+  get images(): string[] {
+    return (this.product?.images ?? []).filter((src) => !!src);
   }
 
-  decreaseQuantity(): void {
-    if (this.quantity > 1) {
-      this.quantity--;
-    }
+  get category(): string {
+    return categoryLabel(this.product?.category);
   }
 
-  async addToCart(): Promise<void> {
-    if (!this.product) return;
+  get icon(): string {
+    return categoryIcon(this.product?.category);
+  }
 
-    // Check if user is authenticated
-    if (!this.authService.isAuthenticated()) {
-      this.toastService.error('Please sign in to add items to cart', '');
-      this.router.navigate(['/signin'], {
-        queryParams: { returnUrl: this.router.url },
-      });
-      return;
-    }
+  get total(): string {
+    return formatMoney((this.product?.price ?? 0) * this.quantity);
+  }
 
-    if (this.product.stockQuantity === 0) {
-      this.toastService.error('This product is out of stock', '');
-      return;
-    }
+  price(amount: number | undefined): string {
+    return formatMoney(amount);
+  }
 
-    if (this.quantity > this.product.stockQuantity) {
-      this.toastService.error('Only ${this.product.stockQuantity} items available in stock', '');
-      return;
-    }
+  step(delta: number): void {
+    this.quantity = Math.min(this.maxQuantity, Math.max(1, this.quantity + delta));
+  }
 
-    try {
-      await this.marketplaceService
-        .addToCart({
-          productId: this.product.id,
-          quantity: this.quantity,
-        })
-        .toPromise();
-
-      this.toastService.success('${this.product.name} added to cart', '');
-      this.quantity = 1; // Reset quantity after adding to cart
-    } catch (error: any) {
-      logger.error('Error adding to cart:', error);
-      const errorMessage = 'Failed to add item to cart';
-      this.toastService.error('Error', errorMessage);
-    }
+  addToCart(): void {
+    this.add().subscribe((ok) => {
+      if (ok) {
+        this.toastService.success(`${this.product!.name} added to cart`, '');
+        this.quantity = 1;
+      }
+    });
   }
 
   buyNow(): void {
-    // Add to cart and redirect to checkout
-    this.addToCart()
-      .then(() => {
-        this.router.navigate(['/marketplace/cart']);
-      })
-      .catch(() => {
-        // Error already handled in addToCart
-      });
+    this.add().subscribe((ok) => {
+      if (ok) {
+        this.router.navigate(['/marketplace/checkout']);
+      }
+    });
   }
 
-  getStockStatus(stock: number): string {
-    if (stock === 0) return 'Out of Stock';
-    if (stock < 5) return `Only ${stock} left`;
-    return 'In Stock';
-  }
-
-  getStockClass(stock: number): string {
-    if (stock === 0) return 'out-of-stock';
-    if (stock < 5) return 'low-stock';
-    return 'in-stock';
-  }
-
-  formatPrice(price: number): string {
-    return new Intl.NumberFormat('bn-BD', {
-      style: 'currency',
-      currency: 'BDT',
-    }).format(price);
-  }
-
-  handleImageError(event: Event): void {
-    const target = event.target as HTMLImageElement;
-    target.onerror = null;
-    target.src =
-      'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzAwIiBoZWlnaHQ9IjIwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSIjZjBmMGYwIi8+PHRleHQgeD0iNTAlIiB5PSI1MCUiIGZvbnQtZmFtaWx5PSJBcmlhbCwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxNCIgZmlsbD0iIzk5OSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZHk9Ii4zZW0iPkltYWdlIG5vdCBhdmFpbGFibGU8L3RleHQ+PC9zdmc+';
-  }
-
-  getPlaceholderImage(productName: string = 'Product'): string {
-    return `https://placehold.co/400x400/cccccc/969696?text=${encodeURIComponent(productName)}`;
+  /** Emits true once the item is in the cart, false if it could not be added. */
+  private add(): Observable<boolean> {
+    return new Observable<boolean>((subscriber) => {
+      if (!this.product || this.product.stockQuantity === 0) {
+        subscriber.next(false);
+        subscriber.complete();
+        return;
+      }
+      if (!this.authService.isAuthenticated()) {
+        this.router.navigate(['/signin'], { queryParams: { returnUrl: this.router.url } });
+        subscriber.next(false);
+        subscriber.complete();
+        return;
+      }
+      this.adding = true;
+      this.marketplaceService
+        .addToCart({ productId: this.product.id, quantity: this.quantity })
+        .pipe(map(() => true))
+        .subscribe({
+          next: (ok) => {
+            this.adding = false;
+            subscriber.next(ok);
+            subscriber.complete();
+          },
+          error: (err) => {
+            logger.error('product.add_to_cart_failed', err?.status);
+            this.adding = false;
+            this.toastService.error('Could not add to cart', 'There may not be enough in stock.');
+            subscriber.next(false);
+            subscriber.complete();
+          },
+        });
+    });
   }
 }
