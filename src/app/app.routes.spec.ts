@@ -1,5 +1,16 @@
 import { Route } from '@angular/router';
 import { routes } from './app.routes';
+import { AdminAnalyticsComponent } from './components/admin/admin-analytics/admin-analytics.component';
+import { AdminSettingsComponent } from './components/admin/admin-settings/admin-settings.component';
+import { ItineraryCreateComponent } from './components/itineraries/itinerary-create/itinerary-create.component';
+import { LocalGuideCreateComponent } from './components/local-guides/local-guide-create/local-guide-create.component';
+import { LocalGuideDetailComponent } from './components/local-guides/local-guide-detail/local-guide-detail.component';
+import { NotFoundComponent } from './components/error/not-found/not-found.component';
+import { ProductListComponent } from './components/marketplace/product-list/product-list.component';
+import { TravelBuddyCreateComponent } from './components/travel-buddies/travel-buddy-create/travel-buddy-create.component';
+import { TravelBuddyDetailComponent } from './components/travel-buddies/travel-buddy-detail/travel-buddy-detail.component';
+import { AdminGuard } from './guards/admin.guard';
+import { AuthGuard } from './guards/auth.guard';
 
 describe('app routes (P3-01/P3-02)', () => {
   const layout = routes.find((route) => route.path === '') as Route;
@@ -11,38 +22,38 @@ describe('app routes (P3-01/P3-02)', () => {
     return route as Route;
   }
 
-  async function loadedComponentName(route: Route): Promise<string> {
+  // Compare class references, not .name: bundlers may rename classes (e.g. "AuthGuard2").
+  async function loadedComponent(route: Route): Promise<unknown> {
     const loader = route.loadComponent as (() => Promise<unknown>) | undefined;
     if (!loader) {
-      return '';
+      return undefined;
     }
     const resolved = await loader();
-    const component = (resolved as { default?: unknown })?.default ?? resolved;
-    return (component as { name?: string })?.name ?? '';
+    return (resolved as { default?: unknown })?.default ?? resolved;
   }
 
-  function guardNames(route: Route): string[] {
-    return (route.canActivate ?? []).map((guard) => (guard as unknown as { name?: string }).name ?? '');
+  function guards(route: Route): unknown[] {
+    return route.canActivate ?? [];
   }
 
   it('routes create and detail paths to the real components', async () => {
-    expect(await loadedComponentName(child('travel-buddies/create'))).toBe('TravelBuddyCreateComponent');
-    expect(await loadedComponentName(child('travel-buddies/:id'))).toBe('TravelBuddyDetailComponent');
-    expect(await loadedComponentName(child('local-guides/create'))).toBe('LocalGuideCreateComponent');
-    expect(await loadedComponentName(child('local-guides/:id'))).toBe('LocalGuideDetailComponent');
-    expect(await loadedComponentName(child('itineraries/create'))).toBe('ItineraryCreateComponent');
+    expect(await loadedComponent(child('travel-buddies/create'))).toBe(TravelBuddyCreateComponent);
+    expect(await loadedComponent(child('travel-buddies/:id'))).toBe(TravelBuddyDetailComponent);
+    expect(await loadedComponent(child('local-guides/create'))).toBe(LocalGuideCreateComponent);
+    expect(await loadedComponent(child('local-guides/:id'))).toBe(LocalGuideDetailComponent);
+    expect(await loadedComponent(child('itineraries/create'))).toBe(ItineraryCreateComponent);
   });
 
   it('guards routes that create or manage user-owned data', () => {
     const guardedPaths = ['travel-buddies/create', 'local-guides/create', 'itineraries/create', 'profile', 'settings'];
 
     guardedPaths.forEach((path) => {
-      expect(guardNames(child(path))).toContain('AuthGuard');
+      expect(guards(child(path))).toContain(AuthGuard);
     });
   });
 
   it('uses the canonical product list component for the marketplace', async () => {
-    expect(await loadedComponentName(child('marketplace'))).toBe('ProductListComponent');
+    expect(await loadedComponent(child('marketplace'))).toBe(ProductListComponent);
   });
 
   it('uses real admin analytics and settings pages instead of the dashboard', async () => {
@@ -51,17 +62,17 @@ describe('app routes (P3-01/P3-02)', () => {
     const analytics = adminChildren.find((route) => route.path === 'analytics') as Route;
     const settings = adminChildren.find((route) => route.path === 'settings') as Route;
 
-    expect(await loadedComponentName(analytics)).toBe('AdminAnalyticsComponent');
-    expect(await loadedComponentName(settings)).toBe('AdminSettingsComponent');
-    expect(guardNames(admin)).toContain('AdminGuard');
+    expect(await loadedComponent(analytics)).toBe(AdminAnalyticsComponent);
+    expect(await loadedComponent(settings)).toBe(AdminSettingsComponent);
+    expect(guards(admin)).toContain(AdminGuard);
   });
 
   it('renders the 404 page for unknown URLs', async () => {
     const explicitNotFound = routes.find((route) => route.path === '404') as Route;
     const wildcard = routes.find((route) => route.path === '**') as Route;
 
-    expect(await loadedComponentName(explicitNotFound)).toBe('NotFoundComponent');
-    expect(await loadedComponentName(wildcard)).toBe('NotFoundComponent');
+    expect(await loadedComponent(explicitNotFound)).toBe(NotFoundComponent);
+    expect(await loadedComponent(wildcard)).toBe(NotFoundComponent);
     expect(wildcard.redirectTo).toBeUndefined();
   });
 
