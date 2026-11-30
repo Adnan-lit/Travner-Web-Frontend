@@ -686,11 +686,6 @@ export class ChatComponent implements OnInit, OnDestroy, AfterViewInit {
         },
       });
   }
-
-  showConversationInfo(): void {
-    logger.debug('Show conversation info');
-    // TODO: Implement conversation info
-  }
 }
 
 /** "Online", "Last seen 5m ago", or '' when nothing is known (never online since the server started). */

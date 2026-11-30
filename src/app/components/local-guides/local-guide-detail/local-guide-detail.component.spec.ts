@@ -12,7 +12,6 @@ describe('LocalGuideDetailComponent', () => {
 
   const guide: LocalGuide = {
     id: 'guide-1',
-    userId: 'user-1',
     location: 'Lisbon',
     languages: ['English', 'Portuguese'],
     specialties: ['History', 'Food'],
@@ -26,7 +25,7 @@ describe('LocalGuideDetailComponent', () => {
     totalBookings: 0,
     createdAt: '2026-01-01T00:00:00Z',
     updatedAt: '2026-01-01T00:00:00Z',
-    author: {
+    user: {
       id: 'user-1',
       userName: 'lisbon_local',
       firstName: 'Ana',

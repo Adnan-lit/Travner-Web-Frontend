@@ -109,9 +109,12 @@ export interface TravelBuddyCreate {
 }
 
 // Local Guide models
+/** Mirrors the backend LocalGuideDTO. */
 export interface LocalGuide {
   id: string;
-  userId: string;
+  user?: Pick<User, 'id' | 'userName' | 'firstName' | 'lastName' | 'profileImageUrl'>;
+  city?: string;
+  country?: string;
   location: string;
   languages: string[];
   specialties: string[];
@@ -129,7 +132,6 @@ export interface LocalGuide {
   experience?: string[];
   createdAt: string;
   updatedAt: string;
-  author?: User;
 }
 
 export interface LocalGuideCreate {

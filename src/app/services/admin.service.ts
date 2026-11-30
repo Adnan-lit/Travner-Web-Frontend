@@ -7,6 +7,17 @@ import { getApiBaseUrl } from '../config/runtime.config';
 import { ApiResponse, ApiListResponse } from '../models/api-response.model';
 import { AdminUser, SystemStats, AdminPost, AdminProduct } from '../models/common.model';
 
+/** Shape of GET /api/analytics/dashboard (AnalyticsService.getDashboardAnalytics). */
+export interface AnalyticsDashboard {
+  overview: {
+    users: { total: number; active: number; newThisMonth: number };
+    content: { posts: number; comments: number; itineraries: number; travelBuddies: number };
+    marketplace: { products: number; orders: number; revenue: number };
+    engagement: { chatMessages: number; votes: number };
+  };
+  chat: { totalMessages: number; uniqueConversations: number; messagesByHour: Record<string, number> };
+}
+
 @Injectable({
   providedIn: 'root',
 })
@@ -14,6 +25,10 @@ export class AdminService {
   private http = inject(HttpClient);
 
   private readonly API_BASE_URL = getApiBaseUrl();
+
+  getAnalyticsDashboard(): Observable<ApiResponse<AnalyticsDashboard>> {
+    return this.http.get<ApiResponse<AnalyticsDashboard>>(`${this.API_BASE_URL}/api/analytics/dashboard`);
+  }
 
   // User Management
 

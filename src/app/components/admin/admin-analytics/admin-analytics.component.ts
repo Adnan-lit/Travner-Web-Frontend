@@ -1,152 +1,81 @@
 import { logger } from '../../../core/logging/logger';
-import { Component, OnInit, DestroyRef, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
-import { RouterModule } from '@angular/router';
-import { Subject, interval, takeUntil } from 'rxjs';
+import { Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { AdminService } from '../../../services/admin.service';
-import { AuthService } from '../../../services/auth.service';
-import { MarketplaceService } from '../../../services/marketplace.service';
+import { DecimalPipe } from '@angular/common';
+import { AdminService, AnalyticsDashboard } from '../../../services/admin.service';
 
-interface AnalyticsData {
-  users: {
-    total: number;
-    active: number;
-    newThisMonth: number;
-    growth: number;
-  };
-  posts: {
-    total: number;
-    thisMonth: number;
-    popularTags: Array<{ tag: string; count: number }>;
-  };
-  marketplace: {
-    totalProducts: number;
-    totalOrders: number;
-    revenue: number;
-    pendingOrders: number;
-  };
-  chat: {
-    totalConversations: number;
-    activeConversations: number;
-    messagesToday: number;
-  };
-  system: {
-    uptime: string;
-    lastBackup: string;
-    storageUsed: string;
-    performance: 'excellent' | 'good' | 'fair' | 'poor';
-  };
+interface HourBar {
+  hour: number;
+  count: number;
+  /** Share of the busiest hour, 0 to 100 */
+  height: number;
 }
 
 @Component({
   selector: 'app-admin-analytics',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule],
+  imports: [DecimalPipe],
   templateUrl: './admin-analytics.component.html',
   styleUrl: './admin-analytics.component.css',
 })
 export class AdminAnalyticsComponent implements OnInit {
-  private adminService = inject(AdminService);
-  private authService = inject(AuthService);
-  private marketplaceService = inject(MarketplaceService);
-
-  analyticsData: AnalyticsData | null = null;
-  isLoading = false;
-  autoRefresh = false;
-
+  private readonly adminService = inject(AdminService);
   private readonly destroyRef = inject(DestroyRef);
-  private readonly refreshStop$ = new Subject<void>();
-  private refreshInterval$ = interval(30000);
+
+  readonly data = signal<AnalyticsDashboard | null>(null);
+  readonly hours = signal<HourBar[]>([]);
+  readonly busiestHour = signal<HourBar | null>(null);
+  readonly loading = signal(true);
+  readonly error = signal(false);
+  readonly updatedAt = signal<Date | null>(null);
 
   ngOnInit(): void {
-    this.loadAnalyticsData();
+    this.load();
   }
 
-  private loadAnalyticsData(): void {
-    this.isLoading = true;
-
-    // Simulate loading analytics data
-    setTimeout(() => {
-      this.analyticsData = {
-        users: {
-          total: 1250,
-          active: 890,
-          newThisMonth: 45,
-          growth: 12.5,
+  load(): void {
+    this.loading.set(true);
+    this.error.set(false);
+    this.adminService
+      .getAnalyticsDashboard()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (response) => {
+          const dashboard = response.data ?? null;
+          this.data.set(dashboard);
+          this.setHours(dashboard?.chat?.messagesByHour ?? {});
+          this.updatedAt.set(new Date());
+          this.loading.set(false);
         },
-        posts: {
-          total: 3420,
-          thisMonth: 156,
-          popularTags: [
-            { tag: 'travel', count: 234 },
-            { tag: 'bangladesh', count: 189 },
-            { tag: 'adventure', count: 156 },
-            { tag: 'food', count: 134 },
-            { tag: 'culture', count: 98 },
-          ],
+        error: (err) => {
+          logger.error('admin.analytics.load_failed', err?.status);
+          this.error.set(true);
+          this.loading.set(false);
         },
-        marketplace: {
-          totalProducts: 89,
-          totalOrders: 234,
-          revenue: 45600,
-          pendingOrders: 12,
-        },
-        chat: {
-          totalConversations: 567,
-          activeConversations: 89,
-          messagesToday: 2340,
-        },
-        system: {
-          uptime: '99.9%',
-          lastBackup: '2 hours ago',
-          storageUsed: '2.3 GB / 10 GB',
-          performance: 'excellent',
-        },
-      };
-      this.isLoading = false;
-    }, 1000);
-  }
-
-  refreshData(): void {
-    this.loadAnalyticsData();
-  }
-
-  toggleAutoRefresh(): void {
-    if (this.autoRefresh) {
-      this.refreshInterval$.pipe(takeUntil(this.refreshStop$), takeUntilDestroyed(this.destroyRef)).subscribe(() => {
-        this.refreshData();
       });
-    } else {
-      this.refreshStop$.next();
-    }
   }
 
-  formatCurrency(amount: number): string {
-    return new Intl.NumberFormat('en-BD', {
-      style: 'currency',
-      currency: 'BDT',
-    }).format(amount);
+  formatTaka(amount: number | undefined): string {
+    return new Intl.NumberFormat('en-BD', { style: 'currency', currency: 'BDT', maximumFractionDigits: 0 }).format(
+      amount ?? 0,
+    );
   }
 
-  exportData(): void {
-    // Implement data export functionality
-    logger.debug('Exporting analytics data...');
+  hourLabel(hour: number): string {
+    const suffix = hour < 12 ? 'am' : 'pm';
+    const h = hour % 12 === 0 ? 12 : hour % 12;
+    return `${h}${suffix}`;
   }
 
-  runSystemCheck(): void {
-    // Implement system check functionality
-    logger.debug('Running system check...');
-  }
-
-  cleanupData(): void {
-    // Implement data cleanup functionality
-    logger.debug('Cleaning up old data...');
-  }
-
-  backupSystem(): void {
-    // Implement system backup functionality
-    logger.debug('Creating system backup...');
+  private setHours(byHour: Record<string, number>): void {
+    const counts = Array.from({ length: 24 }, (_, hour) => byHour[String(hour)] ?? 0);
+    const max = Math.max(...counts);
+    const bars = counts.map((count, hour) => ({
+      hour,
+      count,
+      height: max > 0 ? Math.max(count > 0 ? 4 : 0, Math.round((count / max) * 100)) : 0,
+    }));
+    this.hours.set(bars);
+    this.busiestHour.set(max > 0 ? (bars.find((bar) => bar.count === max) ?? null) : null);
   }
 }

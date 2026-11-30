@@ -94,13 +94,11 @@ export class CheckoutComponent implements OnInit {
     const customerInfo: CustomerInfo = this.checkoutForm.value;
 
     this.marketplaceService.checkout(customerInfo).subscribe({
-      next: () => {
+      next: (response) => {
         this.submitting = false;
         this.toastService.success('Order placed', '');
-
-        // Navigate to order confirmation page
-        // TODO: Extract order ID from response if available
-        this.router.navigate(['/marketplace/orders']);
+        const orderId = response?.data?.id;
+        this.router.navigate(orderId ? ['/marketplace/orders', orderId] : ['/marketplace/orders']);
       },
       error: (err: any) => {
         logger.error('Error during checkout:', err);

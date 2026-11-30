@@ -67,7 +67,7 @@ export class LocalGuideDetailComponent implements OnInit {
   }
 
   get displayName(): string {
-    const author = this.guide?.author;
+    const author = this.guide?.user;
     if (!author) {
       return 'Unknown guide';
     }
