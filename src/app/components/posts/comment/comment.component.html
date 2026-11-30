@@ -1,0 +1,91 @@
+<div class="comment" [class.reply]="isReply" [class.has-replies]="hasReplies">
+  <div class="comment-header">
+    <div class="comment-author">
+      <div class="author-avatar">{{ getInitials(comment?.authorName || '') }}</div>
+      <div class="author-info">
+        <span class="author-name">{{ comment?.authorName }}</span>
+        <span class="comment-date">{{ formatDate(comment?.createdAt || '') }}</span>
+      </div>
+    </div>
+
+    @if (canModifyComment()) {
+      <div class="comment-actions">
+        <button class="edit-btn" (click)="startEditing()">Edit</button>
+        <button class="delete-btn" (click)="deleteComment()">Delete</button>
+      </div>
+    }
+  </div>
+
+  <div class="comment-content">
+    <!-- Edit Mode -->
+    @if (isEditing) {
+      <form [formGroup]="commentForm" (ngSubmit)="updateComment()" class="edit-form">
+        <textarea formControlName="content" rows="3" class="form-control"></textarea>
+        <div class="form-actions">
+          <button type="button" class="cancel-btn" (click)="cancelEdit()">Cancel</button>
+          <button type="submit" class="save-btn" [disabled]="commentForm.invalid || updating">
+            {{ updating ? 'Updating...' : 'Update' }}
+          </button>
+        </div>
+      </form>
+    }
+
+    <!-- View Mode -->
+    @if (!isEditing) {
+      <p>{{ comment?.content }}</p>
+    }
+  </div>
+
+  <div class="comment-footer">
+    <div class="vote-actions">
+      <button class="vote-btn upvote" (click)="upvoteComment()">
+        <svg width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7" />
+        </svg>
+        <span>{{ comment?.likes || 0 }}</span>
+      </button>
+
+      <button class="vote-btn downvote" (click)="downvoteComment()">
+        <svg width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+        </svg>
+        <span>{{ comment?.likes || 0 }}</span>
+      </button>
+    </div>
+
+    @if (!isReply) {
+      <button class="reply-btn" (click)="toggleReplyForm()">
+        {{ showReplyForm ? 'Cancel' : 'Reply' }}
+      </button>
+    }
+  </div>
+
+  <!-- Reply Form -->
+  @if (showReplyForm && !isReply) {
+    <div class="reply-form-container">
+      <form [formGroup]="replyForm" (ngSubmit)="submitReply()" class="reply-form">
+        <textarea formControlName="content" placeholder="Write a reply..." rows="2" class="form-control"></textarea>
+        <div class="form-actions">
+          <button type="submit" class="submit-btn" [disabled]="replyForm.invalid || submittingReply">
+            {{ submittingReply ? 'Posting...' : 'Post Reply' }}
+          </button>
+        </div>
+      </form>
+    </div>
+  }
+
+  <!-- Nested Replies -->
+  @if (hasReplies) {
+    <div class="replies">
+      @for (reply of replies; track reply) {
+        <app-comment
+          [comment]="reply"
+          [postId]="postId"
+          [isReply]="true"
+          (commentUpdated)="onCommentUpdated($event)"
+          (commentDeleted)="onCommentDeleted($event)"
+        ></app-comment>
+      }
+    </div>
+  }
+</div>
