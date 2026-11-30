@@ -165,7 +165,7 @@ export class PostEditComponent implements OnInit {
 
   private updatePost(payload: PostUpdate): void {
     this.postService.updatePost(this.postId!, payload).subscribe({
-      next: (updated: any) => {
+      next: () => {
         this.saving = false;
         // Use the original postId for navigation since updated['id'] might be undefined
         this.router.navigate(['/community', this.postId]);

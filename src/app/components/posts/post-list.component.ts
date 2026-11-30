@@ -65,8 +65,8 @@ export class PostListComponent implements OnInit {
     // Setup search debouncing
     this.searchSubject
       .pipe(debounceTime(300), distinctUntilChanged(), takeUntilDestroyed(this.destroyRef))
-      .subscribe((query) => {
-        this.performSearch(query);
+      .subscribe(() => {
+        this.performSearch();
       });
 
     this.loadPosts();
@@ -120,7 +120,7 @@ export class PostListComponent implements OnInit {
     this.searchSubject.next(this.searchQuery);
   }
 
-  private performSearch(query: string): void {
+  private performSearch(): void {
     this.applyFilters();
   }
 
@@ -139,7 +139,7 @@ export class PostListComponent implements OnInit {
 
   filterByTag(tag: string): void {
     this.searchQuery = tag;
-    this.performSearch(tag);
+    this.performSearch();
   }
 
   private applyFilters(): void {

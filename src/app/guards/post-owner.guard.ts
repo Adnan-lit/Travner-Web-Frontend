@@ -11,20 +11,15 @@ export class PostOwnerGuard implements CanActivate {
   private authService = inject(AuthService);
   private router = inject(Router);
 
-  canActivate(route: ActivatedRouteSnapshot): Observable<boolean> {
+  canActivate(_route: ActivatedRouteSnapshot): Observable<boolean> {
     // Check if user is authenticated
     if (!this.authService.isAuthenticated()) {
       this.router.navigate(['/signin']);
       return of(false);
     }
 
-    // Get the post ID from the route
-    const postId = route.params['id'];
-
-    // In a real implementation, you would make an API call to verify
-    // that the current user is the owner of the post
-    // For now, we'll just check if the user is authenticated
-    // and allow access (this would be enhanced in a real app)
+    // UX-only gate: the backend enforces ownership on every post update, and
+    // the edit page shows its error if the user doesn't own the post.
 
     return of(true);
   }

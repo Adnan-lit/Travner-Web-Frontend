@@ -780,10 +780,6 @@ export class PostDetailComponent implements OnInit {
   commentLoading = false;
 
   // Reply state
-  replyForm!: FormGroup;
-  replySubmitted = false;
-  replyLoading = false;
-  activeReplyId: string | null = null;
 
   // Pagination for comments
   currentCommentPage = 0;
@@ -826,11 +822,6 @@ export class PostDetailComponent implements OnInit {
   initForms(): void {
     // Comment form
     this.commentForm = this.formBuilder.group({
-      content: ['', [Validators.required]],
-    });
-
-    // Reply form
-    this.replyForm = this.formBuilder.group({
       content: ['', [Validators.required]],
     });
   }
@@ -958,25 +949,6 @@ export class PostDetailComponent implements OnInit {
     return isPostOwner(postOwner, user);
   }
 
-  canModifyComment(comment: Comment): boolean {
-    if (!comment || !this.currentUser) return false;
-
-    // Handle complex ID structure from API
-    let currentUserId: string | number | null = null;
-    if (this.currentUser.id != null) {
-      if (typeof this.currentUser.id === 'object' && 'timestamp' in this.currentUser.id) {
-        currentUserId = this.currentUser.id.timestamp;
-      } else {
-        currentUserId = this.currentUser.id;
-      }
-    }
-
-    const isAuthor = currentUserId === comment.authorId;
-    const isAdmin = this.authService.hasRole('ADMIN');
-
-    return isAuthor || isAdmin;
-  }
-
   onUpvote(): void {
     if (!this.postId || !this.isAuthenticated) return;
 
@@ -1043,7 +1015,7 @@ export class PostDetailComponent implements OnInit {
     };
 
     this.postService.createComment(this.postId, commentData).subscribe({
-      next: (newComment) => {
+      next: () => {
         this.commentLoading = false;
         this.commentSubmitted = false;
 
@@ -1073,128 +1045,8 @@ export class PostDetailComponent implements OnInit {
     }
   }
 
-  onCommentDeleted(commentId: string): void {
+  onCommentDeleted(_commentId: string): void {
     // Refresh the comments list
     this.loadComments();
-  }
-
-  toggleReplyForm(commentId: string): void {
-    if (this.activeReplyId === commentId) {
-      this.cancelReply();
-    } else {
-      this.activeReplyId = commentId;
-      this.replyForm.reset();
-      this.replySubmitted = false;
-    }
-  }
-
-  cancelReply(): void {
-    this.activeReplyId = null;
-    this.replyForm.reset();
-  }
-
-  onSubmitReply(parentId: string): void {
-    if (!this.postId || !this.isAuthenticated) return;
-
-    this.replySubmitted = true;
-
-    if (this.replyForm.invalid) {
-      return;
-    }
-
-    this.replyLoading = true;
-
-    const replyData: CommentCreate = {
-      content: this.replyForm.get('content')?.value,
-      postId: this.postId!,
-      // parentId: parentId // Removed as it's not in CommentCreate model
-    };
-
-    this.postService.createComment(this.postId, replyData).subscribe({
-      next: (newReply) => {
-        this.replyLoading = false;
-        this.replySubmitted = false;
-        this.activeReplyId = null;
-
-        // Reset form
-        this.replyForm.reset();
-
-        // Refresh comments
-        this.loadComments();
-      },
-      error: (error) => {
-        logger.error('Error creating reply:', error);
-        this.replyLoading = false;
-      },
-    });
-  }
-
-  onEditComment(comment: Comment): void {
-    // Implement comment editing functionality
-    // This could be done inline or with a separate form
-  }
-
-  onDeleteComment(comment: Comment): void {
-    if (!this.postId) return;
-
-    if (confirm('Are you sure you want to delete this comment? This action cannot be undone.')) {
-      this.postService.deleteComment(this.postId, comment.id).subscribe({
-        next: () => {
-          // Refresh comments
-          this.loadComments();
-        },
-        error: (error) => {
-          logger.error('Error deleting comment:', error);
-        },
-      });
-    }
-  }
-
-  onUpvoteComment(comment: Comment): void {
-    if (!this.postId || !this.isAuthenticated) return;
-
-    this.postService.upvoteComment(this.postId, comment.id).subscribe({
-      next: (updatedComment) => {
-        // Update comment in the list
-        this.updateCommentInList(updatedComment.data);
-      },
-      error: (error) => {
-        logger.error('Error upvoting comment:', error);
-      },
-    });
-  }
-
-  onDownvoteComment(comment: Comment): void {
-    if (!this.postId || !this.isAuthenticated) return;
-
-    this.postService.downvoteComment(this.postId, comment.id).subscribe({
-      next: (updatedComment) => {
-        // Update comment in the list
-        this.updateCommentInList(updatedComment.data);
-      },
-      error: (error) => {
-        logger.error('Error downvoting comment:', error);
-      },
-    });
-  }
-
-  private updateCommentInList(updatedComment: Comment): void {
-    // Find and update the comment in the list (either top-level or reply)
-    const updateComment = (comments: Comment[]) => {
-      for (let i = 0; i < comments.length; i++) {
-        if (comments[i].id === updatedComment.id) {
-          comments[i] = updatedComment;
-          return true;
-        }
-
-        if ((comments[i] as any).replies) {
-          const found = updateComment((comments[i] as any).replies!);
-          if (found) return true;
-        }
-      }
-      return false;
-    };
-
-    updateComment(this.comments);
   }
 }

@@ -69,7 +69,7 @@ export class AdminSettingsComponent implements OnInit {
         }),
       )
       .subscribe({
-        next: (response: ApiResponse<{ message: string }>) => {
+        next: () => {
           this.successMessage = 'Cache cleared';
           this.loadHealth();
         },

@@ -94,7 +94,7 @@ export class CheckoutComponent implements OnInit {
     const customerInfo: CustomerInfo = this.checkoutForm.value;
 
     this.marketplaceService.checkout(customerInfo).subscribe({
-      next: (response: any) => {
+      next: () => {
         this.submitting = false;
         this.toastService.success('Order placed successfully!', '');
 

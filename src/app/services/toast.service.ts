@@ -228,11 +228,4 @@ export class ToastService {
       },
     });
   }
-
-  /**
-   * Show confirmation toast
-   */
-  showConfirmation(title: string, message: string, confirmCallback: () => void, cancelCallback?: () => void): string {
-    return this.showWithAction('warning', title, message, 'Confirm', confirmCallback, 15000);
-  }
 }

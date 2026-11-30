@@ -160,14 +160,6 @@ export class CommentService {
   }
 
   /**
-   * Vote on a comment (alias for voteComment)
-   */
-  voteOnComment(commentId: string, voteData: { isUpvote: boolean }): Observable<ApiResponse<Comment>> {
-    // This method needs postId, but we'll need to get it from the comment or pass it
-    throw new Error('voteOnComment requires postId. Use voteComment instead.');
-  }
-
-  /**
    * Add comment to post (alias for createComment)
    */
   addCommentToPost(postId: string, commentData: CreateCommentRequest): Observable<ApiResponse<Comment>> {

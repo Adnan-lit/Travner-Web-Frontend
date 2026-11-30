@@ -238,7 +238,7 @@ export class AIChatComponent implements OnInit, AfterViewInit {
     this.isTyping = true;
 
     this.aiChatService.sendMessage(message).subscribe({
-      next: (response) => {
+      next: () => {
         this.isLoading = false;
         this.isTyping = false;
         this.scrollToBottom();

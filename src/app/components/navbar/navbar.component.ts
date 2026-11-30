@@ -116,7 +116,7 @@ export class NavbarComponent implements OnInit {
       if (!supported) {
         document.documentElement.classList.add('no-backdrop-filter');
       }
-    } catch (_) {
+    } catch {
       document.documentElement.classList.add('no-backdrop-filter');
     }
   }

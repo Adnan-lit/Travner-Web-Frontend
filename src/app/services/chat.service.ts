@@ -195,7 +195,7 @@ export class ChatService {
     const endpoint = `${this.API_BASE_URL}/api/chat/conversations/${conversationId}/mark-read`;
 
     return this.http.post<ApiResponse<void>>(endpoint, {}).pipe(
-      map((response) => void 0),
+      map(() => undefined),
       catchError((error) => {
         logger.error('Error marking messages as read:', error);
         return of(void 0);

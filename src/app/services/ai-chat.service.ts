@@ -59,11 +59,11 @@ export class AIChatService {
     // Add user message to session
     this.addMessageToSession(userMessage, sessionId);
 
-    // Try backend AI service first, fallback to direct OpenRouter
+    // Backend proxies OpenRouter; if it is unreachable, show an "unavailable" reply
     return this.sendMessageToBackend(message).pipe(
       catchError((error) => {
-        logger.warn('Backend AI service unavailable, using direct OpenRouter:', error);
-        return this.sendMessageToOpenRouter(message);
+        logger.warn('Backend AI service unavailable:', error);
+        return this.unavailableResponse();
       }),
     );
   }
@@ -99,10 +99,9 @@ export class AIChatService {
   }
 
   /**
-   * Send message directly to OpenRouter - fallback (should not be used in production)
-   * Note: This requires CORS to be properly configured and API key should be handled server-side
+   * Shown when the backend AI endpoint is unreachable; the browser never calls OpenRouter directly.
    */
-  private sendMessageToOpenRouter(message: string): Observable<AIChatMessage> {
+  private unavailableResponse(): Observable<AIChatMessage> {
     // In production, always use backend. This is just a fallback that won't work without backend proxy
     const errorMessage: AIChatMessage = {
       id: this.generateId(),

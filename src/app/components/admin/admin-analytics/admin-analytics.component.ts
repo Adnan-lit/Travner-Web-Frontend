@@ -40,17 +40,6 @@ interface AnalyticsData {
   };
 }
 
-interface ChartData {
-  labels: string[];
-  datasets: Array<{
-    label: string;
-    data: number[];
-    backgroundColor?: string;
-    borderColor?: string;
-    fill?: boolean;
-  }>;
-}
-
 @Component({
   selector: 'app-admin-analytics',
   standalone: true,

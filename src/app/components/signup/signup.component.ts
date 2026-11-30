@@ -202,7 +202,7 @@ export class SignupComponent implements OnInit, OnDestroy, AfterViewInit {
       };
 
       this.authService.signup(signupData).subscribe({
-        next: (response: any) => {
+        next: () => {
           this.isLoading = false;
           logger.debug('signup.success');
 

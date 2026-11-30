@@ -268,7 +268,7 @@ export class MediaUploadComponent implements OnInit {
         } else if (this.isVideo(file)) {
           item.preview = await this.mediaService.createVideoThumbnail(file);
         }
-      } catch (error) {
+      } catch {
         logger.warn('media-upload.previewFailed');
       }
 
@@ -287,7 +287,7 @@ export class MediaUploadComponent implements OnInit {
 
     const uploadedMedia: MediaFile[] = [];
 
-    files.forEach((item, index) => {
+    files.forEach((item) => {
       item.uploading = true;
       item.progress = 0;
 
@@ -316,7 +316,7 @@ export class MediaUploadComponent implements OnInit {
               this.uploadComplete.emit();
             }
           },
-          error: (error) => {
+          error: () => {
             item.uploading = false;
             item.error = 'Upload failed';
             item.progress = 0;

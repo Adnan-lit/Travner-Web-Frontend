@@ -2,7 +2,7 @@ import { logger } from '../core/logging/logger';
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { catchError, tap } from 'rxjs/operators';
+import { catchError } from 'rxjs/operators';
 import { getApiBaseUrl } from '../config/runtime.config';
 import {
   Product,
@@ -46,7 +46,6 @@ export class MarketplaceService {
     logger.debug('🛒 MarketplaceService: Params:', httpParams);
 
     return this.http.get<ApiListResponse<Product>>(endpoint, { params: httpParams }).pipe(
-      tap((response) => {}),
       catchError((error) => {
         logger.error('❌ MarketplaceService: Error fetching products:', error);
         throw error;
@@ -188,7 +187,6 @@ export class MarketplaceService {
     const endpoint = `${this.API_BASE_URL}/api/cart`;
     logger.debug('🛒 Making cart request to:', endpoint);
     return this.http.get<ApiResponse<Cart>>(endpoint).pipe(
-      tap((response) => {}),
       catchError((error) => {
         logger.error('🛒 Error fetching cart:', error);
         if (error.status === 401) {
@@ -259,7 +257,6 @@ export class MarketplaceService {
     const endpoint = `${this.API_BASE_URL}/api/cart/count`;
     logger.debug('🛒 Making cart count request to:', endpoint);
     return this.http.get<ApiResponse<number>>(endpoint).pipe(
-      tap((response) => {}),
       catchError((error) => {
         logger.error('🛒 Error fetching cart item count:', error);
         if (error.status === 401) {

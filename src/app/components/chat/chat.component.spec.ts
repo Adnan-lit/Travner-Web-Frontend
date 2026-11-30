@@ -16,10 +16,6 @@ describe('ChatComponent', () => {
   let component: ChatComponent;
   let fixture: ComponentFixture<ChatComponent>;
   let mockChatService: jasmine.SpyObj<ChatService>;
-  let mockWebSocketService: jasmine.SpyObj<WebSocketService>;
-  let mockAuthService: jasmine.SpyObj<AuthService>;
-  let mockUserService: jasmine.SpyObj<UserService>;
-  let mockRouter: jasmine.SpyObj<Router>;
 
   beforeEach(async () => {
     const chatServiceSpy = jasmine.createSpyObj('ChatService', [
@@ -71,10 +67,6 @@ describe('ChatComponent', () => {
     fixture = TestBed.createComponent(ChatComponent);
     component = fixture.componentInstance;
     mockChatService = TestBed.inject(ChatService) as jasmine.SpyObj<ChatService>;
-    mockWebSocketService = TestBed.inject(WebSocketService) as jasmine.SpyObj<WebSocketService>;
-    mockAuthService = TestBed.inject(AuthService) as jasmine.SpyObj<AuthService>;
-    mockUserService = TestBed.inject(UserService) as jasmine.SpyObj<UserService>;
-    mockRouter = TestBed.inject(Router) as jasmine.SpyObj<Router>;
   });
 
   it('should create', () => {
