@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { BehaviorSubject, Observable, of, throwError } from 'rxjs';
-import { catchError, finalize, map, shareReplay, tap } from 'rxjs/operators';
+import { catchError, filter, finalize, map, shareReplay, switchMap, take, tap } from 'rxjs/operators';
 import { Router } from '@angular/router';
 import { getApiBaseUrl } from '../config/runtime.config';
 import { ApiResponse } from '../models/api-response.model';
@@ -51,6 +51,20 @@ export class AuthService {
 
   private userRoles: string[] = [];
 
+  /** True while the startup refresh is in flight (the backend may be cold). */
+  private restoringSession = new BehaviorSubject<boolean>(false);
+
+  /**
+   * The current user once the startup session restore has settled. Guards read
+   * this so the app can render before a slow refresh answers without bouncing
+   * a signed-in visitor to the sign-in page.
+   */
+  readonly settledUser$: Observable<User | null> = this.restoringSession.pipe(
+    filter((restoring) => !restoring),
+    take(1),
+    switchMap(() => this.currentUser$),
+  );
+
   /** Single-flight refresh so parallel 401s trigger only one rotation. */
   private refreshInFlight$: Observable<AuthResponseData> | null = null;
 
@@ -60,12 +74,14 @@ export class AuthService {
 
   /** Called once at startup; the refresh cookie restores the session. */
   initializeSession(): Observable<boolean> {
+    this.restoringSession.next(true);
     return this.refresh().pipe(
       map(() => true),
       catchError(() => {
         this.clearAuthData();
         return of(false);
       }),
+      finalize(() => this.restoringSession.next(false)),
     );
   }
 

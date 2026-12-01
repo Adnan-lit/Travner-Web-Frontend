@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { of } from 'rxjs';
+import { NEVER, of } from 'rxjs';
 import { initializeApp } from './app.config';
 import { getApiBaseUrl, resetRuntimeConfig } from './config/runtime.config';
 import { AuthService } from './services/auth.service';
@@ -35,5 +35,17 @@ describe('app initialization', () => {
     expect(fetchSpy).toHaveBeenCalled();
     expect(apiBaseUrlAtConstruction).toBe('https://preview.example');
     expect(restored).toBeTrue();
+  });
+
+  it('stops waiting for a slow session restore so the app can render', async () => {
+    spyOn(window, 'fetch').and.returnValue(Promise.reject(new Error('offline')));
+
+    TestBed.configureTestingModule({
+      providers: [{ provide: AuthService, useValue: { initializeSession: () => NEVER } }],
+    });
+
+    const restored = await TestBed.runInInjectionContext(() => initializeApp(10));
+
+    expect(restored).toBeNull();
   });
 });

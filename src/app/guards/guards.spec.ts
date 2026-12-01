@@ -19,6 +19,7 @@ describe('route guards', () => {
     currentUser$ = new BehaviorSubject<User | null>(null);
     authService = jasmine.createSpyObj<AuthService>('AuthService', ['isAuthenticated'], {
       currentUser$: currentUser$.asObservable(),
+      settledUser$: currentUser$.asObservable(),
     });
     router = jasmine.createSpyObj<Router>('Router', ['navigate']);
     TestBed.configureTestingModule({
@@ -66,14 +67,13 @@ describe('route guards', () => {
   });
 
   it('PostOwnerGuard requires authentication but does not pretend to own-check', async () => {
-    authService.isAuthenticated.and.returnValue(false);
     const guard = TestBed.inject(PostOwnerGuard);
     expect(
       await firstValueFrom(guard.canActivate({ params: { id: 'p1' } } as unknown as ActivatedRouteSnapshot)),
     ).toBeFalse();
     expect(router.navigate).toHaveBeenCalledWith(['/signin']);
 
-    authService.isAuthenticated.and.returnValue(true);
+    currentUser$.next({ id: 'u1', userName: 'alice' } as User);
     expect(
       await firstValueFrom(guard.canActivate({ params: { id: 'p1' } } as unknown as ActivatedRouteSnapshot)),
     ).toBeTrue();

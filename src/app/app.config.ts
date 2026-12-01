@@ -17,15 +17,28 @@ import { AuthService } from './services/auth.service';
 import { SelectivePreloadingStrategy } from './core/routing/selective-preloading.strategy';
 import { loadRuntimeConfig } from './config/runtime.config';
 import { GlobalErrorHandler } from './core/logging/global-error-handler';
+import { serverWakeInterceptor } from './core/server-wake/server-wake';
+
+/**
+ * How long first paint waits for the session restore. A sleeping Render
+ * instance can take minutes to answer; past this the app renders and guards
+ * wait for the restore instead (see AuthService.settledUser$).
+ */
+export const SESSION_RESTORE_WAIT_MS = 2500;
 
 /**
  * Load deployment config first, then restore the session from the HttpOnly
  * refresh cookie. The injector is captured synchronously so AuthService cannot
- * construct before the runtime API prefix is available.
+ * construct before the runtime API prefix is available. Resolves with whether
+ * the session was restored, or null if the restore is still running.
  */
-export function initializeApp(): Promise<boolean> {
+export function initializeApp(waitMs: number = SESSION_RESTORE_WAIT_MS): Promise<boolean | null> {
   const injector = inject(Injector);
-  return loadRuntimeConfig().then(() => firstValueFrom(injector.get(AuthService).initializeSession()));
+  return loadRuntimeConfig().then(() => {
+    const restored = firstValueFrom(injector.get(AuthService).initializeSession());
+    const stillRunning = new Promise<null>((resolve) => setTimeout(() => resolve(null), waitMs));
+    return Promise.race([restored, stillRunning]);
+  });
 }
 
 export const appConfig: ApplicationConfig = {
@@ -40,10 +53,11 @@ export const appConfig: ApplicationConfig = {
       withPreloading(SelectivePreloadingStrategy),
       withViewTransitions({ skipInitialTransition: true }),
     ),
-    provideAppInitializer(initializeApp),
+    provideAppInitializer(() => initializeApp()),
     provideHttpClient(
       withFetch(),
       withInterceptors([
+        serverWakeInterceptor, // Tell users when a sleeping backend is starting
         apiEnvelopeInterceptor, // Normalize API responses/errors
         authTokenInterceptor, // Bearer token + single refresh on 401
       ]),

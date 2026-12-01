@@ -15,8 +15,8 @@ export class AuthGuard implements CanActivate {
   canActivate(route: ActivatedRouteSnapshot, state: RouterStateSnapshot): Observable<boolean> {
     logger.debug('auth-guard.check', this.authService.isAuthenticated());
 
-    // Use the observable to ensure we have the latest auth state
-    return this.authService.currentUser$.pipe(
+    // Wait for the startup session restore so a cold backend can't bounce a signed-in user
+    return this.authService.settledUser$.pipe(
       take(1),
       map((user) => {
         const isAuthenticated = !!user;
