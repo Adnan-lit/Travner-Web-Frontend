@@ -6,6 +6,10 @@
   "framework": "angular",
   "rewrites": [
     {
+      "source": "/actuator/health",
+      "destination": "https://travner-web-backend.onrender.com/actuator/health"
+    },
+    {
       "source": "/api/:path*",
       "destination": "https://travner-web-backend.onrender.com/api/:path*"
     },

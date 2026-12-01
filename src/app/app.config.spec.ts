@@ -3,8 +3,11 @@ import { NEVER, of } from 'rxjs';
 import { initializeApp } from './app.config';
 import { getApiBaseUrl, resetRuntimeConfig } from './config/runtime.config';
 import { AuthService } from './services/auth.service';
+import { ServerWakeService } from './core/server-wake/server-wake';
 
 describe('app initialization', () => {
+  const wakeStub = { provide: ServerWakeService, useValue: { wake: () => Promise.resolve(true) } };
+
   afterEach(() => resetRuntimeConfig());
 
   it('loads runtime config before AuthService is constructed', async () => {
@@ -27,7 +30,7 @@ describe('app initialization', () => {
     }
 
     TestBed.configureTestingModule({
-      providers: [{ provide: AuthService, useClass: AuthStub }],
+      providers: [{ provide: AuthService, useClass: AuthStub }, wakeStub],
     });
 
     const restored = await TestBed.runInInjectionContext(() => initializeApp());
@@ -41,7 +44,7 @@ describe('app initialization', () => {
     spyOn(window, 'fetch').and.returnValue(Promise.reject(new Error('offline')));
 
     TestBed.configureTestingModule({
-      providers: [{ provide: AuthService, useValue: { initializeSession: () => NEVER } }],
+      providers: [{ provide: AuthService, useValue: { initializeSession: () => NEVER } }, wakeStub],
     });
 
     const restored = await TestBed.runInInjectionContext(() => initializeApp(10));

@@ -17,7 +17,7 @@ import { AuthService } from './services/auth.service';
 import { SelectivePreloadingStrategy } from './core/routing/selective-preloading.strategy';
 import { loadRuntimeConfig } from './config/runtime.config';
 import { GlobalErrorHandler } from './core/logging/global-error-handler';
-import { serverWakeInterceptor } from './core/server-wake/server-wake';
+import { ServerWakeService, serverWakeInterceptor } from './core/server-wake/server-wake';
 
 /**
  * How long first paint waits for the session restore. A sleeping Render
@@ -35,6 +35,8 @@ export const SESSION_RESTORE_WAIT_MS = 2500;
 export function initializeApp(waitMs: number = SESSION_RESTORE_WAIT_MS): Promise<boolean | null> {
   const injector = inject(Injector);
   return loadRuntimeConfig().then(() => {
+    // Start booting a sleeping backend now; the notice explains the wait.
+    void injector.get(ServerWakeService).wake();
     const restored = firstValueFrom(injector.get(AuthService).initializeSession());
     const stillRunning = new Promise<null>((resolve) => setTimeout(() => resolve(null), waitMs));
     return Promise.race([restored, stillRunning]);
