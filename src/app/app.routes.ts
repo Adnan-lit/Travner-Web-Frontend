@@ -20,6 +20,18 @@ export const routes: Routes = [
         loadComponent: () => import('./components/landing/landing.component').then((m) => m.LandingComponent),
       },
       {
+        path: 'terms',
+        title: 'Terms of Service · Travner',
+        data: { doc: 'terms' },
+        loadComponent: () => import('./components/legal/legal-page.component').then((m) => m.LegalPageComponent),
+      },
+      {
+        path: 'privacy',
+        title: 'Privacy Policy · Travner',
+        data: { doc: 'privacy' },
+        loadComponent: () => import('./components/legal/legal-page.component').then((m) => m.LegalPageComponent),
+      },
+      {
         path: 'dashboard',
         loadComponent: () => import('./components/dashboard/dashboard.component').then((m) => m.DashboardComponent),
         canActivate: [AuthGuard],
