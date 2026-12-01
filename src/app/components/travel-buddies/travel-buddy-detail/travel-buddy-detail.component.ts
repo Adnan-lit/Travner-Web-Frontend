@@ -5,11 +5,12 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { TravelBuddyService } from '../../../services/travel-buddy.service';
 import { AuthService } from '../../../services/auth.service';
 import { TravelBuddy } from '../../../models/location.model';
+import { LoaderComponent } from '../../../shared/loader.component';
 
 @Component({
   selector: 'app-travel-buddy-detail',
   standalone: true,
-  imports: [RouterLink],
+  imports: [LoaderComponent, RouterLink],
   templateUrl: './travel-buddy-detail.component.html',
   styleUrls: ['./travel-buddy-detail.component.css'],
 })

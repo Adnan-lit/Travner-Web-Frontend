@@ -2,7 +2,7 @@
   <a class="back-link" routerLink="/local-guides">Back to local guides</a>
 
   @if (loading) {
-    <div class="state" role="status">Loading local guide…</div>
+    <app-loader size="page" label="Loading local guide" />
   }
 
   @if (!loading && notFound) {

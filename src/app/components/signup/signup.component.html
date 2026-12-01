@@ -198,10 +198,7 @@
         <button type="submit" class="btn btn-primary" [disabled]="signupForm.invalid || isLoading">
           @if (isLoading) {
             <span class="btn-spinner">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                <circle cx="12" cy="12" r="10" stroke-opacity="0.25" />
-                <path d="M22 12a10 10 0 0 1-10 10" />
-              </svg>
+              <app-loader size="inline" label="Creating your account" />
               Creating your account
             </span>
           } @else {

@@ -7,13 +7,14 @@ import { paymentState } from '../../../shared/order-payment';
 import { MarketplaceService } from '../../../services/marketplace.service';
 import { ToastService } from '../../../services/toast.service';
 import { AuthService } from '../../../services/auth.service';
+import { LoaderComponent } from '../../../shared/loader.component';
 
 import { FormsModule } from '@angular/forms';
 
 @Component({
   selector: 'app-order-list',
   standalone: true,
-  imports: [FormsModule],
+  imports: [LoaderComponent, FormsModule],
   templateUrl: './order-list.component.html',
   styleUrls: ['./order-list.component.css'],
 })

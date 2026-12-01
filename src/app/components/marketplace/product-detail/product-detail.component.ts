@@ -9,13 +9,14 @@ import { ToastService } from '../../../services/toast.service';
 import { AuthService } from '../../../services/auth.service';
 import { formatMoney } from '../../../shared/format';
 import { categoryIcon, categoryLabel } from '../../../shared/product-categories';
+import { LoaderComponent } from '../../../shared/loader.component';
 
 const MAX_QUANTITY = 10;
 
 @Component({
   selector: 'app-product-detail',
   standalone: true,
-  imports: [RouterLink],
+  imports: [LoaderComponent, RouterLink],
   templateUrl: './product-detail.component.html',
   styleUrls: ['./product-detail.component.css'],
 })

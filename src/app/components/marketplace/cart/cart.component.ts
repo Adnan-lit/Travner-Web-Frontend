@@ -6,13 +6,14 @@ import { MarketplaceService } from '@services/marketplace.service';
 import { ToastService } from '@services/toast.service';
 import { AuthService } from '@services/auth.service';
 import { formatMoney } from '@app/shared/format';
+import { LoaderComponent } from '../../../shared/loader.component';
 
 const MAX_QUANTITY = 10;
 
 @Component({
   selector: 'app-cart',
   standalone: true,
-  imports: [RouterLink],
+  imports: [LoaderComponent, RouterLink],
   templateUrl: './cart.component.html',
   styleUrls: ['./cart.component.css'],
 })

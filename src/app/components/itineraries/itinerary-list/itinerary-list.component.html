@@ -54,7 +54,7 @@
       <button type="button" class="btn btn-secondary" (click)="load()">Try again</button>
     </div>
   } @else if (loading && itineraries.length === 0) {
-    <p class="state" role="status">Loading itineraries…</p>
+    <app-loader size="page" label="Loading itineraries" />
   } @else if (itineraries.length === 0) {
     <div class="state">
       <svg class="empty-route" viewBox="0 0 160 48" aria-hidden="true">

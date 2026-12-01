@@ -5,12 +5,13 @@ import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { TravelBuddyService } from '../../../services/travel-buddy.service';
 import { TravelBuddy, TravelBuddySearchParams } from '../../../models/location.model';
+import { LoaderComponent } from '../../../shared/loader.component';
 
 @Component({
   selector: 'app-travel-buddy-list',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule, FormsModule],
+  imports: [LoaderComponent, CommonModule, FormsModule],
   templateUrl: './travel-buddy-list.component.html',
   styleUrls: ['./travel-buddy-list.component.css'],
 })

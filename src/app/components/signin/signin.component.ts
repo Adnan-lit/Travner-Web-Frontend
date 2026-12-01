@@ -2,6 +2,7 @@ import { Component, OnInit, inject } from '@angular/core';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { Router, RouterModule, ActivatedRoute } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
+import { LoaderComponent } from '../../shared/loader.component';
 
 /** Fixed notices for known query keys; free text from the URL is never displayed. */
 const NOTICES: Record<string, string> = {
@@ -11,7 +12,7 @@ const NOTICES: Record<string, string> = {
 
 @Component({
   selector: 'app-signin',
-  imports: [ReactiveFormsModule, RouterModule],
+  imports: [LoaderComponent, ReactiveFormsModule, RouterModule],
   templateUrl: './signin.component.html',
   styleUrls: ['../../shared/auth-layout.css'],
 })

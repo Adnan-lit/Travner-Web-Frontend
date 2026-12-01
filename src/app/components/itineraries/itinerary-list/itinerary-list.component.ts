@@ -8,6 +8,7 @@ import { AuthService } from '../../../services/auth.service';
 import { Itinerary, ItineraryListResponse } from '../../../models/location.model';
 import { destinationPhoto } from '../../../shared/destination-photo';
 import { formatMoney, tripDays } from '../../../shared/format';
+import { LoaderComponent } from '../../../shared/loader.component';
 
 type Tab = 'all' | 'templates' | 'mine';
 
@@ -16,7 +17,7 @@ const PAGE_SIZE = 12;
 @Component({
   selector: 'app-itinerary-list',
   standalone: true,
-  imports: [FormsModule, RouterLink],
+  imports: [LoaderComponent, FormsModule, RouterLink],
   templateUrl: './itinerary-list.component.html',
   styleUrls: ['./itinerary-list.component.css'],
 })

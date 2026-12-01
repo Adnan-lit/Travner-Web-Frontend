@@ -2,7 +2,7 @@
   <a routerLink="/marketplace" class="back"><i class="fas fa-arrow-left" aria-hidden="true"></i> Marketplace</a>
 
   @if (loading) {
-    <p class="state" role="status">Loading…</p>
+    <app-loader size="page" label="Loading" />
   } @else if (notFound) {
     <div class="state">
       <h1>This product is no longer listed</h1>

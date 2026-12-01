@@ -5,7 +5,7 @@
   </header>
 
   @if (loading) {
-    <p class="state" role="status">Loading your cart…</p>
+    <app-loader size="page" label="Loading your cart" />
   } @else if (error) {
     <div class="state">
       <p>{{ error }}</p>

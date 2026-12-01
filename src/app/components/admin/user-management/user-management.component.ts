@@ -8,6 +8,7 @@ import { Subject, debounceTime, distinctUntilChanged } from 'rxjs';
 import { AdminService } from '../../../services/admin.service';
 import { AuthService } from '../../../services/auth.service';
 import { User, AdminUser } from '../../../models/common.model';
+import { LoaderComponent } from '../../../shared/loader.component';
 
 interface UserFilters {
   search: string;
@@ -29,7 +30,7 @@ interface UserStats {
 @Component({
   selector: 'app-user-management',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule, NgOptimizedImage],
+  imports: [LoaderComponent, CommonModule, FormsModule, RouterModule, NgOptimizedImage],
   templateUrl: './user-management.component.html',
   styleUrls: ['../admin-page.css'],
 })

@@ -19,11 +19,12 @@ import { FormsModule } from '@angular/forms';
 import { ImageUtil } from '@app/utils/image.util';
 import { PRODUCT_CATEGORIES } from '@app/shared/product-categories';
 import { MediaUploadComponent } from '../../../media/media-upload/media-upload.component';
+import { LoaderComponent } from '../../../../shared/loader.component';
 
 @Component({
   selector: 'app-product-management',
   standalone: true,
-  imports: [TitleCasePipe, ReactiveFormsModule, FormsModule, MediaUploadComponent],
+  imports: [LoaderComponent, TitleCasePipe, ReactiveFormsModule, FormsModule, MediaUploadComponent],
   templateUrl: './product-management.component.html',
   styleUrls: ['./product-management.component.css'],
 })

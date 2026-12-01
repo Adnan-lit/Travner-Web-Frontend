@@ -20,10 +20,7 @@
 
   <!-- Loading State -->
   @if (loading) {
-    <div class="loading-state">
-      <div class="spinner"></div>
-      <p>Loading your orders...</p>
-    </div>
+    <app-loader size="page" label="Loading your orders" />
   }
 
   <!-- Error State -->

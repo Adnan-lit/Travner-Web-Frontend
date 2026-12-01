@@ -5,12 +5,13 @@ import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { LocalGuideService } from '../../../services/local-guide.service';
 import { LocalGuide, LocalGuideSearchParams } from '../../../models/location.model';
+import { LoaderComponent } from '../../../shared/loader.component';
 
 @Component({
   selector: 'app-local-guide-list',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule, FormsModule],
+  imports: [LoaderComponent, CommonModule, FormsModule],
   templateUrl: './local-guide-list.component.html',
   styleUrls: ['./local-guide-list.component.css'],
 })

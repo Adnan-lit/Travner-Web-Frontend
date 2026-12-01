@@ -3,6 +3,7 @@ import { Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { DecimalPipe } from '@angular/common';
 import { AdminService, AnalyticsDashboard } from '../../../services/admin.service';
+import { LoaderComponent } from '../../../shared/loader.component';
 
 interface HourBar {
   hour: number;
@@ -14,7 +15,7 @@ interface HourBar {
 @Component({
   selector: 'app-admin-analytics',
   standalone: true,
-  imports: [DecimalPipe],
+  imports: [LoaderComponent, DecimalPipe],
   templateUrl: './admin-analytics.component.html',
   styleUrl: './admin-analytics.component.css',
 })

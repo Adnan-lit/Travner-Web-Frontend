@@ -11,10 +11,11 @@ import {
 import { Router, RouterModule } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
 import { SignupRequest } from '../../models/common.model';
+import { LoaderComponent } from '../../shared/loader.component';
 
 @Component({
   selector: 'app-signup',
-  imports: [ReactiveFormsModule, RouterModule],
+  imports: [LoaderComponent, ReactiveFormsModule, RouterModule],
   templateUrl: './signup.component.html',
   styleUrls: ['../../shared/auth-layout.css', './signup.component.css'],
 })

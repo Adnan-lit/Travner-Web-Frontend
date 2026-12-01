@@ -1,5 +1,6 @@
 import { logger } from '../../core/logging/logger';
 import { Component, OnInit, ViewChild, ElementRef, AfterViewInit, DestroyRef, inject } from '@angular/core';
+import { LoaderComponent } from '../../shared/loader.component';
 
 import { FormsModule } from '@angular/forms';
 
@@ -9,7 +10,7 @@ import { AIChatService, AIChatSession } from '../../services/ai-chat.service';
 @Component({
   selector: 'app-ai-chat',
   standalone: true,
-  imports: [FormsModule],
+  imports: [LoaderComponent, FormsModule],
   templateUrl: './ai-chat.component.html',
   styleUrls: ['./ai-chat.component.css'],
 })

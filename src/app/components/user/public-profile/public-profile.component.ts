@@ -10,6 +10,7 @@ import { User } from '../../../models/common.model';
 import { Post } from '../../../models/post.model';
 import { AvatarComponent } from '../../../shared/avatar.component';
 import { ToastService } from '../../../services/toast.service';
+import { LoaderComponent } from '../../../shared/loader.component';
 
 type Tab = 'stories' | 'followers' | 'following';
 
@@ -19,7 +20,7 @@ const PAGE_SIZE = 10;
 @Component({
   selector: 'app-public-profile',
   standalone: true,
-  imports: [RouterLink, AvatarComponent],
+  imports: [LoaderComponent, RouterLink, AvatarComponent],
   templateUrl: './public-profile.component.html',
   styleUrl: './public-profile.component.css',
 })

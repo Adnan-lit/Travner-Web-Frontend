@@ -1,5 +1,6 @@
 import { logger } from '../../../core/logging/logger';
 import { Component, OnInit, inject } from '@angular/core';
+import { LoaderComponent } from '../../../shared/loader.component';
 
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule, FormsModule } from '@angular/forms';
@@ -14,7 +15,7 @@ import { ToastService } from '../../../services/toast.service';
 
 @Component({
   selector: 'app-post-detail',
-  imports: [RouterModule, ReactiveFormsModule, FormsModule, CommentComponent],
+  imports: [LoaderComponent, RouterModule, ReactiveFormsModule, FormsModule, CommentComponent],
   templateUrl: './post-detail.component.html',
   styleUrl: './post-detail.component.css',
 })

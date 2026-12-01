@@ -3,6 +3,7 @@ import { Component, OnInit, DestroyRef, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
+import { LoaderComponent } from '../../../shared/loader.component';
 
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MarketplaceService } from '../../../services/marketplace.service';
@@ -37,7 +38,7 @@ interface OrderStats {
 @Component({
   selector: 'app-order-management',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule],
+  imports: [LoaderComponent, CommonModule, FormsModule, RouterModule],
   templateUrl: './order-management.component.html',
   styleUrls: ['../admin-page.css', './order-management.component.css'],
 })

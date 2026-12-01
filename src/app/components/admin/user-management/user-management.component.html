@@ -190,12 +190,7 @@
 
     <!-- Loading State -->
     @if (isLoading) {
-      <div class="loading-state">
-        <div class="loading-content">
-          <div class="spinner"></div>
-          <p>Loading users...</p>
-        </div>
-      </div>
+      <app-loader size="page" label="Loading users" />
     }
 
     <!-- Empty State -->

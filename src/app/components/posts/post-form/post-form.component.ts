@@ -1,5 +1,6 @@
 import { logger } from '../../../core/logging/logger';
 import { Component, EventEmitter, Input, Output, OnChanges, inject } from '@angular/core';
+import { LoaderComponent } from '../../../shared/loader.component';
 
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { FormsModule } from '@angular/forms';
@@ -14,7 +15,7 @@ export type PostFormMode = 'create' | 'edit';
 @Component({
   selector: 'app-post-form',
   standalone: true,
-  imports: [ReactiveFormsModule, FormsModule, MediaUploadComponent],
+  imports: [LoaderComponent, ReactiveFormsModule, FormsModule, MediaUploadComponent],
   templateUrl: './post-form.component.html',
   styleUrls: ['../post-create/post-create.component.css'],
 })

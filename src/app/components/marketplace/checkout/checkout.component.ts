@@ -14,11 +14,12 @@ import { MarketplaceService } from '../../../services/marketplace.service';
 import { ToastService } from '../../../services/toast.service';
 import { AuthService } from '../../../services/auth.service';
 import { TRANSACTION_ID, bdMobile as mobile } from '../../../shared/order-payment';
+import { LoaderComponent } from '../../../shared/loader.component';
 
 @Component({
   selector: 'app-checkout',
   standalone: true,
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [LoaderComponent, ReactiveFormsModule, RouterLink],
   templateUrl: './checkout.component.html',
   styleUrls: ['./checkout.component.css'],
 })

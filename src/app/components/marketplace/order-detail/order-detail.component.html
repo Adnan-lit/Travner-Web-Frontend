@@ -2,7 +2,7 @@
   <a routerLink="/marketplace/orders" class="back"><i class="fas fa-arrow-left" aria-hidden="true"></i> Your orders</a>
 
   @if (loading) {
-    <p class="state" role="status">Loading order…</p>
+    <app-loader size="page" label="Loading order" />
   } @else if (error) {
     <div class="state">
       <p>{{ error }}</p>

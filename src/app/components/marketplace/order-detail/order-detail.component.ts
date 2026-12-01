@@ -9,6 +9,7 @@ import { MarketplaceService } from '../../../services/marketplace.service';
 import { ToastService } from '../../../services/toast.service';
 import { AuthService } from '../../../services/auth.service';
 import { PaymentState, TRANSACTION_ID, bdMobile, paymentState } from '../../../shared/order-payment';
+import { LoaderComponent } from '../../../shared/loader.component';
 
 const STATUS_TEXT: Record<string, string> = {
   PENDING: 'Placed',
@@ -25,7 +26,7 @@ const STATUS_TEXT: Record<string, string> = {
 @Component({
   selector: 'app-order-detail',
   standalone: true,
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [LoaderComponent, ReactiveFormsModule, RouterLink],
   templateUrl: './order-detail.component.html',
   styleUrls: ['./order-detail.component.css'],
 })

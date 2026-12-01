@@ -2,7 +2,7 @@
   <a routerLink="/travel-buddies" class="back-link">&larr; Back to travel buddies</a>
 
   @if (loading) {
-    <div class="state" role="status">Loading travel buddy request…</div>
+    <app-loader size="page" label="Loading travel buddy request" />
   }
 
   @if (error) {

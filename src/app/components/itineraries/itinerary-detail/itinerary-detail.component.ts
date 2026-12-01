@@ -8,6 +8,7 @@ import { ToastService } from '../../../services/toast.service';
 import { Itinerary, ItineraryItem } from '../../../models/location.model';
 import { destinationPhoto } from '../../../shared/destination-photo';
 import { formatDay, formatMoney, tripDays } from '../../../shared/format';
+import { LoaderComponent } from '../../../shared/loader.component';
 
 interface DayGroup {
   /** "Day 1", or "Stops" when items carry no times */
@@ -31,7 +32,7 @@ const CATEGORY_ICONS: Record<string, string> = {
 @Component({
   selector: 'app-itinerary-detail',
   standalone: true,
-  imports: [RouterLink],
+  imports: [LoaderComponent, RouterLink],
   templateUrl: './itinerary-detail.component.html',
   styleUrls: ['./itinerary-detail.component.css'],
 })

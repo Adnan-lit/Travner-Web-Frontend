@@ -5,13 +5,14 @@ import { finalize } from 'rxjs';
 import { LocalGuide } from '../../../models/location.model';
 import { LocalGuideService } from '../../../services/local-guide.service';
 import { AuthService } from '../../../services/auth.service';
+import { LoaderComponent } from '../../../shared/loader.component';
 
 const LOAD_ERROR = 'Could not load this local guide. Please try again.';
 
 @Component({
   selector: 'app-local-guide-detail',
   standalone: true,
-  imports: [RouterLink],
+  imports: [LoaderComponent, RouterLink],
   templateUrl: './local-guide-detail.component.html',
   styleUrls: ['./local-guide-detail.component.css'],
 })

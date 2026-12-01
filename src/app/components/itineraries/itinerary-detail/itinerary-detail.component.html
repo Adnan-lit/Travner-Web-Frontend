@@ -2,7 +2,7 @@
   <a routerLink="/itineraries" class="back"><i class="fas fa-arrow-left" aria-hidden="true"></i> Itineraries</a>
 
   @if (loading) {
-    <p class="state" role="status">Loading itinerary…</p>
+    <app-loader size="page" label="Loading itinerary" />
   } @else if (notFound) {
     <div class="state">
       <h1>This itinerary is not available</h1>

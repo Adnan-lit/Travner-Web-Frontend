@@ -1,6 +1,6 @@
 <div class="page">
   @if (loading() && !user()) {
-    <p class="state" role="status">Loading profile…</p>
+    <app-loader size="page" label="Loading profile" />
   } @else if (notFound()) {
     <div class="state">
       <h1>No traveller with that username</h1>
@@ -105,7 +105,7 @@
     } @else {
       <section class="list" [attr.aria-label]="tab() === 'followers' ? 'Followers' : 'Following'">
         @if (loadingPeople()) {
-          <p class="empty" role="status">Loading…</p>
+          <app-loader label="Loading stories" />
         } @else {
           <ul class="people">
             @for (person of people(); track person.id) {

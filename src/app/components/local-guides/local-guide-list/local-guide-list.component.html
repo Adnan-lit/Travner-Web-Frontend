@@ -91,10 +91,7 @@
 
   <!-- Loading State -->
   @if (loading) {
-    <div class="loading">
-      <div class="spinner"></div>
-      <p>Loading local guides...</p>
-    </div>
+    <app-loader size="page" label="Loading local guides" />
   }
 
   <!-- Error State -->
