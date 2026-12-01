@@ -1,5 +1,6 @@
 import { logger } from '../../../core/logging/logger';
 import { Component, OnInit, inject } from '@angular/core';
+import { LoaderComponent } from '../../../shared/loader.component';
 
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
@@ -15,7 +16,7 @@ import { PostFormComponent } from '../post-form/post-form.component';
 @Component({
   selector: 'app-post-edit',
   standalone: true,
-  imports: [RouterModule, FormsModule, ReactiveFormsModule, PostFormComponent],
+  imports: [LoaderComponent, RouterModule, FormsModule, ReactiveFormsModule, PostFormComponent],
   template: `
     @if (loaded) {
       <div class="post-create-container">
@@ -50,13 +51,7 @@ import { PostFormComponent } from '../post-form/post-form.component';
     } @else {
       <div class="post-create-container">
         <div class="post-create-header">
-          <div class="loading">
-            <svg class="spinner" width="24" height="24" viewBox="0 0 24 24">
-              <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" fill="none" opacity="0.25" />
-              <path d="M12 2a10 10 0 0 1 10 10" stroke="currentColor" stroke-width="4" fill="none" />
-            </svg>
-            Loading post...
-          </div>
+          <app-loader size="page" label="Loading post" />
         </div>
       </div>
     }

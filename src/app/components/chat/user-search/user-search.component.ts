@@ -1,5 +1,6 @@
 import { logger } from '../../../core/logging/logger';
 import { Component, OnInit, EventEmitter, Output, DestroyRef, inject } from '@angular/core';
+import { LoaderComponent } from '../../../shared/loader.component';
 
 import { FormsModule } from '@angular/forms';
 
@@ -9,7 +10,7 @@ import { User } from '../../../models/common.model';
 @Component({
   selector: 'app-user-search',
   standalone: true,
-  imports: [FormsModule],
+  imports: [LoaderComponent, FormsModule],
   template: `
     <div class="user-search-container">
       <div class="search-header">
@@ -29,10 +30,7 @@ import { User } from '../../../models/common.model';
 
       <div class="search-results">
         @if (isLoading) {
-          <div class="loading">
-            <div class="spinner"></div>
-            <span>Searching...</span>
-          </div>
+          <app-loader label="Searching" />
         }
 
         @if (!isLoading && searchResults.length === 0 && searchQuery) {
@@ -150,24 +148,6 @@ import { User } from '../../../models/common.model';
         padding: 40px;
         color: var(--text-3);
         gap: 10px;
-      }
-
-      .spinner {
-        width: 20px;
-        height: 20px;
-        border: 2px solid var(--line);
-        border-top: 2px solid var(--accent);
-        border-radius: 50%;
-        animation: spin 1s linear infinite;
-      }
-
-      @keyframes spin {
-        0% {
-          transform: rotate(0deg);
-        }
-        100% {
-          transform: rotate(360deg);
-        }
       }
 
       .no-results,

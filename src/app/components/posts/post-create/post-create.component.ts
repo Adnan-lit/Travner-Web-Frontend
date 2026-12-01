@@ -1,5 +1,6 @@
 import { logger } from '../../../core/logging/logger';
 import { Component, OnInit, DestroyRef, inject } from '@angular/core';
+import { LoaderComponent } from '../../../shared/loader.component';
 
 import { FormsModule, ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -13,7 +14,7 @@ import { MediaUploadComponent } from '../../media/media-upload/media-upload.comp
 @Component({
   selector: 'app-post-create',
   standalone: true,
-  imports: [FormsModule, ReactiveFormsModule, MediaUploadComponent],
+  imports: [LoaderComponent, FormsModule, ReactiveFormsModule, MediaUploadComponent],
   template: `
     <div class="post-create-container">
       <div class="post-create-header">
@@ -117,10 +118,7 @@ import { MediaUploadComponent } from '../../media/media-upload/media-upload.comp
             }
             @if (isSubmitting) {
               <span class="loading">
-                <svg class="spinner" width="16" height="16" viewBox="0 0 24 24">
-                  <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" fill="none" opacity="0.25" />
-                  <path d="M12 2a10 10 0 0 1 10 10" stroke="currentColor" stroke-width="4" fill="none" />
-                </svg>
+                <app-loader size="inline" label="Creating" />
                 Creating...
               </span>
             }

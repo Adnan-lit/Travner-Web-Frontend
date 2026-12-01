@@ -529,44 +529,6 @@
   color: var(--primary-600);
 }
 
-/* Loading State */
-.loading-state {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: var(--space-20) var(--space-6);
-  text-align: center;
-}
-
-.loading-spinner {
-  margin-bottom: var(--space-6);
-}
-
-.spinner {
-  width: 40px;
-  height: 40px;
-  border: 4px solid var(--neutral-200);
-  border-top: 4px solid var(--primary-500);
-  border-radius: 50%;
-  animation: spin 1s linear infinite;
-}
-
-@keyframes spin {
-  0% {
-    transform: rotate(0deg);
-  }
-  100% {
-    transform: rotate(360deg);
-  }
-}
-
-.loading-state p {
-  color: var(--neutral-600);
-  font-size: var(--text-lg);
-  margin: 0;
-}
-
 /* Error State */
 .error-state {
   display: flex;

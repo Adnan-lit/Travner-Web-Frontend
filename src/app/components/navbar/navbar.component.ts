@@ -31,6 +31,13 @@ export class NavbarComponent implements OnInit {
   scrolled = false;
   private lastScrollY = 0;
 
+  /** Full name for avatar initials ("Rafi Hasan" gives RH), falling back to the username. */
+  get avatarName(): string {
+    const user = this.currentUser;
+    const full = [user?.firstName, user?.lastName].filter(Boolean).join(' ');
+    return full || user?.userName || '';
+  }
+
   ngOnInit(): void {
     this.authService.currentUser$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((user) => {
       this.isAuthenticated = !!user;

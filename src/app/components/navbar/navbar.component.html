@@ -93,7 +93,7 @@
             <button class="user-btn" (click)="toggleUserMenu()">
               <app-avatar
                 class="user-avatar"
-                [name]="currentUser?.firstName || currentUser?.userName"
+                [name]="avatarName"
                 [imageUrl]="currentUser?.profileImageUrl"
                 [size]="32"
               />
@@ -118,7 +118,7 @@
                   <div class="user-info">
                     <app-avatar
                       class="user-avatar-large"
-                      [name]="currentUser?.firstName || currentUser?.userName"
+                      [name]="avatarName"
                       [imageUrl]="currentUser?.profileImageUrl"
                       [size]="40"
                     />
@@ -374,12 +374,7 @@
       <!-- User Info -->
       @if (isAuthenticated) {
         <div class="mobile-user-info">
-          <app-avatar
-            class="mobile-avatar"
-            [name]="currentUser?.firstName || currentUser?.userName"
-            [imageUrl]="currentUser?.profileImageUrl"
-            [size]="48"
-          />
+          <app-avatar class="mobile-avatar" [name]="avatarName" [imageUrl]="currentUser?.profileImageUrl" [size]="48" />
           <div class="mobile-user-details">
             <div class="mobile-user-name">{{ currentUser?.firstName || currentUser?.userName }}</div>
             @if (isAdmin()) {
