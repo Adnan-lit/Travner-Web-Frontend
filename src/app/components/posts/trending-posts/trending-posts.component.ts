@@ -21,7 +21,8 @@ import { PostService } from '../../../services/post.service';
                 <span class="item-text">
                   <span class="item-title">{{ post.title }}</span>
                   <span class="item-meta">
-                    {{ post.upvotes - post.downvotes }} votes · {{ post.commentCount }} comments
+                    {{ post.upvotes - post.downvotes }} {{ post.upvotes - post.downvotes === 1 ? 'vote' : 'votes' }} ·
+                    {{ post.commentCount }} {{ post.commentCount === 1 ? 'comment' : 'comments' }}
                     @if (post.location) {
                       · {{ post.location }}
                     }

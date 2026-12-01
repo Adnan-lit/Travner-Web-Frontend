@@ -12,6 +12,7 @@ import { Observable, Subject, debounceTime, distinctUntilChanged, map } from 'rx
 import { MediaViewerComponent } from './media-viewer/media-viewer.component';
 import { TrendingPostsComponent } from './trending-posts/trending-posts.component';
 import { MediaService } from '../../services/media.service';
+import { LoaderComponent } from '../../shared/loader.component';
 
 interface PostWithExtras extends Post {
   showMenu?: boolean;
@@ -24,7 +25,15 @@ interface PostWithExtras extends Post {
 // loaded media are written onto post objects in place, which OnPush would not repaint.
 @Component({
   selector: 'app-post-list',
-  imports: [CommonModule, RouterModule, FormsModule, NgOptimizedImage, MediaViewerComponent, TrendingPostsComponent],
+  imports: [
+    LoaderComponent,
+    CommonModule,
+    RouterModule,
+    FormsModule,
+    NgOptimizedImage,
+    MediaViewerComponent,
+    TrendingPostsComponent,
+  ],
   templateUrl: './post-list.component.html',
   styleUrls: ['./post-list.component.css'],
 })

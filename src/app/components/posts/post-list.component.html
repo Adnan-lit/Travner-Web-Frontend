@@ -2,27 +2,24 @@
   <!-- Header Section -->
   <div class="posts-header">
     <div class="header-content">
-      <h1 class="page-title">
-        <i class="fas fa-globe-americas"></i>
-        Travel Community
-      </h1>
-      <p class="page-subtitle">Share your adventures, discover new destinations, and connect with fellow travelers</p>
+      <h1 class="page-title">Community</h1>
+      <p class="page-subtitle">Trip stories from travellers around Bangladesh</p>
     </div>
     <div class="header-actions">
       @if (isAuthenticated) {
         <a routerLink="/community/new" class="btn btn-primary btn-lg">
-          <i class="fas fa-plus-circle"></i>
-          Share Your Story
+          <i class="fas fa-plus" aria-hidden="true"></i>
+          Share a trip story
         </a>
       }
       <div class="search-box">
         <input
           type="text"
-          placeholder="Search posts, destinations, or tags..."
+          placeholder="Search stories, places or tags"
           [(ngModel)]="searchQuery"
           (input)="onSearch()"
           class="search-input"
-          aria-label="Search posts, destinations, or tags..."
+          aria-label="Search stories, places or tags"
         />
         <i class="fas fa-search search-icon"></i>
       </div>
@@ -33,7 +30,7 @@
   <div class="filters-section">
     <div class="filter-tabs">
       <button class="filter-tab" [class.active]="activeFilter === 'all'" (click)="setFilter('all')">
-        <i class="fas fa-th"></i> All Posts
+        <i class="fas fa-th" aria-hidden="true"></i> All posts
       </button>
       <button class="filter-tab" [class.active]="activeFilter === 'trending'" (click)="setFilter('trending')">
         <i class="fas fa-fire"></i> Trending
@@ -49,33 +46,27 @@
     </div>
 
     <div class="filter-options">
-      <select
-        [(ngModel)]="selectedLocation"
-        (change)="onLocationFilter()"
-        class="filter-select"
-        aria-label="Selected location"
-      >
-        <option value="">All locations</option>
-        <option value="europe">Europe</option>
-        <option value="asia">Asia</option>
-        <option value="americas">Americas</option>
-        <option value="africa">Africa</option>
-        <option value="oceania">Oceania</option>
+      <select [(ngModel)]="selectedLocation" (change)="onLocationFilter()" class="filter-select" aria-label="Division">
+        <option value="">All divisions</option>
+        <option value="dhaka">Dhaka</option>
+        <option value="chattogram">Chattogram</option>
+        <option value="sylhet">Sylhet</option>
+        <option value="khulna">Khulna</option>
+        <option value="rajshahi">Rajshahi</option>
+        <option value="barishal">Barishal</option>
+        <option value="rangpur">Rangpur</option>
+        <option value="mymensingh">Mymensingh</option>
       </select>
 
-      <select
-        [(ngModel)]="selectedCategory"
-        (change)="onCategoryFilter()"
-        class="filter-select"
-        aria-label="Selected category"
-      >
-        <option value="">All Categories</option>
-        <option value="adventure">Adventure</option>
-        <option value="culture">Culture</option>
-        <option value="food">Food & Dining</option>
-        <option value="nature">Nature</option>
-        <option value="city">City Life</option>
-        <option value="beach">Beach & Relaxation</option>
+      <select [(ngModel)]="selectedCategory" (change)="onCategoryFilter()" class="filter-select" aria-label="Topic">
+        <option value="">All topics</option>
+        <option value="beach">Beaches and islands</option>
+        <option value="hill">Hills</option>
+        <option value="food">Food</option>
+        <option value="tea">Tea gardens</option>
+        <option value="wildlife">Wildlife</option>
+        <option value="boat">Boats and rivers</option>
+        <option value="budget">Budget travel</option>
       </select>
     </div>
   </div>
@@ -222,7 +213,10 @@
             </div>
             <div class="post-stats">
               @if (post.commentCount > 0) {
-                <span class="stat"> <i class="fas fa-comment"></i> {{ post.commentCount }} comments </span>
+                <span class="stat">
+                  <i class="fas fa-comment" aria-hidden="true"></i> {{ post.commentCount }}
+                  {{ post.commentCount === 1 ? 'comment' : 'comments' }}</span
+                >
               }
             </div>
           </div>
@@ -253,12 +247,7 @@
 
   <!-- Loading State -->
   @if (isLoading) {
-    <div class="loading-state">
-      <div class="loading-spinner">
-        <div class="spinner"></div>
-      </div>
-      <p>Loading amazing travel stories...</p>
-    </div>
+    <app-loader size="page" label="Loading travel stories" />
   }
 
   <!-- Error State -->

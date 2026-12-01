@@ -24,23 +24,17 @@
 }
 
 .page-title {
-  font-size: var(--text-4xl);
-  font-weight: 600;
-  color: var(--neutral-800);
-  margin-bottom: var(--space-3);
-  font-family: var(--font-secondary);
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-}
-
-.page-title i {
-  color: var(--primary-500);
+  font-size: clamp(2rem, 4vw, 2.75rem);
+  font-weight: 500;
+  color: var(--text);
+  margin: 0 0 var(--space-2);
+  font-family: var(--font-display);
+  letter-spacing: -0.01em;
 }
 
 .page-subtitle {
-  font-size: var(--text-lg);
-  color: var(--neutral-600);
+  font-size: 1rem;
+  color: var(--text-2);
   margin: 0;
   line-height: 1.6;
 }
