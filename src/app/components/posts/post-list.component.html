@@ -1,306 +1,278 @@
 <div class="posts-container">
-  <!-- Header Section -->
-  <div class="posts-header">
-    <div class="header-content">
+  <header class="posts-header">
+    <div class="header-text">
       <h1 class="page-title">Community</h1>
       <p class="page-subtitle">Trip stories from travellers around Bangladesh</p>
     </div>
-    <div class="header-actions">
-      @if (isAuthenticated) {
-        <a routerLink="/community/new" class="btn btn-primary btn-lg">
-          <i class="fas fa-plus" aria-hidden="true"></i>
-          Share a trip story
-        </a>
-      }
-      <div class="search-box">
-        <input
-          type="text"
-          placeholder="Search stories, places or tags"
-          [(ngModel)]="searchQuery"
-          (input)="onSearch()"
-          class="search-input"
-          aria-label="Search stories, places or tags"
-        />
-        <i class="fas fa-search search-icon"></i>
-      </div>
-    </div>
-  </div>
+    @if (isAuthenticated) {
+      <a routerLink="/community/new" class="btn btn-primary">
+        <i class="fas fa-plus" aria-hidden="true"></i>
+        Share a trip story
+      </a>
+    }
+  </header>
 
-  <!-- Filters Section -->
-  <div class="filters-section">
-    <div class="filter-tabs">
-      <button class="filter-tab" [class.active]="activeFilter === 'all'" (click)="setFilter('all')">
-        <i class="fas fa-th" aria-hidden="true"></i> All posts
-      </button>
-      <button class="filter-tab" [class.active]="activeFilter === 'trending'" (click)="setFilter('trending')">
-        <i class="fas fa-fire"></i> Trending
-      </button>
-      <button class="filter-tab" [class.active]="activeFilter === 'popular'" (click)="setFilter('popular')">
-        <i class="fas fa-heart"></i> Popular
-      </button>
-      @if (currentUser) {
-        <button class="filter-tab" [class.active]="activeFilter === 'following'" (click)="setFilter('following')">
-          <i class="fas fa-user-friends"></i> Following
+  <div class="toolbar">
+    <div class="search-box">
+      <i class="fas fa-search search-icon" aria-hidden="true"></i>
+      <input
+        type="search"
+        placeholder="Search stories, places or tags"
+        [(ngModel)]="searchQuery"
+        (input)="onSearch()"
+        class="search-input"
+        aria-label="Search stories, places or tags"
+      />
+    </div>
+
+    <div class="toolbar-row">
+      <nav class="filter-tabs" aria-label="Sort stories">
+        <button
+          type="button"
+          class="filter-tab"
+          [class.active]="activeFilter === 'all'"
+          [attr.aria-pressed]="activeFilter === 'all'"
+          (click)="setFilter('all')"
+        >
+          Latest
         </button>
-      }
-    </div>
+        <button
+          type="button"
+          class="filter-tab"
+          [class.active]="activeFilter === 'trending'"
+          [attr.aria-pressed]="activeFilter === 'trending'"
+          (click)="setFilter('trending')"
+        >
+          Trending
+        </button>
+        <button
+          type="button"
+          class="filter-tab"
+          [class.active]="activeFilter === 'popular'"
+          [attr.aria-pressed]="activeFilter === 'popular'"
+          (click)="setFilter('popular')"
+        >
+          Popular
+        </button>
+        @if (currentUser) {
+          <button
+            type="button"
+            class="filter-tab"
+            [class.active]="activeFilter === 'following'"
+            [attr.aria-pressed]="activeFilter === 'following'"
+            (click)="setFilter('following')"
+          >
+            Following
+          </button>
+        }
+      </nav>
 
-    <div class="filter-options">
-      <select [(ngModel)]="selectedLocation" (change)="onLocationFilter()" class="filter-select" aria-label="Division">
-        <option value="">All divisions</option>
-        <option value="dhaka">Dhaka</option>
-        <option value="chattogram">Chattogram</option>
-        <option value="sylhet">Sylhet</option>
-        <option value="khulna">Khulna</option>
-        <option value="rajshahi">Rajshahi</option>
-        <option value="barishal">Barishal</option>
-        <option value="rangpur">Rangpur</option>
-        <option value="mymensingh">Mymensingh</option>
-      </select>
+      <div class="filter-options">
+        <select
+          [(ngModel)]="selectedLocation"
+          (change)="onLocationFilter()"
+          class="filter-select"
+          aria-label="Division"
+        >
+          <option value="">All divisions</option>
+          <option value="dhaka">Dhaka</option>
+          <option value="chattogram">Chattogram</option>
+          <option value="sylhet">Sylhet</option>
+          <option value="khulna">Khulna</option>
+          <option value="rajshahi">Rajshahi</option>
+          <option value="barishal">Barishal</option>
+          <option value="rangpur">Rangpur</option>
+          <option value="mymensingh">Mymensingh</option>
+        </select>
 
-      <select [(ngModel)]="selectedCategory" (change)="onCategoryFilter()" class="filter-select" aria-label="Topic">
-        <option value="">All topics</option>
-        <option value="beach">Beaches and islands</option>
-        <option value="hill">Hills</option>
-        <option value="food">Food</option>
-        <option value="tea">Tea gardens</option>
-        <option value="wildlife">Wildlife</option>
-        <option value="boat">Boats and rivers</option>
-        <option value="budget">Budget travel</option>
-      </select>
+        <select [(ngModel)]="selectedCategory" (change)="onCategoryFilter()" class="filter-select" aria-label="Topic">
+          <option value="">All topics</option>
+          <option value="beach">Beaches and islands</option>
+          <option value="hill">Hills</option>
+          <option value="food">Food</option>
+          <option value="tea">Tea gardens</option>
+          <option value="wildlife">Wildlife</option>
+          <option value="boat">Boats and rivers</option>
+          <option value="budget">Budget travel</option>
+        </select>
+      </div>
     </div>
   </div>
 
   <app-trending-posts />
 
-  <!-- Posts Grid -->
   @if (!isLoading && !errorMessage) {
     <div class="posts-grid">
       @for (post of filteredPosts; track trackByPostId(i, post); let i = $index) {
-        <div class="post-card" [style.animation-delay]="i * 0.1 + 's'">
-          <!-- Post Header -->
-          <div class="post-header">
-            <div class="post-author">
-              <div class="author-avatar">
-                @if (post.author?.profileImageUrl) {
-                  <img
-                    [ngSrc]="
-                      'https://ui-avatars.com/api/?name=' +
-                      (post.author?.firstName ?? '') +
-                      '+' +
-                      (post.author?.lastName ?? '') +
-                      '&background=random&size=50'
-                    "
-                    width="50"
-                    height="50"
-                    disableOptimizedSrcset
-                    alt="{{ post.author?.firstName }} {{ post.author?.lastName }}"
-                  />
+        <article class="post-card" [style.--i]="i">
+          @if (processMediaUrls(post); as photos) {
+            @if (photos.length > 0) {
+              <div class="post-cover">
+                <a [routerLink]="['/community', post.id]" class="post-cover-link" tabindex="-1" aria-hidden="true">
+                  @if (canUseNgOptimizedImage(photos[0])) {
+                    <img
+                      [ngSrc]="photos[0]"
+                      alt=""
+                      fill
+                      disableOptimizedSrcset
+                      (error)="handleImageError($event, photos[0])"
+                    />
+                  } @else {
+                    <img [src]="photos[0]" alt="" loading="lazy" (error)="handleImageError($event, photos[0])" />
+                  }
+                </a>
+                @if (photos.length > 1) {
+                  <button
+                    type="button"
+                    class="photo-count"
+                    (click)="openMediaViewer({ url: photos[0], index: 0 })"
+                    [attr.aria-label]="'View all ' + photos.length + ' photos'"
+                  >
+                    <i class="fas fa-images" aria-hidden="true"></i> {{ photos.length }}
+                  </button>
+                }
+              </div>
+            }
+          }
+
+          <div class="post-body">
+            <div class="post-byline">
+              <app-avatar
+                [name]="(post.author?.firstName ?? '') + ' ' + (post.author?.lastName ?? '')"
+                [imageUrl]="post.author?.profileImageUrl"
+                [size]="28"
+              />
+              <div class="byline-text">
+                @if (post.author?.userName; as handle) {
+                  <a class="author-name" [routerLink]="['/u', handle]"
+                    >{{ post.author?.firstName }} {{ post.author?.lastName }}</a
+                  >
                 } @else {
-                  <div class="avatar-placeholder">
-                    {{ post.author?.firstName?.charAt(0) || 'U' }}{{ post.author?.lastName?.charAt(0) || 'U' }}
+                  <span class="author-name">{{ post.author?.firstName }} {{ post.author?.lastName }}</span>
+                }
+                <span class="post-meta">
+                  <time [attr.datetime]="post.createdAt">{{ formatDate(post.createdAt) }}</time>
+                  @if (post.location) {
+                    <span aria-hidden="true">·</span>
+                    <span class="post-location">{{ post.location }}</span>
+                  }
+                </span>
+              </div>
+              <div class="post-menu">
+                <button
+                  type="button"
+                  class="menu-btn"
+                  (click)="togglePostMenu(post.id)"
+                  [attr.aria-expanded]="!!post.showMenu"
+                  aria-label="More actions"
+                >
+                  <i class="fas fa-ellipsis" aria-hidden="true"></i>
+                </button>
+                @if (post.showMenu) {
+                  <div class="menu-dropdown">
+                    @if (canEditPost(post)) {
+                      <a routerLink="/community/{{ post.id }}/edit">Edit story</a>
+                    }
+                    <button type="button" (click)="sharePost(post)">Copy link</button>
+                    <button type="button" class="danger" (click)="reportPost(post)">Report</button>
                   </div>
                 }
               </div>
-              <div class="author-info">
-                <h3 class="author-name">
-                  @if (post.author?.userName; as handle) {
-                    <a [routerLink]="['/u', handle]">{{ post.author?.firstName }} {{ post.author?.lastName }}</a>
-                  } @else {
-                    {{ post.author?.firstName }} {{ post.author?.lastName }}
-                  }
-                </h3>
-                <p class="post-meta">
-                  <span class="post-time">{{ formatDate(post.createdAt) }}</span>
-                  @if (post.location) {
-                    <span class="post-location"> <i class="fas fa-map-marker-alt"></i> {{ post.location }} </span>
-                  }
-                </p>
-              </div>
             </div>
-            <div class="post-menu">
-              <button class="menu-btn" (click)="togglePostMenu(post.id)">
-                <i class="fas fa-ellipsis-v"></i>
-              </button>
-              @if (post.showMenu) {
-                <div class="menu-dropdown">
-                  @if (canEditPost(post)) {
-                    <a routerLink="/community/{{ post.id }}/edit">Edit Post</a>
-                  }
-                  <a (click)="sharePost(post)">Share Post</a>
-                  <a (click)="reportPost(post)" class="danger">Report</a>
-                </div>
-              }
-            </div>
-          </div>
-          <!-- Post Content -->
-          <div class="post-content">
+
             <h2 class="post-title">
-              <a routerLink="/community/{{ post.id }}">{{ post.title }}</a>
+              <a [routerLink]="['/community', post.id]">{{ post.title }}</a>
             </h2>
-            <div class="post-text">
-              <p>{{ post.content | slice: 0 : 200 }}{{ post.content.length > 200 ? '...' : '' }}</p>
-            </div>
-            <!-- Post Media -->
-            @if (post.mediaUrls && post.mediaUrls.length > 0 && processMediaUrls(post).length > 0) {
-              <div class="post-media">
-                <div class="media-grid" [class.single]="processMediaUrls(post).length === 1">
-                  @for (
-                    mediaUrl of processMediaUrls(post).slice(0, 4);
-                    track trackByMediaUrl(i, mediaUrl);
-                    let i = $index
-                  ) {
-                    <div class="media-item">
-                      @if (canUseNgOptimizedImage(mediaUrl)) {
-                        <img
-                          [ngSrc]="mediaUrl"
-                          [alt]="post.title"
-                          fill
-                          disableOptimizedSrcset
-                          (click)="openMediaViewer({ url: mediaUrl, index: i })"
-                          (error)="handleImageError($event, mediaUrl)"
-                        />
-                      } @else {
-                        <img
-                          [src]="mediaUrl"
-                          [alt]="post.title"
-                          (click)="openMediaViewer({ url: mediaUrl, index: i })"
-                          (error)="handleImageError($event, mediaUrl)"
-                          loading="lazy"
-                        />
-                      }
-                    </div>
-                  }
-                  @if (processMediaUrls(post).length > 4) {
-                    <div class="media-more">+{{ processMediaUrls(post).length - 4 }} more</div>
-                  }
-                </div>
-              </div>
-            }
-            <!-- Post Tags -->
+            <p class="post-excerpt">{{ post.content }}</p>
+
             @if (post.tags && post.tags.length > 0) {
               <div class="post-tags">
-                @for (tag of post.tags.slice(0, 5); track trackByTag($index, tag)) {
-                  <span class="tag" (click)="filterByTag(tag)"> #{{ tag }} </span>
+                @for (tag of post.tags.slice(0, 4); track trackByTag($index, tag)) {
+                  <button type="button" class="tag" (click)="filterByTag(tag)">{{ tag }}</button>
                 }
               </div>
             }
           </div>
-          <!-- Post Actions -->
-          <div class="post-actions">
-            <div class="action-buttons">
-              <button
-                class="action-btn like-btn"
-                [class.liked]="post.isLiked"
-                [attr.aria-pressed]="!!post.isLiked"
-                aria-label="Upvote"
-                (click)="toggleLike(post)"
-              >
-                <i class="fas fa-arrow-up" aria-hidden="true"></i>
-                <span class="tabular">{{ post.upvotes - post.downvotes }}</span>
-              </button>
-              <button class="action-btn comment-btn" (click)="focusComments(post)">
-                <i class="fas fa-comment"></i>
-                <span>{{ post.commentCount || 0 }}</span>
-              </button>
-              <button class="action-btn share-btn" (click)="sharePost(post)">
-                <i class="fas fa-share"></i>
-                <span>Share</span>
-              </button>
-              <button class="action-btn save-btn" [class.saved]="post.isSaved" (click)="toggleSave(post)">
-                <i class="fas fa-bookmark"></i>
-              </button>
-            </div>
-            <div class="post-stats">
-              @if (post.commentCount > 0) {
-                <span class="stat">
-                  <i class="fas fa-comment" aria-hidden="true"></i> {{ post.commentCount }}
-                  {{ post.commentCount === 1 ? 'comment' : 'comments' }}</span
-                >
-              }
-            </div>
-          </div>
-          <!-- Comments Preview -->
-          @if (post.recentComments && post.recentComments.length > 0) {
-            <div class="comments-preview">
-              @for (comment of post.recentComments.slice(0, 2); track trackByComment($index, comment)) {
-                <div class="comment-item">
-                  <div class="comment-author">
-                    <span class="comment-author-name"
-                      >{{ comment.author.firstName }} {{ comment.author.lastName }}</span
-                    >
-                    <span class="comment-text">{{ comment.content }}</span>
-                  </div>
-                </div>
-              }
-              @if (post.commentCount > 2) {
-                <a routerLink="/community/{{ post.id }}" class="view-comments">
-                  View all {{ post.commentCount }} comments
-                </a>
-              }
-            </div>
-          }
-        </div>
+
+          <footer class="post-actions">
+            <button
+              type="button"
+              class="action-btn like-btn"
+              [class.liked]="post.isLiked"
+              [attr.aria-pressed]="!!post.isLiked"
+              aria-label="Upvote"
+              (click)="toggleLike(post)"
+            >
+              <i class="fas fa-arrow-up" aria-hidden="true"></i>
+              <span class="tabular">{{ post.upvotes - post.downvotes }}</span>
+            </button>
+            <button
+              type="button"
+              class="action-btn"
+              (click)="focusComments(post)"
+              [attr.aria-label]="(post.commentCount || 0) + ((post.commentCount || 0) === 1 ? ' comment' : ' comments')"
+            >
+              <i class="far fa-comment" aria-hidden="true"></i>
+              <span class="tabular">{{ post.commentCount || 0 }}</span>
+            </button>
+            <button type="button" class="action-btn" (click)="sharePost(post)" aria-label="Share">
+              <i class="fas fa-share" aria-hidden="true"></i>
+            </button>
+            <button
+              type="button"
+              class="action-btn save-btn"
+              [class.saved]="post.isSaved"
+              [attr.aria-pressed]="!!post.isSaved"
+              (click)="toggleSave(post)"
+              aria-label="Save"
+            >
+              <i [class]="post.isSaved ? 'fas fa-bookmark' : 'far fa-bookmark'" aria-hidden="true"></i>
+            </button>
+          </footer>
+        </article>
       }
     </div>
   }
 
-  <!-- Loading State -->
   @if (isLoading) {
     <app-loader size="page" label="Loading travel stories" />
   }
 
-  <!-- Error State -->
   @if (errorMessage) {
-    <div class="error-state">
-      <div class="error-icon">
-        <i class="fas fa-exclamation-triangle"></i>
-      </div>
-      <h3>Something went wrong</h3>
+    <div class="state-panel" role="alert">
+      <h3>Couldn't load stories</h3>
       <p>{{ errorMessage }}</p>
-      <button class="btn btn-primary" (click)="loadPosts()"><i class="fas fa-refresh"></i> Try Again</button>
+      <button type="button" class="btn btn-secondary" (click)="loadPosts()">Try again</button>
     </div>
   }
 
-  <!-- Empty State -->
   @if (!isLoading && filteredPosts.length === 0 && !errorMessage) {
-    <div class="empty-state">
-      <div class="empty-icon">
-        <i class="fas fa-compass"></i>
-      </div>
-      <h3>No posts found</h3>
+    <div class="state-panel">
+      <h3>No stories yet</h3>
       @if (searchQuery) {
-        <p>No posts match your search for "{{ searchQuery }}"</p>
+        <p>Nothing matches "{{ searchQuery }}".</p>
+      } @else if (activeFilter === 'following') {
+        <p>Stories from travellers you follow will show up here.</p>
+      } @else {
+        <p>Be the first to share a trip story.</p>
       }
-      @if (!searchQuery && activeFilter === 'following') {
-        <p>Posts from travelers you follow will appear here.</p>
-      }
-      @if (!searchQuery && activeFilter !== 'following') {
-        <p>Be the first to share a trip story</p>
-      }
-      <div class="empty-actions">
-        @if (isAuthenticated) {
-          <a routerLink="/community/new" class="btn btn-primary">
-            <i class="fas fa-plus-circle"></i> Create Your First Post
-          </a>
+      <div class="state-actions">
+        @if (isAuthenticated && !searchQuery) {
+          <a routerLink="/community/new" class="btn btn-primary">Share a trip story</a>
         }
         @if (hasActiveFilters()) {
-          <button class="btn btn-outline" (click)="clearFilters()"><i class="fas fa-times"></i> Clear filters</button>
+          <button type="button" class="btn btn-secondary" (click)="clearFilters()">Clear filters</button>
         }
       </div>
     </div>
   }
 
-  <!-- Load more Button -->
   @if (hasMorePosts && !isLoading) {
     <div class="load-more-section">
-      <button class="btn btn-outline btn-lg load-more-btn" (click)="loadMorePosts()">
-        <i class="fas fa-plus"></i> Load more Posts
-      </button>
+      <button type="button" class="btn btn-secondary" (click)="loadMorePosts()">Show more stories</button>
     </div>
   }
 
-  <!-- Media Viewer -->
   <app-media-viewer
     [isOpen]="showMediaViewer"
     [mediaItems]="mediaViewerItems"

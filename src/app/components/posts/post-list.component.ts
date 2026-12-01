@@ -13,6 +13,7 @@ import { MediaViewerComponent } from './media-viewer/media-viewer.component';
 import { TrendingPostsComponent } from './trending-posts/trending-posts.component';
 import { MediaService } from '../../services/media.service';
 import { LoaderComponent } from '../../shared/loader.component';
+import { AvatarComponent } from '../../shared/avatar.component';
 
 interface PostWithExtras extends Post {
   showMenu?: boolean;
@@ -26,6 +27,7 @@ interface PostWithExtras extends Post {
 @Component({
   selector: 'app-post-list',
   imports: [
+    AvatarComponent,
     LoaderComponent,
     CommonModule,
     RouterModule,
