@@ -393,9 +393,8 @@ export class PostListComponent implements OnInit {
         return url;
       }
 
-      // If it's a relative URL starting with /api/media, return as is
-      if (url.startsWith('/api/media')) {
-        logger.debug('API URL detected:', url);
+      // Site-relative paths (/api/media/..., /assets/...) are already loadable as is
+      if (url.startsWith('/')) {
         return url;
       }
 
