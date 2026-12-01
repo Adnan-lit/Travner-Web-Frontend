@@ -162,7 +162,10 @@ export class ChatService {
         if (!response.data || !response.data.content) {
           return [];
         }
-        return response.data.content;
+        // The API pages newest first; the thread reads oldest to newest.
+        return [...(response.data.content as ChatMessage[])].sort(
+          (a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime(),
+        );
       }),
       tap((messages) => {
         const currentMessages = this.messagesSubject.value;
@@ -246,10 +249,11 @@ export class ChatService {
     );
 
     if (!messageExists) {
-      conversationMessages.push(message);
-      // Sort messages by creation time
-      conversationMessages.sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime());
-      currentMessages.set(message.conversationId, conversationMessages);
+      // A new array, not push(): the virtual scroller only re-renders when the reference changes.
+      const updated = [...conversationMessages, message].sort(
+        (a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime(),
+      );
+      currentMessages.set(message.conversationId, updated);
       this.messagesSubject.next(new Map(currentMessages));
       logger.debug('Added message to cache:', message.content);
     } else {

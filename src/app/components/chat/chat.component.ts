@@ -32,11 +32,20 @@ import {
 import { User } from '../../models/common.model';
 import { UserSearchComponent } from './user-search/user-search.component';
 import { ChatAutosizeViewportDirective } from './chat-virtual-scroll';
+import { LoaderComponent } from '../../shared/loader.component';
+import { AvatarComponent } from '../../shared/avatar.component';
 
 @Component({
   selector: 'app-chat',
   standalone: true,
-  imports: [FormsModule, ScrollingModule, ChatAutosizeViewportDirective, UserSearchComponent],
+  imports: [
+    LoaderComponent,
+    AvatarComponent,
+    FormsModule,
+    ScrollingModule,
+    ChatAutosizeViewportDirective,
+    UserSearchComponent,
+  ],
   templateUrl: './chat.component.html',
   styleUrls: ['./chat.component.css'],
   // Chat state is mutated by service/WebSocket/blob callbacks rather than templates,
@@ -410,15 +419,83 @@ export class ChatComponent implements OnInit, OnDestroy, AfterViewInit {
 
   getMessageTime(message: ChatMessage): string {
     const date = new Date(message.createdAt);
-    return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    return date.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
   }
 
+  /** List timestamp: time today, "Yesterday", weekday this week, otherwise a short date. */
   getConversationTime(conversation: ConversationWithParticipants): string {
     if (!conversation.lastMessageAt) {
       return '';
     }
     const date = new Date(conversation.lastMessageAt);
-    return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    const days = dayDiff(date, new Date());
+    if (days === 0) {
+      return date.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+    }
+    if (days === 1) {
+      return 'Yesterday';
+    }
+    if (days < 7) {
+      return date.toLocaleDateString([], { weekday: 'short' });
+    }
+    return date.toLocaleDateString([], { day: 'numeric', month: 'short' });
+  }
+
+  /** Photo for a direct chat (the other person); groups use initials. */
+  getConversationAvatar(conversation: ConversationWithParticipants): string | null {
+    if (conversation.type !== 'DIRECT') {
+      return null;
+    }
+    const other = this.getOtherParticipantFromConversation(conversation);
+    return other?.avatarUrl || other?.profilePicture || null;
+  }
+
+  isGroup(): boolean {
+    return this.selectedConversation?.type === 'GROUP';
+  }
+
+  /** "Today", "Yesterday" or a date above the first message of each day. */
+  dayLabel(index: number): string | null {
+    const message = this.messages[index];
+    if (!message?.createdAt) {
+      return null;
+    }
+    const date = new Date(message.createdAt);
+    const previous = this.messages[index - 1];
+    if (previous?.createdAt && dayDiff(new Date(previous.createdAt), date) === 0) {
+      return null;
+    }
+    const days = dayDiff(date, new Date());
+    if (days === 0) {
+      return 'Today';
+    }
+    if (days === 1) {
+      return 'Yesterday';
+    }
+    return date.toLocaleDateString([], { weekday: 'short', day: 'numeric', month: 'short' });
+  }
+
+  /** A new sender, a new day or a gap of five minutes starts a visual group. */
+  startsGroup(index: number): boolean {
+    const message = this.messages[index];
+    const previous = this.messages[index - 1];
+    if (!message || !previous || previous.senderId !== message.senderId) {
+      return true;
+    }
+    const gap = new Date(message.createdAt).getTime() - new Date(previous.createdAt).getTime();
+    return gap > 5 * 60_000 || this.dayLabel(index) !== null;
+  }
+
+  /** Mobile back button: return to the list. */
+  closeConversation(): void {
+    if (this.selectedConversation) {
+      this.webSocketService.unsubscribeFromConversation(this.selectedConversation.id);
+    }
+    this.presenceSubscription?.unsubscribe();
+    this.selectedConversation = null;
+    this.messages = [];
+    this.headerStatus = '';
+    this.cdr.markForCheck();
   }
 
   isOwnMessage(message: ChatMessage): boolean {
@@ -736,4 +813,11 @@ export function describePresence(presence: UserPresence | undefined, now: Date =
     return `Last seen ${Math.floor(minutes / 60)}h ago`;
   }
   return `Last seen ${new Date(presence.lastSeen).toLocaleDateString()}`;
+}
+
+/** Whole calendar days from a to b (local time). */
+function dayDiff(a: Date, b: Date): number {
+  const start = new Date(a.getFullYear(), a.getMonth(), a.getDate()).getTime();
+  const end = new Date(b.getFullYear(), b.getMonth(), b.getDate()).getTime();
+  return Math.round((end - start) / 86_400_000);
 }
