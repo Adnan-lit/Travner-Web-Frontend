@@ -1,22 +1,6 @@
 <div class="post-detail-container">
   <!-- Back Button -->
-  <div class="back-nav">
-    <button class="back-button" routerLink="/community">
-      <svg
-        width="20"
-        height="20"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="2"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-      >
-        <polyline points="15 18 9 12 15 6"></polyline>
-      </svg>
-      Back to Community
-    </button>
-  </div>
+  <a routerLink="/community" class="back"><i class="fas fa-arrow-left" aria-hidden="true"></i> Community</a>
 
   <!-- Loading State -->
   @if (loading) {
@@ -39,9 +23,11 @@
         <h1 class="post-title">{{ post.title }}</h1>
         <div class="post-meta">
           <div class="author-info">
-            <div class="author-avatar">
-              {{ getInitials((post.author?.firstName || '') + ' ' + (post.author?.lastName || '')) }}
-            </div>
+            <app-avatar
+              [name]="(post.author?.firstName ?? '') + ' ' + (post.author?.lastName ?? '')"
+              [imageUrl]="post.author?.profileImageUrl"
+              [size]="40"
+            />
             <div>
               <div class="author-name">
                 @if (post.author?.userName; as handle) {
@@ -50,13 +36,26 @@
                   {{ post.author?.firstName }} {{ post.author?.lastName }}
                 }
               </div>
-              <div class="post-date">{{ formatDate(post.createdAt) }}</div>
+              <time class="post-date" [attr.datetime]="post.createdAt">{{ formatDate(post.createdAt) }}</time>
             </div>
           </div>
           @if (canModifyPost()) {
-            <div class="post-actions">
-              <button class="edit-btn" (click)="onEdit()">Edit</button>
-              <button class="delete-btn" (click)="onDelete()">Delete</button>
+            <div class="post-menu">
+              <button
+                type="button"
+                class="menu-btn"
+                (click)="menuOpen = !menuOpen"
+                [attr.aria-expanded]="menuOpen"
+                aria-label="Story actions"
+              >
+                <i class="fas fa-ellipsis" aria-hidden="true"></i>
+              </button>
+              @if (menuOpen) {
+                <div class="menu-dropdown">
+                  <button type="button" (click)="menuOpen = false; onEdit()">Edit story</button>
+                  <button type="button" class="danger" (click)="menuOpen = false; onDelete()">Delete story</button>
+                </div>
+              }
             </div>
           }
         </div>
@@ -148,7 +147,7 @@
                 }
               </div>
               <button type="submit" class="comment-submit-btn" [disabled]="commentLoading">
-                {{ commentLoading ? 'Posting...' : 'Post Comment' }}
+                {{ commentLoading ? 'Posting…' : 'Post comment' }}
               </button>
             </form>
           </div>

@@ -1,0 +1,277 @@
+/*
+ * Shared frame for the people-finding list pages (travel buddies, local guides):
+ * page header, search and filters, card shell, byline and footer. Loaded after
+ * each page's own stylesheet so these rules win where both set a property.
+ */
+:host {
+  display: block;
+}
+
+.travel-buddy-list-container,
+.local-guide-list-container {
+  max-width: var(--content-max);
+  margin: 0 auto;
+  padding: var(--sp-10) var(--sp-6) var(--sp-16);
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: var(--sp-4);
+  margin-bottom: var(--sp-6);
+}
+
+.header h1 {
+  margin: 0;
+  font-size: var(--fs-40);
+  font-weight: 400;
+  line-height: 1.1;
+}
+
+/* Search and filters: a quiet bar, not a filled panel */
+.filters-section {
+  margin-bottom: var(--sp-8);
+  padding: 0 0 var(--sp-5);
+  background: none;
+  border-radius: 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.search-bar {
+  display: flex;
+  gap: var(--sp-2);
+  margin-bottom: var(--sp-4);
+}
+
+.search-bar input {
+  flex: 1;
+  padding: 10px var(--sp-3);
+  border-radius: var(--r-control);
+}
+
+.search-bar .btn {
+  height: 44px;
+}
+
+.filters-toggle {
+  display: none;
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--sp-4) var(--sp-6);
+}
+
+.filter-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+}
+
+.filter-group label {
+  font-size: var(--fs-13);
+  font-weight: 500;
+  color: var(--text-2);
+}
+
+.age-range,
+.price-range,
+.rating-range {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: var(--sp-2);
+  color: var(--text-3);
+}
+
+.age-range input,
+.price-range input,
+.rating-range input {
+  width: 84px;
+}
+
+.form-control {
+  min-height: 40px;
+  padding: 8px var(--sp-3);
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-control);
+  font-size: var(--fs-14);
+}
+
+/* Cards */
+.travel-buddies-grid,
+.local-guides-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  gap: var(--sp-5);
+  margin-bottom: var(--sp-8);
+}
+
+.travel-buddy-card,
+.local-guide-card {
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+  box-shadow: var(--shadow-1);
+  overflow: hidden;
+  cursor: pointer;
+  transition:
+    box-shadow var(--dur-fast) var(--ease),
+    border-color var(--dur-fast) var(--ease);
+}
+
+.travel-buddy-card:hover,
+.local-guide-card:hover {
+  border-color: var(--line-strong);
+  box-shadow: var(--shadow-2);
+}
+
+.card-header {
+  position: relative;
+  padding: var(--sp-5) var(--sp-5) var(--sp-4);
+  border-bottom: 1px solid var(--line);
+}
+
+.card-header h3 {
+  margin: 0 0 var(--sp-1);
+  padding-right: 128px;
+  font-size: var(--fs-18);
+  font-weight: 600;
+}
+
+.card-body {
+  flex: 1;
+  padding: var(--sp-4) var(--sp-5);
+}
+
+.card-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-3) var(--sp-5);
+  background: none;
+  border-top: 1px solid var(--line);
+}
+
+/* Person shown on a card: avatar, name, then a muted second line */
+.byline {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  margin-bottom: var(--sp-3);
+}
+
+.byline-name {
+  font-weight: 600;
+  color: var(--text);
+}
+
+.byline-sub {
+  display: block;
+  font-size: var(--fs-13);
+  color: var(--text-3);
+}
+
+/* Status pills: dark text on the soft tint for 4.5:1 contrast */
+.status-badge,
+.availability-badge {
+  position: absolute;
+  top: var(--sp-5);
+  right: var(--sp-5);
+  display: inline-flex;
+  align-items: center;
+  height: 24px;
+  padding: 0 var(--sp-2);
+  border-radius: var(--r-tag);
+  font-size: var(--fs-12);
+  font-weight: 600;
+}
+
+.status-active,
+.available {
+  background: var(--positive-soft);
+  color: var(--accent-700);
+}
+
+@media (max-width: 768px) {
+  .travel-buddy-list-container,
+  .local-guide-list-container {
+    padding: var(--sp-6) var(--sp-4) var(--sp-12);
+  }
+
+  .header h1 {
+    font-size: var(--fs-32);
+  }
+
+  .filters-section {
+    padding-bottom: var(--sp-4);
+  }
+
+  .search-bar {
+    flex-direction: row;
+    flex-wrap: wrap;
+    margin-bottom: var(--sp-3);
+  }
+
+  .search-bar input {
+    flex: 1 1 100%;
+  }
+
+  .search-bar .btn {
+    flex: 1;
+  }
+
+  /* Filters fold behind a button so results start on the first screen */
+  .filters-toggle {
+    display: inline-flex;
+  }
+
+  .filters {
+    display: none;
+    flex-direction: row;
+    margin-top: var(--sp-4);
+  }
+
+  .filters.open {
+    display: flex;
+  }
+
+  .travel-buddies-grid,
+  .local-guides-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .card-footer {
+    flex-direction: row;
+    align-items: center;
+  }
+}
+
+.footer-byline {
+  margin-bottom: 0;
+}
+
+.local-guide-card .byline {
+  margin-bottom: var(--sp-3);
+}
+
+.local-guide-card .card-header h3 {
+  margin: 0;
+  padding-right: 0;
+}
+
+.local-guide-card .card-header .byline {
+  padding-right: 96px;
+}
+
+.byline-sub i {
+  margin-right: 2px;
+  font-size: 0.85em;
+}

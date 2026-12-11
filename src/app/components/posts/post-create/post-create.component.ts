@@ -3,7 +3,7 @@ import { Component, OnInit, DestroyRef, inject } from '@angular/core';
 import { LoaderComponent } from '../../../shared/loader.component';
 
 import { FormsModule, ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { PostService } from '../../../services/post.service';
@@ -14,24 +14,25 @@ import { MediaUploadComponent } from '../../media/media-upload/media-upload.comp
 @Component({
   selector: 'app-post-create',
   standalone: true,
-  imports: [LoaderComponent, FormsModule, ReactiveFormsModule, MediaUploadComponent],
+  imports: [LoaderComponent, FormsModule, ReactiveFormsModule, MediaUploadComponent, RouterLink],
   template: `
     <div class="post-create-container">
-      <div class="post-create-header">
-        <h2>Create New Post</h2>
-        <p>Share your travel experiences with the community</p>
-      </div>
+      <a routerLink="/community" class="back"><i class="fas fa-arrow-left" aria-hidden="true"></i> Community</a>
+      <header class="post-create-header">
+        <h1>Share a trip story</h1>
+        <p>Tell other travellers what the trip was really like: routes, costs, food and what to skip.</p>
+      </header>
 
       <form [formGroup]="postForm" (ngSubmit)="onSubmit()" class="post-form">
         <!-- Title Field -->
         <div class="form-group">
-          <label for="title" class="form-label">Title *</label>
+          <label for="title" class="form-label">Title</label>
           <input
             type="text"
             id="title"
             formControlName="title"
             class="form-input"
-            placeholder="Enter a compelling title for your post"
+            placeholder="Three slow days in the Sundarbans"
             [class.error]="postForm.get('title')?.invalid && postForm.get('title')?.touched"
           />
           @if (postForm.get('title')?.invalid && postForm.get('title')?.touched) {
@@ -51,12 +52,12 @@ import { MediaUploadComponent } from '../../media/media-upload/media-upload.comp
 
         <!-- Content Field -->
         <div class="form-group">
-          <label for="content" class="form-label">Content *</label>
+          <label for="content" class="form-label">Your story</label>
           <textarea
             id="content"
             formControlName="content"
             class="form-textarea"
-            placeholder="Share your travel story, tips, or experiences..."
+            placeholder="How you got there, where you stayed, what it cost and what you would skip next time"
             rows="6"
             [class.error]="postForm.get('content')?.invalid && postForm.get('content')?.touched"
           ></textarea>
@@ -74,32 +75,26 @@ import { MediaUploadComponent } from '../../media/media-upload/media-upload.comp
 
         <!-- Location Field -->
         <div class="form-group">
-          <label for="location" class="form-label">Location</label>
+          <label for="location" class="form-label">Place <span class="optional">Optional</span></label>
           <input
             type="text"
             id="location"
             formControlName="location"
             class="form-input"
-            placeholder="Where did this happen? (e.g., Paris, France)"
+            placeholder="Sreemangal, Sylhet"
           />
         </div>
 
         <!-- Tags Field -->
         <div class="form-group">
-          <label for="tags" class="form-label">Tags</label>
-          <input
-            type="text"
-            id="tags"
-            formControlName="tags"
-            class="form-input"
-            placeholder="Enter tags separated by commas (e.g., adventure, hiking, nature)"
-          />
-          <div class="form-hint">Separate multiple tags with commas</div>
+          <label for="tags" class="form-label">Tags <span class="optional">Optional</span></label>
+          <input type="text" id="tags" formControlName="tags" class="form-input" placeholder="tea, train, budget" />
+          <div class="form-hint">Separate tags with commas</div>
         </div>
 
         <!-- Media Upload Section -->
         <div class="form-group">
-          <label class="form-label">Media</label>
+          <label class="form-label">Photos and videos <span class="optional">Optional</span></label>
           <app-media-upload
             [entityType]="'post'"
             [maxFiles]="10"
@@ -114,12 +109,12 @@ import { MediaUploadComponent } from '../../media/media-upload/media-upload.comp
           <button type="button" class="btn btn-secondary" (click)="onCancel()" [disabled]="isSubmitting">Cancel</button>
           <button type="submit" class="btn btn-primary" [disabled]="postForm.invalid || isSubmitting">
             @if (!isSubmitting) {
-              <span>Create Post</span>
+              <span>Publish story</span>
             }
             @if (isSubmitting) {
               <span class="loading">
-                <app-loader size="inline" label="Creating" />
-                Creating...
+                <app-loader size="inline" label="Publishing" />
+                Publishing…
               </span>
             }
           </button>

@@ -12,10 +12,11 @@ import { AuthService } from '../../../services/auth.service';
 import { CommentComponent } from '../comment/comment.component';
 import { isPostOwner } from '../../../utils/ownership.util';
 import { ToastService } from '../../../services/toast.service';
+import { AvatarComponent } from '../../../shared/avatar.component';
 
 @Component({
   selector: 'app-post-detail',
-  imports: [LoaderComponent, RouterModule, ReactiveFormsModule, FormsModule, CommentComponent],
+  imports: [LoaderComponent, RouterModule, ReactiveFormsModule, FormsModule, CommentComponent, AvatarComponent],
   templateUrl: './post-detail.component.html',
   styleUrl: './post-detail.component.css',
 })
@@ -28,6 +29,8 @@ export class PostDetailComponent implements OnInit {
   private toast = inject(ToastService);
 
   postId: string | null = null;
+  /** Owner's edit/delete menu next to the byline. */
+  menuOpen = false;
   post: Post | null = null;
   media: Media[] = [];
   comments: Comment[] = [];

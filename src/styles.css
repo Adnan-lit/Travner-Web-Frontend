@@ -499,15 +499,18 @@ time {
 
 .checkbox-label {
   display: inline-flex;
-  align-items: center;
+  align-items: flex-start;
+  line-height: 1.45;
   gap: var(--sp-2);
   font-size: var(--fs-14);
   color: var(--text-2);
 }
 
 .checkbox-label input {
+  flex: none;
   width: 16px;
   height: 16px;
+  margin-top: 2px;
   accent-color: var(--accent);
 }
 

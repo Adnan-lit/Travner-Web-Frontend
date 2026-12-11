@@ -7,9 +7,11 @@ import { Comment, CommentCreate } from '../../../models/post.model';
 import { AuthService } from '../../../services/auth.service';
 import { CommentService } from '../../../services/comment.service';
 
+import { AvatarComponent } from '../../../shared/avatar.component';
+
 @Component({
   selector: 'app-comment',
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [ReactiveFormsModule, RouterLink, AvatarComponent],
   templateUrl: './comment.component.html',
   styleUrl: './comment.component.css',
 })
