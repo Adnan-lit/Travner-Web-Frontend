@@ -20,11 +20,14 @@ import { PostFormComponent } from '../post-form/post-form.component';
   template: `
     @if (loaded) {
       <div class="post-create-container">
-        <!-- Modern Header -->
-        <div class="post-create-header">
-          <h2>Edit Post</h2>
-          <p>Update your travel experiences and share with the community</p>
-        </div>
+        @if (postId) {
+          <a [routerLink]="['/community', postId]" class="back"
+            ><i class="fas fa-arrow-left" aria-hidden="true"></i> Back to the story</a
+          >
+        }
+        <header class="post-create-header">
+          <h1>Edit your story</h1>
+        </header>
         @if (post) {
           <app-post-form
             [mode]="'edit'"

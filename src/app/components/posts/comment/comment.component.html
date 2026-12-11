@@ -1,7 +1,12 @@
 <div class="comment" [class.reply]="isReply" [class.has-replies]="hasReplies">
   <div class="comment-header">
     <div class="comment-author">
-      <div class="author-avatar">{{ getInitials(authorDisplayName) }}</div>
+      <app-avatar
+        class="author-avatar"
+        [name]="authorDisplayName"
+        [imageUrl]="comment?.author?.profileImageUrl"
+        [size]="30"
+      />
       <div class="author-info">
         @if (comment?.author?.userName; as handle) {
           <a class="author-name" [routerLink]="['/u', handle]">{{ authorDisplayName }}</a>

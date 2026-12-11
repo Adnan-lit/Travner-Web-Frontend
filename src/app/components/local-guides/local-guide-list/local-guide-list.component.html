@@ -16,10 +16,21 @@
         class="form-control"
         aria-label="Search guides..."
       />
-      <button class="btn btn-secondary" (click)="onSearch()"><i class="fas fa-search"></i> Search</button>
+      <button class="btn btn-secondary" (click)="onSearch()">
+        <i class="fas fa-search" aria-hidden="true"></i> Search
+      </button>
+      <button
+        type="button"
+        class="btn btn-secondary filters-toggle"
+        (click)="filtersOpen = !filtersOpen"
+        [attr.aria-expanded]="filtersOpen"
+        aria-controls="list-filters"
+      >
+        <i class="fas fa-sliders" aria-hidden="true"></i> Filters
+      </button>
     </div>
 
-    <div class="filters">
+    <div class="filters" id="list-filters" [class.open]="filtersOpen">
       <div class="filter-group">
         <label>Location</label>
         <select
@@ -46,7 +57,7 @@
             class="form-control"
             aria-label="Minimum price"
           />
-          <span>-</span>
+          <span aria-hidden="true">to</span>
           <input
             type="number"
             [(ngModel)]="priceRange.max"
@@ -72,7 +83,7 @@
             class="form-control"
             aria-label="Minimum rating"
           />
-          <span>-</span>
+          <span aria-hidden="true">to</span>
           <input
             type="number"
             [(ngModel)]="ratingRange.max"
@@ -111,7 +122,19 @@
             <div class="availability-badge" [ngClass]="getAvailabilityClass(guide.isAvailable)">
               {{ getAvailabilityText(guide.isAvailable) }}
             </div>
-            <h3>{{ guide.location }}</h3>
+            <div class="byline">
+              <app-avatar
+                [name]="personName(guide.user) || guide.location"
+                [imageUrl]="guide.user?.profileImageUrl"
+                [size]="40"
+              />
+              <div>
+                <h3 class="byline-name">{{ personName(guide.user) || 'Local guide' }}</h3>
+                <span class="byline-sub"
+                  ><i class="fas fa-location-dot" aria-hidden="true"></i> {{ guide.location }}</span
+                >
+              </div>
+            </div>
             <div class="card-meta">
               <span class="price">{{ formatPrice(guide.hourlyRate, guide.currency) }}</span>
               <div class="rating">
@@ -183,7 +206,7 @@
               </div>
             </div>
             <div class="action-buttons">
-              <button class="btn btn-sm btn-primary" (click)="viewLocalGuide(guide.id); $event.stopPropagation()">
+              <button class="btn btn-sm btn-secondary" (click)="viewLocalGuide(guide.id); $event.stopPropagation()">
                 View profile
               </button>
             </div>

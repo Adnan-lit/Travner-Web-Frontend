@@ -18,10 +18,21 @@
         class="form-control"
         aria-label="Search destinations..."
       />
-      <button class="btn btn-secondary" (click)="onSearch()"><i class="fas fa-search"></i> Search</button>
+      <button class="btn btn-secondary" (click)="onSearch()">
+        <i class="fas fa-search" aria-hidden="true"></i> Search
+      </button>
+      <button
+        type="button"
+        class="btn btn-secondary filters-toggle"
+        (click)="filtersOpen = !filtersOpen"
+        [attr.aria-expanded]="filtersOpen"
+        aria-controls="list-filters"
+      >
+        <i class="fas fa-sliders" aria-hidden="true"></i> Filters
+      </button>
     </div>
 
-    <div class="filters">
+    <div class="filters" id="list-filters" [class.open]="filtersOpen">
       <div class="filter-group">
         <label>Destination</label>
         <select
@@ -48,7 +59,7 @@
             class="form-control"
             aria-label="Min"
           />
-          <span>-</span>
+          <span aria-hidden="true">to</span>
           <input
             type="number"
             [(ngModel)]="ageRange.max"
@@ -143,16 +154,27 @@
             }
           </div>
           <div class="card-footer">
-            <div class="expiry-info">
-              <i class="fas fa-clock" aria-hidden="true"></i>
-              @if (buddy.expiresAt) {
-                <span>Open until {{ formatDate(buddy.expiresAt) }}</span>
-              } @else {
-                <span>Posted {{ formatDate(buddy.createdAt) }}</span>
-              }
+            <div class="byline footer-byline">
+              <app-avatar
+                [name]="personName(buddy.requester)"
+                [imageUrl]="buddy.requester?.profileImageUrl"
+                [size]="32"
+              />
+              <div>
+                @if (personName(buddy.requester); as who) {
+                  <span class="byline-name">{{ who }}</span>
+                }
+                <span class="byline-sub">
+                  @if (buddy.expiresAt) {
+                    Open until {{ formatDate(buddy.expiresAt) }}
+                  } @else {
+                    Posted {{ formatDate(buddy.createdAt) }}
+                  }
+                </span>
+              </div>
             </div>
             <div class="action-buttons">
-              <button class="btn btn-sm btn-primary" (click)="viewTravelBuddy(buddy.id); $event.stopPropagation()">
+              <button class="btn btn-sm btn-secondary" (click)="viewTravelBuddy(buddy.id); $event.stopPropagation()">
                 View trip
               </button>
             </div>

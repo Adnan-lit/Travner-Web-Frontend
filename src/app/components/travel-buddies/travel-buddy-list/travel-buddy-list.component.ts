@@ -7,15 +7,20 @@ import { TravelBuddyService } from '../../../services/travel-buddy.service';
 import { TravelBuddy, TravelBuddySearchParams } from '../../../models/location.model';
 import { LoaderComponent } from '../../../shared/loader.component';
 
+import { AvatarComponent } from '../../../shared/avatar.component';
+
 @Component({
   selector: 'app-travel-buddy-list',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [LoaderComponent, CommonModule, FormsModule],
+  imports: [LoaderComponent, CommonModule, FormsModule, AvatarComponent],
   templateUrl: './travel-buddy-list.component.html',
-  styleUrls: ['./travel-buddy-list.component.css'],
+  styleUrls: ['./travel-buddy-list.component.css', '../../../shared/list-page.css'],
 })
 export class TravelBuddyListComponent implements OnInit {
+  /** Phones only: filters fold behind a button. */
+  filtersOpen = false;
+
   private travelBuddyService = inject(TravelBuddyService);
   private router = inject(Router);
 
@@ -174,5 +179,11 @@ export class TravelBuddyListComponent implements OnInit {
       default:
         return status;
     }
+  }
+
+  /** Display name for the person on a card: full name, else @handle. */
+  personName(p?: { firstName?: string; lastName?: string; userName?: string } | null): string {
+    const full = [p?.firstName, p?.lastName].filter(Boolean).join(' ').trim();
+    return full || (p?.userName ? '@' + p.userName : '');
   }
 }

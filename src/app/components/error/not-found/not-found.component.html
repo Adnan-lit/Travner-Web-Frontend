@@ -1,6 +1,22 @@
-<section class="not-found">
-  <p class="code">404</p>
-  <h1>Page not found</h1>
-  <p>We could not find the page you were looking for.</p>
-  <a routerLink="/" class="home-link">Back to home</a>
-</section>
+<main class="not-found">
+  <a routerLink="/" class="wordmark">Travner</a>
+
+  <section class="body" aria-labelledby="nf-title">
+    <!-- The signature route line, wandering off the map -->
+    <svg class="lost-route" viewBox="0 0 240 90" aria-hidden="true">
+      <path class="route-line" d="M12 70 C 50 70, 60 24, 102 30 S 150 74, 186 52" />
+      <circle class="pin" cx="12" cy="70" r="5" />
+      <text class="q" x="200" y="46">?</text>
+    </svg>
+    <p class="code">404 · Page not found</p>
+    <h1 id="nf-title">This road doesn't go anywhere</h1>
+    <p class="lead">
+      The page may have moved, or the link has a typo. These are good places to pick the trail back up.
+    </p>
+    <nav class="links" aria-label="Places to go">
+      <a routerLink="/" class="btn btn-primary home-link">Back to home</a>
+      <a routerLink="/community" class="btn btn-secondary">Read trip stories</a>
+      <a routerLink="/itineraries" class="btn btn-ghost">Browse itineraries</a>
+    </nav>
+  </section>
+</main>

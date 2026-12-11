@@ -176,18 +176,17 @@ export const serverWakeInterceptor: HttpInterceptorFn = (req, next) => {
   styles: `
     .wake {
       position: fixed;
-      left: 50%;
+      right: var(--sp-5, 20px);
       bottom: var(--sp-5, 20px);
-      translate: -50% 0;
       z-index: 1000;
-      width: min(420px, calc(100vw - 32px));
-      padding: 14px 16px;
+      width: min(340px, calc(100vw - 32px));
+      padding: 12px 14px;
       border-radius: var(--r-card, 12px);
       background: var(--ink, #1f1b16);
       color: var(--on-ink, #efe9de);
-      font-size: 0.875rem;
+      font-size: var(--fs-13, 0.8125rem);
       line-height: 1.45;
-      box-shadow: var(--shadow-2);
+      box-shadow: var(--shadow-3);
       animation: wake-in 240ms var(--ease, ease) both;
     }
     .wake-head {
@@ -271,7 +270,19 @@ export const serverWakeInterceptor: HttpInterceptorFn = (req, next) => {
     @keyframes wake-in {
       from {
         opacity: 0;
-        translate: -50% 8px;
+        translate: 0 8px;
+      }
+    }
+    /* Phones: a slim bar along the bottom edge, clear of page content above it */
+    @media (max-width: 600px) {
+      .wake {
+        right: 12px;
+        bottom: 12px;
+        left: 12px;
+        width: auto;
+      }
+      p {
+        display: none;
       }
     }
     @media (prefers-reduced-motion: reduce) {

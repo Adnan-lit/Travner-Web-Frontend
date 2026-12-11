@@ -24,16 +24,6 @@
 }
 
 .author-avatar {
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  background-color: var(--primary-600);
-  color: white;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-weight: 600;
-  font-size: 12px;
   margin-right: 10px;
 }
 
