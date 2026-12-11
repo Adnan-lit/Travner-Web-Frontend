@@ -56,12 +56,44 @@ describe('authTokenInterceptor', () => {
     request.flush({});
   });
 
-  it('skips public GETs', () => {
+  it('sends public GETs anonymously when signed out', () => {
+    auth.getAccessToken.and.returnValue(null);
     http.get('/api/posts').subscribe();
 
     const request = httpMock.expectOne('/api/posts');
     expect(request.request.headers.has('Authorization')).toBe(false);
     request.flush([]);
+  });
+
+  it('attaches the token to the following feed, which sits under the public /api/posts prefix', () => {
+    http.get('/api/posts/feed').subscribe();
+
+    const request = httpMock.expectOne('/api/posts/feed');
+    expect(request.request.headers.get('Authorization')).toBe('Bearer old-token');
+    request.flush([]);
+  });
+
+  it('attaches the token to itinerary reads so owners see their private itineraries', () => {
+    http.get('/api/itineraries/abc').subscribe();
+
+    const request = httpMock.expectOne('/api/itineraries/abc');
+    expect(request.request.headers.get('Authorization')).toBe('Bearer old-token');
+    request.flush({});
+  });
+
+  it('retries a public GET anonymously, without an error toast, when the session cannot be refreshed', () => {
+    auth.refresh.and.returnValue(throwError(() => new Error('expired')));
+    let body: unknown;
+    http.get('/api/posts').subscribe((value) => (body = value));
+
+    httpMock.expectOne('/api/posts').flush({}, { status: 401, statusText: 'Unauthorized' });
+    const retry = httpMock.expectOne('/api/posts');
+    expect(retry.request.headers.has('Authorization')).toBe(false);
+    retry.flush([]);
+
+    expect(auth.logout).toHaveBeenCalled();
+    expect(toast.showAuthError).not.toHaveBeenCalled();
+    expect(body).toBeDefined();
   });
 
   it('refreshes once, retries with the new token and stays logged in', () => {

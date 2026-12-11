@@ -27,13 +27,21 @@ describe('AdminService', () => {
     cache.flush({ success: true, data: { message: 'ok' } });
   });
 
-  it('sends role updates to the dedicated role endpoint', () => {
-    service.updateUserRole('u1', 'ADMIN').subscribe();
+  it('sends role updates to the backend roles endpoint, keyed by username', () => {
+    service.updateUserRoles('alice', ['USER', 'ADMIN']).subscribe();
 
-    const request = httpMock.expectOne('/api/admin/users/u1/role');
+    const request = httpMock.expectOne('/api/admin/users/alice/roles');
     expect(request.request.method).toBe('PUT');
-    expect(request.request.body).toEqual({ role: 'ADMIN' });
+    expect(request.request.body).toEqual({ roles: ['USER', 'ADMIN'] });
     request.flush({ success: true, data: {} });
+  });
+
+  it('deletes a user by username, which is what the backend route takes', () => {
+    service.deleteUser('alice').subscribe();
+
+    const request = httpMock.expectOne('/api/admin/users/alice');
+    expect(request.request.method).toBe('DELETE');
+    request.flush({ success: true, data: null });
   });
 
   it('sends pagination, search and role filters to the admin users endpoint', () => {

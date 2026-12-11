@@ -5,7 +5,7 @@ import { Observable } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { getApiBaseUrl } from '../config/runtime.config';
 import { ApiResponse, ApiListResponse } from '../models/api-response.model';
-import { AdminUser, SystemStats, AdminPost, AdminProduct } from '../models/common.model';
+import { AdminUser, SystemStats, AdminPost } from '../models/common.model';
 
 /** Shape of GET /api/analytics/dashboard (AnalyticsService.getDashboardAnalytics). */
 export interface AnalyticsDashboard {
@@ -79,13 +79,13 @@ export class AdminService {
   }
 
   /**
-   * Update user role
+   * Replace a user's roles. Admin user endpoints are keyed by username.
    */
-  updateUserRole(userId: string, role: string): Observable<ApiResponse<AdminUser>> {
-    const endpoint = `${this.API_BASE_URL}/api/admin/users/${userId}/role`;
-    return this.http.put<ApiResponse<AdminUser>>(endpoint, { role }).pipe(
+  updateUserRoles(username: string, roles: string[]): Observable<ApiResponse<AdminUser>> {
+    const endpoint = `${this.API_BASE_URL}/api/admin/users/${encodeURIComponent(username)}/roles`;
+    return this.http.put<ApiResponse<AdminUser>>(endpoint, { roles }).pipe(
       catchError((error) => {
-        logger.error(`Error updating role for user ${userId}:`, error);
+        logger.error(`Error updating roles for user ${username}:`, error);
         throw error;
       }),
     );
@@ -94,24 +94,24 @@ export class AdminService {
   /**
    * Activate user
    */
-  activateUser(userId: string): Observable<ApiResponse<AdminUser>> {
-    const endpoint = `${this.API_BASE_URL}/api/admin/users/${userId}/activate`;
+  activateUser(username: string): Observable<ApiResponse<AdminUser>> {
+    const endpoint = `${this.API_BASE_URL}/api/admin/users/${encodeURIComponent(username)}/activate`;
     return this.http.put<ApiResponse<AdminUser>>(endpoint, {}).pipe(
       catchError((error) => {
-        logger.error(`Error activating user ${userId}:`, error);
+        logger.error(`Error activating user ${username}:`, error);
         throw error;
       }),
     );
   }
 
   /**
-   * Delete user
+   * Delete user (by username, as the backend expects)
    */
-  deleteUser(userId: string): Observable<ApiResponse<void>> {
-    const endpoint = `${this.API_BASE_URL}/api/admin/users/${userId}`;
+  deleteUser(username: string): Observable<ApiResponse<void>> {
+    const endpoint = `${this.API_BASE_URL}/api/admin/users/${encodeURIComponent(username)}`;
     return this.http.delete<ApiResponse<void>>(endpoint).pipe(
       catchError((error) => {
-        logger.error(`Error deleting user ${userId}:`, error);
+        logger.error(`Error deleting user ${username}:`, error);
         throw error;
       }),
     );
@@ -120,11 +120,11 @@ export class AdminService {
   /**
    * Deactivate user
    */
-  deactivateUser(userId: string): Observable<ApiResponse<AdminUser>> {
-    const endpoint = `${this.API_BASE_URL}/api/admin/users/${userId}/deactivate`;
+  deactivateUser(username: string): Observable<ApiResponse<AdminUser>> {
+    const endpoint = `${this.API_BASE_URL}/api/admin/users/${encodeURIComponent(username)}/deactivate`;
     return this.http.put<ApiResponse<AdminUser>>(endpoint, {}).pipe(
       catchError((error) => {
-        logger.error(`Error deactivating user ${userId}:`, error);
+        logger.error(`Error deactivating user ${username}:`, error);
         throw error;
       }),
     );
@@ -193,46 +193,6 @@ export class AdminService {
     return this.http.delete<ApiResponse<void>>(endpoint).pipe(
       catchError((error) => {
         logger.error(`Error deleting post ${postId}:`, error);
-        throw error;
-      }),
-    );
-  }
-
-  /**
-   * Get all products with admin details
-   */
-  getAdminProducts(
-    page: number = 0,
-    size: number = 20,
-    search?: string,
-    status?: string,
-  ): Observable<ApiListResponse<AdminProduct>> {
-    const endpoint = `${this.API_BASE_URL}/api/admin/products`;
-    let params = new HttpParams().set('page', page.toString()).set('size', size.toString());
-
-    if (search) {
-      params = params.set('search', search);
-    }
-    if (status) {
-      params = params.set('status', status);
-    }
-
-    return this.http.get<ApiListResponse<AdminProduct>>(endpoint, { params }).pipe(
-      catchError((error) => {
-        logger.error('Error fetching admin products:', error);
-        throw error;
-      }),
-    );
-  }
-
-  /**
-   * Delete product (admin)
-   */
-  deleteProduct(productId: string): Observable<ApiResponse<void>> {
-    const endpoint = `${this.API_BASE_URL}/api/admin/products/${productId}`;
-    return this.http.delete<ApiResponse<void>>(endpoint).pipe(
-      catchError((error) => {
-        logger.error(`Error deleting product ${productId}:`, error);
         throw error;
       }),
     );

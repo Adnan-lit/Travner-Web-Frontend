@@ -137,20 +137,6 @@ export class MarketplaceService {
   }
 
   /**
-   * Get products by location
-   */
-  getProductsByLocation(location: string, page: number = 0, size: number = 10): Observable<ApiListResponse<Product>> {
-    const endpoint = `${this.API_BASE_URL}/api/market/products/location/${location}`;
-    const params = new HttpParams().set('page', page.toString()).set('size', size.toString());
-    return this.http.get<ApiListResponse<Product>>(endpoint, { params }).pipe(
-      catchError((error) => {
-        logger.error('marketplace.byLocation.error', error);
-        throw error;
-      }),
-    );
-  }
-
-  /**
    * Get products by tags
    */
   getProductsByTags(tags: string[], page: number = 0, size: number = 10): Observable<ApiListResponse<Product>> {

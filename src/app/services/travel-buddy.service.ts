@@ -118,7 +118,4 @@ export class TravelBuddyService {
   }
 
   // Match travel buddies
-  matchTravelBuddies(travelBuddyId: string): Observable<TravelBuddyListResponse> {
-    return this.http.get<TravelBuddyListResponse>(`${this.apiUrl}/${travelBuddyId}/matches`);
-  }
 }

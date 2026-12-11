@@ -26,17 +26,27 @@ const PUBLIC_GET_FRAGMENTS = [
  * Replaces Basic auth: attaches the in-memory access token to API calls,
  * performs at most one refresh on 401, and never reads/writes credentials in
  * browser storage or logs headers.
+ *
+ * The token is attached to public GETs too when the user is signed in: several
+ * of them answer differently for a signed-in viewer (the following feed under
+ * /api/posts, an owner's private itineraries). If such a request fails with a
+ * 401 and the session cannot be refreshed, it is retried anonymously instead of
+ * showing a sign-in error, because the content itself is public.
  */
 export const authTokenInterceptor: HttpInterceptorFn = (req, next) => {
   const authService = inject(AuthService);
   const toastService = inject(ToastService);
   const apiBaseUrl = getApiBaseUrl();
 
-  if (!isApiRequest(req, apiBaseUrl) || isAuthEndpoint(req) || isPublicGet(req)) {
+  if (!isApiRequest(req, apiBaseUrl) || isAuthEndpoint(req)) {
     return next(req);
   }
 
   const token = authService.getAccessToken();
+  const publicGet = isPublicGet(req);
+  if (publicGet && !token) {
+    return next(req);
+  }
   const authenticatedRequest = token ? withBearer(req, token) : req;
 
   return next(authenticatedRequest).pipe(
@@ -54,6 +64,10 @@ export const authTokenInterceptor: HttpInterceptorFn = (req, next) => {
         }),
         catchError(() => {
           authService.logout();
+          if (publicGet) {
+            // Session is gone, but the content is public: load it anonymously.
+            return next(req);
+          }
           toastService.showAuthError();
           markToasted(error);
           return throwError(() => error);

@@ -83,45 +83,7 @@ export class LocalGuideService {
   }
 
   // Get guides by location
-  getGuidesByLocation(location: string, params?: LocalGuideSearchParams): Observable<LocalGuideListResponse> {
-    let httpParams = new HttpParams().set('location', location);
-
-    if (params) {
-      Object.keys(params).forEach((key) => {
-        const value = params[key as keyof LocalGuideSearchParams];
-        if (value !== undefined && value !== null) {
-          if (Array.isArray(value)) {
-            value.forEach((v) => (httpParams = httpParams.append(key, v.toString())));
-          } else {
-            httpParams = httpParams.set(key, value.toString());
-          }
-        }
-      });
-    }
-
-    return this.http.get<LocalGuideListResponse>(`${this.apiUrl}/location/${location}`, { params: httpParams });
-  }
-
   // Get guides by specialty
-  getGuidesBySpecialty(specialty: string, params?: LocalGuideSearchParams): Observable<LocalGuideListResponse> {
-    let httpParams = new HttpParams().set('specialty', specialty);
-
-    if (params) {
-      Object.keys(params).forEach((key) => {
-        const value = params[key as keyof LocalGuideSearchParams];
-        if (value !== undefined && value !== null) {
-          if (Array.isArray(value)) {
-            value.forEach((v) => (httpParams = httpParams.append(key, v.toString())));
-          } else {
-            httpParams = httpParams.set(key, value.toString());
-          }
-        }
-      });
-    }
-
-    return this.http.get<LocalGuideListResponse>(`${this.apiUrl}/specialty/${specialty}`, { params: httpParams });
-  }
-
   // Search local guides
   searchGuides(query: string, params?: LocalGuideSearchParams): Observable<LocalGuideListResponse> {
     let httpParams = new HttpParams().set('query', query);
