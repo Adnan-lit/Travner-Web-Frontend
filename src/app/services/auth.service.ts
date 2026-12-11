@@ -247,34 +247,15 @@ export class AuthService {
 
   updateProfile(profileData: UpdateProfileRequest): Observable<ApiResponse<User>> {
     return this.http
-      .put<ApiResponse<User>>(`${this.API_BASE_URL}/api/user/profile`, profileData)
-      .pipe(tap((response) => this.updateCurrentUser(response.data)));
-  }
-
-  updateProfilePartial(profileData: Partial<UpdateProfileRequest>): Observable<ApiResponse<User>> {
-    return this.http
-      .patch<ApiResponse<User>>(`${this.API_BASE_URL}/api/user/profile`, profileData)
+      .put<ApiResponse<User>>(`${this.API_BASE_URL}/api/users/profile`, profileData)
       .pipe(tap((response) => this.updateCurrentUser(response.data)));
   }
 
   changePassword(currentPassword: string, newPassword: string): Observable<ApiResponse<{ message: string }>> {
-    return this.http.put<ApiResponse<{ message: string }>>(`${this.API_BASE_URL}/api/user/password`, {
+    return this.http.put<ApiResponse<{ message: string }>>(`${this.API_BASE_URL}/api/users/password`, {
       currentPassword,
       newPassword,
     });
-  }
-
-  createFirstAdmin(userData: {
-    userName: string;
-    password: string;
-    firstName: string;
-    lastName: string;
-    email: string;
-  }): Observable<ApiResponse<{ message: string }>> {
-    return this.http.post<ApiResponse<{ message: string }>>(
-      `${this.API_BASE_URL}/api/public/create-first-admin`,
-      userData,
-    );
   }
 
   testCartAuthentication(): Observable<any> {
@@ -287,22 +268,6 @@ export class AuthService {
 
   getUserById(userId: string): Observable<ApiResponse<User>> {
     return this.http.get<ApiResponse<User>>(`${this.API_BASE_URL}/api/admin/users/${userId}`);
-  }
-
-  updateUser(userId: string, userData: Partial<User>): Observable<ApiResponse<User>> {
-    return this.http.put<ApiResponse<User>>(`${this.API_BASE_URL}/api/admin/users/${userId}`, userData);
-  }
-
-  deleteUserById(userId: string): Observable<ApiResponse<void>> {
-    return this.http.delete<ApiResponse<void>>(`${this.API_BASE_URL}/api/admin/users/${userId}`);
-  }
-
-  activateUser(userId: string): Observable<ApiResponse<void>> {
-    return this.http.post<ApiResponse<void>>(`${this.API_BASE_URL}/api/admin/users/${userId}/activate`, {});
-  }
-
-  deactivateUser(userId: string): Observable<ApiResponse<void>> {
-    return this.http.post<ApiResponse<void>>(`${this.API_BASE_URL}/api/admin/users/${userId}/deactivate`, {});
   }
 
   /** Updates fields of the signed-in user in place, e.g. a new photo, so the navbar follows. */

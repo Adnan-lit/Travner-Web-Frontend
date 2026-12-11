@@ -88,7 +88,7 @@ export class UserService {
    * Update user profile
    */
   updateProfile(profileData: Partial<User>): Observable<User> {
-    const endpoint = `${this.API_BASE_URL}/api/user/profile`;
+    const endpoint = `${this.API_BASE_URL}/api/users/profile`;
 
     return this.http.put<ApiResponse<User>>(endpoint, profileData).pipe(
       map((response) => response.data!),

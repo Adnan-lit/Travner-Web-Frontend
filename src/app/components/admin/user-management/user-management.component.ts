@@ -195,7 +195,7 @@ export class UserManagementComponent implements OnInit {
     if (!this.selectedUser) return;
 
     this.adminService
-      .deleteUser(this.selectedUser.id)
+      .deleteUser(this.selectedUser.userName)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (response) => {

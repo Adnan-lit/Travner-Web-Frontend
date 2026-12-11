@@ -71,7 +71,7 @@ test.describe('community posts', () => {
     );
 
     await page.goto('/community');
-    await expect(page.getByText('No posts found')).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'No stories yet' })).toBeVisible();
     await expect(page.getByRole('region', { name: 'Trending this week' })).toHaveCount(0);
   });
 
@@ -117,14 +117,14 @@ test.describe('community posts', () => {
     });
 
     await page.goto('/community');
-    await expect(page.getByText('No posts found')).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'No stories yet' })).toBeVisible();
 
     await page.getByRole('button', { name: 'Popular' }).click();
     await expect.poll(() => requests.some((r) => r.includes('sortBy=upvotes'))).toBe(true);
 
     await page.getByRole('button', { name: 'Following' }).click();
     await expect.poll(() => requests.some((r) => r.startsWith('/api/posts/feed'))).toBe(true);
-    await expect(page.getByText('Posts from travelers you follow will appear here.')).toBeVisible();
+    await expect(page.getByText('Stories from travellers you follow will show up here.')).toBeVisible();
 
     await page
       .getByPlaceholder(/search/i)

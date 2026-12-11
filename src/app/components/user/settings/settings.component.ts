@@ -3,6 +3,7 @@ import { Component, inject, OnInit } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { finalize } from 'rxjs/operators';
 import { AuthService } from '../../../services/auth.service';
+import { HttpErrorResponse } from '@angular/common/http';
 import { User } from '../../../models/common.model';
 
 @Component({
@@ -65,10 +66,16 @@ export class SettingsComponent implements OnInit {
       .subscribe({
         next: () => {
           this.passwordForm.reset();
-          this.successMessage = 'Password changed.';
+          // The server signs out every session after a password change.
+          this.successMessage = 'Password changed. Signing you out so you can sign in with the new password…';
+          setTimeout(() => this.authService.logout(), 1500);
         },
-        error: () => {
-          this.errorMessage = 'Could not change your password. Please try again.';
+        error: (error: unknown) => {
+          // Fixed, user-safe messages; raw backend text is never shown.
+          this.errorMessage =
+            error instanceof HttpErrorResponse && error.status === 400
+              ? 'Your current password is incorrect, or the new password is not allowed.'
+              : 'Could not change your password. Please try again.';
         },
       });
   }
