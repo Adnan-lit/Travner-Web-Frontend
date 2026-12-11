@@ -57,7 +57,8 @@ test.describe('authentication flows', () => {
     await page.locator('#email').fill('new@example.com');
     await page.locator('#password').fill('password123');
     await page.locator('#confirmPassword').fill('password123');
-    await page.locator('label.checkbox-label').first().click();
+    // Click the box itself: the label's centre holds the Terms link, which opens a new tab.
+    await page.locator('#acceptTerms').check();
     await expect(page.locator('#acceptTerms')).toBeChecked();
     await page.locator('form.signup-form button[type=submit]').click();
 
