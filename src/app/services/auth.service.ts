@@ -1,6 +1,6 @@
-import { Injectable, inject } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
-import { BehaviorSubject, Observable, of, throwError } from 'rxjs';
+import { Injectable, InjectionToken, inject } from '@angular/core';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+import { BehaviorSubject, Observable, defer, firstValueFrom, from, of, throwError } from 'rxjs';
 import { catchError, filter, finalize, map, shareReplay, switchMap, take, tap } from 'rxjs/operators';
 import { Router } from '@angular/router';
 import { getApiBaseUrl } from '../config/runtime.config';
@@ -27,6 +27,23 @@ interface AuthResponseData {
 }
 
 /**
+ * Tabs share the refresh cookie and every refresh rotates it, so a tab that refreshed with a
+ * cookie another tab had just rotated would be refused. This Web Lock makes tabs take turns.
+ */
+export const REFRESH_LOCK_NAME = 'travner-refresh';
+
+/** The browser's lock manager, or null where Web Locks are missing (each tab then refreshes on its own). */
+export const REFRESH_LOCK = new InjectionToken<LockManager | null>('REFRESH_LOCK', {
+  providedIn: 'root',
+  factory: () => (typeof navigator !== 'undefined' && navigator.locks) || null,
+});
+
+/** True when the server refused the refresh token itself, not when it failed or could not be reached. */
+export function isSessionRejected(error: unknown): boolean {
+  return error instanceof HttpErrorResponse && (error.status === 401 || error.status === 403);
+}
+
+/**
  * Authentication state. The access token lives only in memory; the rotating
  * refresh token is an HttpOnly cookie set by the backend and is never readable
  * by JavaScript. No credentials or tokens are written to localStorage.
@@ -37,6 +54,7 @@ interface AuthResponseData {
 export class AuthService {
   private http = inject(HttpClient);
   private router = inject(Router);
+  private refreshLock = inject(REFRESH_LOCK);
 
   private readonly API_BASE_URL = getApiBaseUrl();
 
@@ -107,11 +125,27 @@ export class AuthService {
     }
 
     const endpoint = `${this.API_BASE_URL}/api/auth/refresh`;
-    this.refreshInFlight$ = this.http.post<ApiResponse<AuthResponseData>>(endpoint, {}, { withCredentials: true }).pipe(
+    const post$ = this.http.post<ApiResponse<AuthResponseData>>(endpoint, {}, { withCredentials: true });
+    const lock = this.refreshLock;
+    // The DOM typings give request() a Promise<Promise<T>> result for an async callback; browsers resolve it to T
+    const rotation$: Observable<ApiResponse<AuthResponseData>> = lock
+      ? defer(() =>
+          from(
+            lock.request(REFRESH_LOCK_NAME, () => firstValueFrom(post$)) as unknown as Promise<
+              ApiResponse<AuthResponseData>
+            >,
+          ),
+        )
+      : post$;
+
+    this.refreshInFlight$ = rotation$.pipe(
       map((response) => this.unwrap(response, 'Session expired')),
       tap((data) => this.applySession(data)),
       catchError((error) => {
-        this.clearAuthData();
+        // Only a refused refresh token ends the session; a server that is down or failing does not
+        if (isSessionRejected(error)) {
+          this.clearAuthData();
+        }
         return throwError(() => error);
       }),
       finalize(() => {
@@ -123,15 +157,17 @@ export class AuthService {
     return this.refreshInFlight$;
   }
 
-  /** Revoke the refresh token on the server and clear local state. */
-  logout(): void {
+  /** Revoke the refresh token on the server and clear local state; `redirect: false` stays on the page. */
+  logout(options: { redirect?: boolean } = {}): void {
     const endpoint = `${this.API_BASE_URL}/api/auth/logout`;
     this.http
       .post(endpoint, {}, { withCredentials: true })
       .pipe(catchError(() => of(null)))
       .subscribe(() => undefined);
     this.clearAuthData();
-    this.router.navigate(['/signin']);
+    if (options.redirect ?? true) {
+      this.router.navigate(['/signin']);
+    }
   }
 
   /** Fetch the authenticated user (used to enrich the profile after login). */

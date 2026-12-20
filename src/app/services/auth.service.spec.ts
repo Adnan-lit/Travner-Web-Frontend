@@ -1,22 +1,23 @@
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
-import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { HttpTestingController, TestRequest, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
+import { firstValueFrom } from 'rxjs';
 import { apiEnvelopeInterceptor } from '../core/http/api-envelope.interceptor';
-import { AuthService } from './auth.service';
+import { AuthService, REFRESH_LOCK, REFRESH_LOCK_NAME } from './auth.service';
+
+const authResponse = {
+  accessToken: 'access-1',
+  tokenType: 'Bearer',
+  expiresIn: 900,
+  user: { id: '507f1f77bcf86cd799439011', username: 'alice', roles: ['USER'] },
+};
 
 describe('AuthService (bearer + refresh cookie)', () => {
   let service: AuthService;
   let httpMock: HttpTestingController;
   let router: jasmine.SpyObj<Router>;
   let storageSpy: jasmine.Spy<typeof localStorage.setItem>;
-
-  const authResponse = {
-    accessToken: 'access-1',
-    tokenType: 'Bearer',
-    expiresIn: 900,
-    user: { id: '507f1f77bcf86cd799439011', username: 'alice', roles: ['USER'] },
-  };
 
   beforeEach(() => {
     router = jasmine.createSpyObj<Router>('Router', ['navigate']);
@@ -27,6 +28,8 @@ describe('AuthService (bearer + refresh cookie)', () => {
         provideHttpClient(withInterceptors([apiEnvelopeInterceptor])),
         provideHttpClientTesting(),
         { provide: Router, useValue: router },
+        // Without Web Locks the refresh runs at once, so these tests stay synchronous
+        { provide: REFRESH_LOCK, useValue: null },
       ],
     });
     service = TestBed.inject(AuthService);
@@ -134,6 +137,40 @@ describe('AuthService (bearer + refresh cookie)', () => {
     expect(router.navigate).toHaveBeenCalledWith(['/signin']);
   });
 
+  it('keeps the session when the refresh fails because the server is unreachable', () => {
+    service.login('alice', 'pw').subscribe();
+    httpMock.expectOne('/api/auth/login').flush({ success: true, data: authResponse });
+
+    service.refresh().subscribe({ error: () => undefined });
+    httpMock.expectOne('/api/auth/refresh').error(new ProgressEvent('error'));
+    expect(service.getAccessToken()).toBe('access-1');
+
+    service.refresh().subscribe({ error: () => undefined });
+    httpMock.expectOne('/api/auth/refresh').flush(null, { status: 503, statusText: 'Service Unavailable' });
+    expect(service.getAccessToken()).toBe('access-1');
+  });
+
+  it('clears the session when the server rejects the refresh token', () => {
+    service.login('alice', 'pw').subscribe();
+    httpMock.expectOne('/api/auth/login').flush({ success: true, data: authResponse });
+
+    service.refresh().subscribe({ error: () => undefined });
+    httpMock.expectOne('/api/auth/refresh').flush('Unauthorized', { status: 401, statusText: 'Unauthorized' });
+
+    expect(service.getAccessToken()).toBeNull();
+  });
+
+  it('logs out without leaving the page when asked', () => {
+    service.login('alice', 'pw').subscribe();
+    httpMock.expectOne('/api/auth/login').flush({ success: true, data: authResponse });
+
+    service.logout({ redirect: false });
+
+    httpMock.expectOne('/api/auth/logout').flush(null, { status: 204, statusText: 'No Content' });
+    expect(service.getAccessToken()).toBeNull();
+    expect(router.navigate).not.toHaveBeenCalled();
+  });
+
   it('normalizes a failed startup refresh into an anonymous session', () => {
     service.initializeSession().subscribe((restored) => expect(restored).toBe(false));
 
@@ -172,5 +209,70 @@ describe('AuthService (bearer + refresh cookie)', () => {
     service.checkUsername('  Alice  ').subscribe();
 
     httpMock.expectOne('/api/public/check-username/alice').flush({ success: true, data: { available: true } });
+  });
+});
+
+describe('AuthService refresh across tabs', () => {
+  let service: AuthService;
+  let httpMock: HttpTestingController;
+
+  // A separate TestBed: the lock provider cannot change once the block above has injected the service
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      providers: [
+        provideHttpClient(withInterceptors([apiEnvelopeInterceptor])),
+        provideHttpClientTesting(),
+        { provide: Router, useValue: jasmine.createSpyObj<Router>('Router', ['navigate']) },
+        { provide: REFRESH_LOCK, useValue: navigator.locks },
+      ],
+    });
+    service = TestBed.inject(AuthService);
+    httpMock = TestBed.inject(HttpTestingController);
+  });
+
+  afterEach(() => httpMock.verify());
+
+  /** Web Locks answer through the browser process, which can take longer than one task. */
+  async function until(what: string, condition: () => boolean | Promise<boolean>): Promise<void> {
+    for (let attempt = 0; attempt < 200; attempt++) {
+      if (await condition()) {
+        return;
+      }
+      await new Promise((tick) => setTimeout(tick, 5));
+    }
+    throw new Error(`Timed out waiting until ${what}`);
+  }
+
+  const refreshLockIs = async (state: 'held' | 'pending') =>
+    ((await navigator.locks.query())[state] ?? []).some((lock) => lock.name === REFRESH_LOCK_NAME);
+
+  it('waits for another tab holding the refresh lock before rotating the cookie', async () => {
+    let release!: () => void;
+    let otherTabHolds!: () => void;
+    const held = new Promise<void>((resolve) => (otherTabHolds = resolve));
+    const otherTab = navigator.locks.request(REFRESH_LOCK_NAME, () => {
+      otherTabHolds();
+      return new Promise<void>((done) => (release = done));
+    });
+    await held;
+
+    const refreshed = firstValueFrom(service.refresh());
+    await until('this tab queues for the refresh lock', () => refreshLockIs('pending'));
+    httpMock.expectNone((req) => req.url.endsWith('/api/auth/refresh'));
+
+    release();
+    await otherTab;
+    let request: TestRequest | undefined;
+    await until('the refresh request is sent', () => {
+      request = httpMock.match((req) => req.url.endsWith('/api/auth/refresh'))[0];
+      return request !== undefined;
+    });
+
+    // The rotation itself runs while this tab holds the lock
+    expect(await refreshLockIs('held')).toBe(true);
+    request!.flush({ success: true, data: authResponse });
+    await refreshed;
+
+    expect(service.getAccessToken()).toBe('access-1');
   });
 });
