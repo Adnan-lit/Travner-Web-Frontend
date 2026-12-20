@@ -9,9 +9,11 @@ import { PostService } from '../../../services/post.service';
 import { ToastService } from '../../../services/toast.service';
 import { Post, PostCreate, PostUpdate } from '../../../models/post.model';
 import { AuthService } from '../../../services/auth.service';
-import { MediaService } from '../../../services/media.service';
+import { MediaFile, MediaService } from '../../../services/media.service';
 import { isPostOwner } from '../../../utils/ownership.util';
 import { PostFormComponent } from '../post-form/post-form.component';
+
+const unique = (ids: string[]): string[] => [...new Set(ids)];
 
 @Component({
   selector: 'app-post-edit',
@@ -51,6 +53,17 @@ import { PostFormComponent } from '../post-form/post-form.component';
           </div>
         }
       </div>
+    } @else if (error) {
+      <div class="post-create-container">
+        <div class="error-message" role="alert">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="15" y1="9" x2="9" y2="15"></line>
+            <line x1="9" y1="9" x2="15" y2="15"></line>
+          </svg>
+          {{ error }}
+        </div>
+      </div>
     } @else {
       <div class="post-create-container">
         <div class="post-create-header">
@@ -74,6 +87,8 @@ export class PostEditComponent implements OnInit {
   loaded = false;
   saving = false;
   error: string | null = null;
+  /** The post's photos as the server has them; saving sends their ids, or the post would lose them. */
+  existingMedia: MediaFile[] = [];
 
   ngOnInit(): void {
     this.postId = this.route.snapshot.paramMap.get('id');
@@ -115,11 +130,25 @@ export class PostEditComponent implements OnInit {
           return;
         }
         this.post = post || null;
-        this.loaded = true;
+        this.loadMedia();
       },
       error: (err: any) => {
         logger.error('Failed to load post', err);
         this.error = 'Failed to load post';
+      },
+    });
+  }
+
+  /** The form opens only once the photos are known: saving replaces the post's photos with the list sent. */
+  private loadMedia(): void {
+    this.postService.getPostMedia(this.postId!).subscribe({
+      next: (media) => {
+        this.existingMedia = media ?? [];
+        this.loaded = true;
+      },
+      error: (err: unknown) => {
+        logger.error('Failed to load post media', err);
+        this.error = "Couldn't load this post's photos. Reload the page to try again.";
       },
     });
   }
@@ -129,15 +158,14 @@ export class PostEditComponent implements OnInit {
     const payload = event.data as PostUpdate;
     this.saving = true;
 
-    // Combine uploaded media IDs with any new files that need to be uploaded
-    const allMediaIds = [...event.uploadedMediaIds];
+    // The server replaces the post's photos with this list: the ones it has, then the ones added here
+    const keptMediaIds = [...this.existingMedia.map((media) => media.id), ...event.uploadedMediaIds];
     const files = event.files || [];
 
     if (files.length > 0) {
       this.uploadMediaFiles(files).subscribe({
         next: (newMediaIds) => {
-          // Include all media IDs in the update payload
-          payload.mediaIds = [...allMediaIds, ...newMediaIds];
+          payload.mediaIds = unique([...keptMediaIds, ...newMediaIds]);
           this.updatePost(payload);
         },
         error: (error) => {
@@ -147,8 +175,7 @@ export class PostEditComponent implements OnInit {
         },
       });
     } else {
-      // No new files to upload, just use the uploaded media IDs
-      payload.mediaIds = allMediaIds;
+      payload.mediaIds = unique(keptMediaIds);
       this.updatePost(payload);
     }
   }
@@ -180,8 +207,9 @@ export class PostEditComponent implements OnInit {
 
   onDeleteMedia(mediaId: string) {
     if (!this.postId) return;
-    this.postService.deleteMedia(this.postId, mediaId).subscribe({
+    this.postService.deletePostMedia(mediaId).subscribe({
       next: () => {
+        this.existingMedia = this.existingMedia.filter((media) => media.id !== mediaId);
         if (this.post) {
           // Optimistically remove from local list if present
           if (this.post.mediaUrls) {
@@ -206,10 +234,8 @@ export class PostEditComponent implements OnInit {
   }
 
   getExistingMedia(): any[] {
-    if (!this.post?.media) return [];
-
     // Convert MediaFile[] to Media[] format for the form component
-    return this.post.media.map((media: any) => ({
+    return this.existingMedia.map((media) => ({
       id: media.id,
       filename: media.filename,
       originalFilename: media.originalFilename,
