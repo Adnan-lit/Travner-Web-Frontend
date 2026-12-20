@@ -1,38 +1,55 @@
 import { logger } from '../core/logging/logger';
-import { Injectable, OnDestroy, DestroyRef, inject } from '@angular/core';
-import { BehaviorSubject, Observable, Subscription, filter, skip } from 'rxjs';
+import { Injectable, InjectionToken, OnDestroy, DestroyRef, inject } from '@angular/core';
+import { BehaviorSubject, Observable, Subject, Subscription, filter, skip } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { Client, IMessage } from '@stomp/stompjs';
+import { Client, IMessage, StompConfig, StompSubscription } from '@stomp/stompjs';
 import { getBrokerUrl } from '../config/runtime.config';
 import { ChatMessage, TypingIndicator } from '../models/chat.model';
 import { ChatService } from './chat.service';
 import { AuthService } from './auth.service';
 
+/** Creates the STOMP client; tests provide a fake. */
+export const STOMP_CLIENT_FACTORY = new InjectionToken<(config: StompConfig) => Client>('STOMP_CLIENT_FACTORY', {
+  providedIn: 'root',
+  factory: () => (config: StompConfig) => new Client(config),
+});
+
 @Injectable({
   providedIn: 'root',
 })
 export class WebSocketService implements OnDestroy {
+  private clientFactory = inject(STOMP_CLIENT_FACTORY);
   private chatService = inject(ChatService);
   private authService = inject(AuthService);
 
   private stompClient: Client | null = null;
   private connectionStatus = new BehaviorSubject<boolean>(false);
   private readonly destroyRef = inject(DestroyRef);
-  private subscribedConversations = new Set<string>();
   private tokenSubscription?: Subscription;
+
+  /** Conversations the user has open; subscribed again on every connect. */
+  private wanted = new Set<string>();
+  /** Live subscriptions of the current connection, by conversation. */
+  private handles = new Map<string, StompSubscription[]>();
+  private hasConnected = false;
+  private reconnectedSubject = new Subject<void>();
+
+  /** Emits on every connect after the first: messages sent meanwhile never arrive over the socket. */
+  readonly reconnected$: Observable<void> = this.reconnectedSubject.asObservable();
 
   /**
    * Connect to WebSocket server
    */
   connect(): void {
-    if (this.stompClient && this.stompClient.connected) {
+    // A client that is connecting or reconnecting is kept: a second one would deliver every message twice
+    if (this.stompClient) {
       return;
     }
 
     this.watchTokenForReconnect();
 
     try {
-      const client = new Client({
+      const client = this.clientFactory({
         brokerURL: getBrokerUrl(),
         // Refresh the token on every (re)connect attempt, not just the first.
         // STOMP debug output includes CONNECT frames with authorization headers.
@@ -42,9 +59,19 @@ export class WebSocketService implements OnDestroy {
       });
       this.stompClient = client;
 
+      // STOMP subscriptions end with their connection, so every connect subscribes afresh
       this.stompClient.onConnect = () => {
+        if (this.stompClient !== client) {
+          return;
+        }
+        this.handles.clear();
         this.connectionStatus.next(true);
-        this.subscribeToChannels();
+        this.subscribeToChannels(client);
+        this.wanted.forEach((conversationId) => this.subscribeConversation(client, conversationId));
+        if (this.hasConnected) {
+          this.reconnectedSubject.next();
+        }
+        this.hasConnected = true;
       };
 
       // Log errors without the frame/error object: CONNECT frames can carry
@@ -60,66 +87,50 @@ export class WebSocketService implements OnDestroy {
       };
 
       this.stompClient.onWebSocketClose = () => {
+        if (this.stompClient !== client) {
+          return;
+        }
+        this.handles.clear();
         this.connectionStatus.next(false);
       };
 
       this.stompClient.activate();
     } catch {
       logger.error('WebSocket connection could not be established');
+      this.stompClient = null;
       this.connectionStatus.next(false);
     }
   }
 
   /**
-   * Disconnect from WebSocket server
+   * Disconnect from WebSocket server and forget every conversation
    */
   disconnect(): void {
-    if (this.stompClient) {
-      this.stompClient.deactivate();
-      this.stompClient = null;
-    }
-    this.connectionStatus.next(false);
-    this.subscribedConversations.clear();
+    this.wanted.clear();
+    this.hasConnected = false;
+    this.stopClient();
   }
 
   /**
-   * Subscribe to conversation
+   * Subscribe to conversation: now if connected, otherwise on the next connect
    */
   subscribeToConversation(conversationId: string): void {
-    if (!this.stompClient || !this.stompClient.connected) {
-      return;
+    this.wanted.add(conversationId);
+    if (this.stompClient?.connected && !this.handles.has(conversationId)) {
+      this.subscribeConversation(this.stompClient, conversationId);
     }
-
-    if (this.subscribedConversations.has(conversationId)) {
-      return;
-    }
-
-    // Subscribe to conversation messages
-    this.stompClient.subscribe(`/topic/conversation/${conversationId}`, (message: IMessage) => {
-      const chatMessage: ChatMessage = JSON.parse(message.body);
-      this.chatService.addMessageToCache(chatMessage);
-    });
-
-    // Subscribe to typing indicators
-    this.stompClient.subscribe(`/topic/conversation/${conversationId}/typing`, (message: IMessage) => {
-      const typingIndicator: TypingIndicator = JSON.parse(message.body);
-      this.chatService.updateTypingIndicator(conversationId, typingIndicator.userId, typingIndicator.isTyping);
-    });
-
-    this.subscribedConversations.add(conversationId);
   }
 
   /**
    * Unsubscribe from conversation
    */
   unsubscribeFromConversation(conversationId: string): void {
-    if (!this.stompClient) {
-      return;
+    this.wanted.delete(conversationId);
+    const handles = this.handles.get(conversationId) ?? [];
+    this.handles.delete(conversationId);
+    if (this.stompClient?.connected) {
+      handles.forEach((handle) => handle.unsubscribe());
     }
-
-    this.stompClient.unsubscribe(`/topic/conversation/${conversationId}`);
-    this.stompClient.unsubscribe(`/topic/conversation/${conversationId}/typing`);
-    this.subscribedConversations.delete(conversationId);
   }
 
   /**
@@ -170,15 +181,38 @@ export class WebSocketService implements OnDestroy {
     return this.stompClient?.connected || false;
   }
 
-  private subscribeToChannels(): void {
-    if (!this.stompClient || !this.stompClient.connected) {
-      return;
-    }
-
+  private subscribeToChannels(client: Client): void {
     // Subscribe to user-specific message notifications
-    this.stompClient.subscribe('/user/queue/messages', () => {
+    client.subscribe('/user/queue/messages', () => {
       // Message delivery is handled through the conversation subscriptions.
     });
+  }
+
+  private subscribeConversation(client: Client, conversationId: string): void {
+    const messages = client.subscribe(`/topic/conversation/${conversationId}`, (message: IMessage) => {
+      const chatMessage: ChatMessage = JSON.parse(message.body);
+      this.chatService.addMessageToCache(chatMessage);
+    });
+    const typing = client.subscribe(`/topic/conversation/${conversationId}/typing`, (message: IMessage) => {
+      const typingIndicator: TypingIndicator = JSON.parse(message.body);
+      this.chatService.updateTypingIndicator(conversationId, typingIndicator.userId, typingIndicator.isTyping);
+    });
+    this.handles.set(conversationId, [messages, typing]);
+  }
+
+  private stopClient(): void {
+    this.handles.clear();
+    if (this.stompClient) {
+      this.stompClient.deactivate();
+      this.stompClient = null;
+    }
+    this.connectionStatus.next(false);
+  }
+
+  /** Replaces the client (for a new access token) and keeps the conversations the user has open. */
+  private restart(): void {
+    this.stopClient();
+    this.connect();
   }
 
   private getAuthHeaders(): Record<string, string> {
@@ -199,8 +233,7 @@ export class WebSocketService implements OnDestroy {
       )
       .subscribe(() => {
         if (this.stompClient) {
-          this.disconnect();
-          this.connect();
+          this.restart();
         }
       });
   }

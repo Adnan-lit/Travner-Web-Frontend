@@ -173,6 +173,13 @@ export class ChatComponent implements OnInit, OnDestroy, AfterViewInit {
 
   private connectWebSocket(): void {
     this.webSocketService.connect();
+    // Messages sent while the socket was down never arrive over it, so fetch the open conversation again.
+    // The cache de-duplicates by id.
+    this.webSocketService.reconnected$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
+      if (this.selectedConversation) {
+        this.loadMessages(this.selectedConversation.id);
+      }
+    });
     this.webSocketService
       .getConnectionStatus()
       .pipe(takeUntilDestroyed(this.destroyRef))
