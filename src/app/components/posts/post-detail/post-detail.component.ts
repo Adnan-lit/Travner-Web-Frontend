@@ -13,6 +13,7 @@ import { CommentComponent } from '../comment/comment.component';
 import { isPostOwner } from '../../../utils/ownership.util';
 import { ToastService } from '../../../services/toast.service';
 import { AvatarComponent } from '../../../shared/avatar.component';
+import { parseServerDate } from '../../../shared/format';
 
 @Component({
   selector: 'app-post-detail',
@@ -182,7 +183,10 @@ export class PostDetailComponent implements OnInit {
   }
 
   formatDate(dateString: string): string {
-    const date = new Date(dateString);
+    const date = parseServerDate(dateString);
+    if (!date) {
+      return '';
+    }
     return date.toLocaleDateString('en-US', {
       year: 'numeric',
       month: 'short',
