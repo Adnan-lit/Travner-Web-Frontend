@@ -187,10 +187,17 @@ export class MediaService {
   }
 
   /**
-   * Get media files for a specific post (backward compatibility)
+   * The photos and videos on a post. The server links them by post id, so they are looked up that way;
+   * getMediaForEntity finds only uploads tagged with an entity id, which posts made on this site don't have.
    */
   getMediaForPost(postId: string): Observable<MediaFile[]> {
-    return this.getMediaForEntity(postId, 'post');
+    return this.http.get<MediaListResponse>(`${this.API_BASE_URL}/api/media/posts/${postId}`).pipe(
+      map((response) => response.data || []),
+      catchError((error) => {
+        logger.error('Error getting media for post:', error);
+        throw error;
+      }),
+    );
   }
 
   /**

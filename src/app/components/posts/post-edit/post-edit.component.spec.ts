@@ -32,9 +32,11 @@ describe('PostEditComponent', () => {
       'updatePost',
     ]);
     mediaService = jasmine.createSpyObj<MediaService>('MediaService', ['uploadMedia']);
-    postService.getPostById.and.returnValue(of({ success: true, data: post }) as unknown as PostResponse);
+    // A copy per test: deleting a photo changes the post the component holds
+    const loadedPost = structuredClone(post);
+    postService.getPostById.and.returnValue(of({ success: true, data: loadedPost }) as unknown as PostResponse);
     postService.getPostMedia.and.returnValue(of([{ id: 'm1' }, { id: 'm2' }] as MediaFile[]));
-    postService.updatePost.and.returnValue(of({ success: true, data: post }) as unknown as PostResponse);
+    postService.updatePost.and.returnValue(of({ success: true, data: loadedPost }) as unknown as PostResponse);
     postService.deletePostMedia.and.returnValue(of(undefined));
 
     TestBed.configureTestingModule({
@@ -63,6 +65,19 @@ describe('PostEditComponent', () => {
     beforeEach(() => configure('u1'));
 
     it('keeps existing photos when only the text changes', () => {
+      create();
+
+      component.onSubmit({
+        data: { title: 'New title', content: 'Same trip' } as PostUpdate,
+        files: [],
+        uploadedMediaIds: [],
+      });
+
+      expect(postService.updatePost).toHaveBeenCalledWith('p1', jasmine.objectContaining({ mediaIds: ['m1', 'm2'] }));
+    });
+
+    it("keeps the photos in the post's own order", () => {
+      postService.getPostMedia.and.returnValue(of([{ id: 'm2' }, { id: 'm1' }] as MediaFile[]));
       create();
 
       component.onSubmit({

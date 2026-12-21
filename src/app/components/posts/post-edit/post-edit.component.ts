@@ -139,11 +139,21 @@ export class PostEditComponent implements OnInit {
     });
   }
 
+  /** The server returns photos in upload order; a save sends this list, so keep the order the post shows them in. */
+  private inPostOrder(media: MediaFile[]): MediaFile[] {
+    const urls = this.post?.mediaUrls ?? [];
+    const position = (item: MediaFile): number => {
+      const index = urls.findIndex((url) => url.includes(item.id));
+      return index < 0 ? urls.length : index;
+    };
+    return [...media].sort((a, b) => position(a) - position(b));
+  }
+
   /** The form opens only once the photos are known: saving replaces the post's photos with the list sent. */
   private loadMedia(): void {
     this.postService.getPostMedia(this.postId!).subscribe({
       next: (media) => {
-        this.existingMedia = media ?? [];
+        this.existingMedia = this.inPostOrder(media ?? []);
         this.loaded = true;
       },
       error: (err: unknown) => {

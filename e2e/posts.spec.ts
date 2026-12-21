@@ -103,6 +103,51 @@ test.describe('community posts', () => {
     expect(created).toBe(true);
   });
 
+  test('editing only the text of a post keeps its photos', async ({ page }) => {
+    const story = {
+      id: 'p1',
+      title: 'Rainy week in Sylhet',
+      content: 'Tea gardens, rain and slow trains.',
+      author: { id: regularUser.id, userName: regularUser.username },
+      mediaUrls: ['/api/media/m1', '/api/media/m2'],
+      createdAt: '2026-12-01T10:00:00',
+    };
+    const photo = (id: string, name: string) => ({
+      id,
+      originalFilename: name,
+      contentType: 'image/jpeg',
+      type: 'post',
+      downloadUrl: `/api/media/${id}`,
+    });
+    let saved: { title?: string; mediaIds?: string[] } | null = null;
+    await page.route('**/api/posts/p1', async (route) => {
+      if (route.request().method() === 'PUT') {
+        saved = route.request().postDataJSON();
+      }
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ success: true, data: story }),
+      });
+    });
+    await page.route('**/api/media/posts/p1', (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ success: true, data: [photo('m1', 'tea.jpg'), photo('m2', 'train.jpg')] }),
+      }),
+    );
+
+    await page.goto('/community/p1/edit');
+    await expect(page.locator('#title')).toHaveValue('Rainy week in Sylhet');
+    await expect(page.locator('.existing-media-item')).toHaveCount(2);
+    await page.locator('#title').fill('A rainy week in Sylhet');
+    await page.getByRole('button', { name: 'Save changes' }).click();
+
+    await expect(page).toHaveURL(/\/community\/p1$/);
+    expect(saved).toMatchObject({ title: 'A rainy week in Sylhet', mediaIds: ['m1', 'm2'] });
+  });
+
   test('tabs and search query the server instead of re-sorting the loaded page', async ({ page }) => {
     const requests: string[] = [];
     const empty = JSON.stringify({

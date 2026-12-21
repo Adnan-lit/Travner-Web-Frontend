@@ -1,4 +1,5 @@
 import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { configureRuntimeConfig, resetRuntimeConfig } from '../config/runtime.config';
 import { MediaService } from './media.service';
@@ -45,5 +46,20 @@ describe('MediaService.validateFile', () => {
 
     expect(configured.getMediaUrl('a.png')).toBe('https://preview.example/api/media/files/a.png');
     expect(configured.getMediaUrlById('m1')).toBe('https://preview.example/api/media/m1');
+  });
+});
+
+describe('MediaService.getMediaForPost', () => {
+  it('asks for the photos attached to the post, not for uploads tagged with its id', () => {
+    TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting()] });
+    const service = TestBed.inject(MediaService);
+    const http = TestBed.inject(HttpTestingController);
+    let ids: string[] = [];
+
+    service.getMediaForPost('p1').subscribe((media) => (ids = media.map((item) => item.id)));
+    http.expectOne('/api/media/posts/p1').flush({ success: true, data: [{ id: 'm1' }, { id: 'm2' }] });
+
+    expect(ids).toEqual(['m1', 'm2']);
+    http.verify();
   });
 });
