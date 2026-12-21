@@ -17,8 +17,10 @@ describe('ChatComponent', () => {
   let component: ChatComponent;
   let fixture: ComponentFixture<ChatComponent>;
   let mockChatService: jasmine.SpyObj<ChatService>;
+  let reconnected: Subject<void>;
 
   beforeEach(async () => {
+    reconnected = new Subject<void>();
     const chatServiceSpy = jasmine.createSpyObj('ChatService', [
       'getConversations',
       'getMessages',
@@ -53,6 +55,7 @@ describe('ChatComponent', () => {
     chatServiceSpy.markMessagesAsRead.and.returnValue(of(void 0));
     chatServiceSpy.getPresence.and.returnValue(of([]));
     webSocketServiceSpy.getConnectionStatus.and.returnValue(of(false));
+    Object.assign(webSocketServiceSpy, { reconnected$: reconnected.asObservable() });
     authServiceSpy.isAuthenticated.and.returnValue(true);
     authServiceSpy.getCurrentUser.and.returnValue({ id: 'user1', userName: 'currentuser' } as any);
 
@@ -78,6 +81,37 @@ describe('ChatComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('reloads the open conversation after a reconnect', () => {
+    fixture.detectChanges();
+    component.selectConversation({
+      id: 'conv1',
+      participantIds: ['user1', 'user2'],
+      title: 'Direct Message',
+      type: 'DIRECT',
+      participants: [],
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+      unreadCount: 0,
+      isActive: true,
+    } as any);
+    expect(mockChatService.getMessages).toHaveBeenCalledTimes(1);
+
+    reconnected.next();
+
+    expect(mockChatService.getMessages).toHaveBeenCalledTimes(2);
+    expect(mockChatService.getMessages.calls.mostRecent().args).toEqual(['conv1']);
+  });
+
+  it('reloads after a reconnect in the background, without the loading screen', () => {
+    fixture.detectChanges();
+    component.selectConversation({ id: 'conv1', type: 'DIRECT', participants: [] } as any);
+    mockChatService.getMessages.and.returnValue(new Subject<ChatMessage[]>());
+
+    reconnected.next();
+
+    expect(component.loadingMessages).toBe(false);
   });
 
   it('should display correct sender name for other user messages', () => {

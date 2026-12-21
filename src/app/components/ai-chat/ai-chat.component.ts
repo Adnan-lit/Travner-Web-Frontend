@@ -7,6 +7,13 @@ import { FormsModule } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AIChatService, AIChatSession } from '../../services/ai-chat.service';
 
+const HTML_ESCAPES: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+
+/** Replies are model output, and messages are user input: neither may become markup. */
+function escapeHtml(text: string): string {
+  return text.replace(/[&<>"']/g, (char) => HTML_ESCAPES[char]);
+}
+
 @Component({
   selector: 'app-ai-chat',
   standalone: true,
@@ -34,14 +41,16 @@ export class AIChatComponent implements OnInit, AfterViewInit {
   }
 
   ngOnInit(): void {
-    this.availableModels = this.aiChatService.getAvailableModels();
-    this.selectedModel = this.aiChatService.getCurrentModel();
+    // The server's list, its default first; shown selected until the user picks another
+    this.aiChatService.models$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((models) => {
+      this.availableModels = models;
+      const chosen = this.aiChatService.getCurrentModel();
+      this.selectedModel = chosen && models.includes(chosen) ? chosen : (models[0] ?? '');
+    });
 
-    // Subscribe to session updates
-    this.aiChatService.sessions$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((sessions) => {
-      if (sessions.length > 0) {
-        this.currentSession = sessions[sessions.length - 1];
-      }
+    // Follow the service's current session, which belongs to whoever is signed in
+    this.aiChatService.sessions$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
+      this.currentSession = this.aiChatService.getCurrentSession();
     });
   }
 
@@ -103,8 +112,8 @@ export class AIChatComponent implements OnInit, AfterViewInit {
   }
 
   formatMessage(content: string): string {
-    // Basic markdown-like formatting
-    return content
+    // Basic markdown-like formatting, applied to escaped text
+    return escapeHtml(content)
       .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
       .replace(/\*(.*?)\*/g, '<em>$1</em>')
       .replace(/\n/g, '<br>')
@@ -118,14 +127,12 @@ export class AIChatComponent implements OnInit, AfterViewInit {
     });
   }
 
+  /** "openrouter/free" picks among free models itself; other ids read as their name without the vendor or ":free". */
   getModelDisplayName(model: string): string {
-    const modelNames: { [key: string]: string } = {
-      'microsoft/phi-3-mini-128k-instruct:free': 'Phi-3 Mini (Fast)',
-      'meta-llama/llama-3.2-3b-instruct:free': 'Llama 3.2 (Balanced)',
-      'google/gemma-2-2b-it:free': 'Gemma 2 (Creative)',
-      'mistralai/mistral-7b-instruct:free': 'Mistral 7B (Advanced)',
-    };
-    return modelNames[model] || model;
+    if (model === 'openrouter/free') {
+      return 'Auto (free models)';
+    }
+    return model.slice(model.lastIndexOf('/') + 1).replace(/:free$/, '');
   }
 
   private scrollToBottom(): void {

@@ -1,12 +1,15 @@
 import { HttpErrorResponse, HttpInterceptorFn, HttpRequest } from '@angular/common/http';
 import { inject } from '@angular/core';
-import { catchError, switchMap, throwError } from 'rxjs';
-import { AuthService } from '../../services/auth.service';
+import { catchError, of, switchMap, throwError } from 'rxjs';
+import { AuthService, isSessionRejected } from '../../services/auth.service';
 import { ToastService } from '../../services/toast.service';
 import { getApiBaseUrl } from '../../config/runtime.config';
 import { markToasted } from '../logging/global-error-handler';
 
 const AUTH_ENDPOINTS = ['/api/auth/login', '/api/auth/refresh', '/api/auth/logout'];
+
+/** A public GET whose session was refused is sent again without a token. */
+const RETRY_ANONYMOUSLY = Symbol('retry anonymously');
 
 const PUBLIC_GET_FRAGMENTS = [
   '/api/public/',
@@ -55,22 +58,30 @@ export const authTokenInterceptor: HttpInterceptorFn = (req, next) => {
         return throwError(() => error);
       }
 
-      // One refresh + one retry only; auth endpoints and failed refreshes
-      // go straight to logout to avoid loops.
+      // One refresh + one retry only. Only a refused refresh token ends the session: a refresh
+      // that failed because the server is down, and the retried request's own errors, go to the
+      // caller without a logout.
       return authService.refresh().pipe(
-        switchMap(() => {
-          const freshToken = authService.getAccessToken();
-          return next(freshToken ? withBearer(authenticatedRequest, freshToken) : authenticatedRequest);
-        }),
-        catchError(() => {
-          authService.logout();
-          if (publicGet) {
-            // Session is gone, but the content is public: load it anonymously.
-            return next(req);
+        catchError((refreshError: unknown) => {
+          if (!isSessionRejected(refreshError)) {
+            return throwError(() => refreshError);
           }
+          if (publicGet) {
+            // Session is gone, but the content is public: load it anonymously, on the same page.
+            authService.logout({ redirect: false });
+            return of(RETRY_ANONYMOUSLY);
+          }
+          authService.logout();
           toastService.showAuthError();
           markToasted(error);
           return throwError(() => error);
+        }),
+        switchMap((refreshed) => {
+          if (refreshed === RETRY_ANONYMOUSLY) {
+            return next(req);
+          }
+          const freshToken = authService.getAccessToken();
+          return next(freshToken ? withBearer(authenticatedRequest, freshToken) : authenticatedRequest);
         }),
       );
     }),

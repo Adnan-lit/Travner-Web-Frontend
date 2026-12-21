@@ -50,7 +50,11 @@ jobs:
       - name: Production build
         run: npm run build
 
+      # The server sends UTC times without a zone. On a UTC runner, code that wrongly
+      # reads them as local time passes every test, so run in the users' time zone.
       - name: Unit tests (headless Chrome)
+        env:
+          TZ: Asia/Dhaka
         run: npm test -- --watch=false --browsers=ChromeHeadless
 
       - name: Install Playwright browser

@@ -278,19 +278,6 @@ export class PostService {
   }
 
   /**
-   * Delete media from a post
-   */
-  deleteMedia(postId: string, mediaId: string): Observable<ApiResponse<void>> {
-    const endpoint = `${this.API_BASE_URL}/api/posts/${postId}/media/${mediaId}`;
-    return this.http.delete<ApiResponse<void>>(endpoint).pipe(
-      catchError((error) => {
-        logger.error(`Error deleting media ${mediaId} from post ${postId}:`, error);
-        throw error;
-      }),
-    );
-  }
-
-  /**
    * Create a comment on a post
    */
   createComment(postId: string, commentData: any): Observable<ApiResponse<Comment>> {

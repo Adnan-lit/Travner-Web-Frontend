@@ -1,4 +1,4 @@
-import { HttpClient, provideHttpClient, withInterceptors } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse, provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { of, throwError } from 'rxjs';
@@ -82,7 +82,7 @@ describe('authTokenInterceptor', () => {
   });
 
   it('retries a public GET anonymously, without an error toast, when the session cannot be refreshed', () => {
-    auth.refresh.and.returnValue(throwError(() => new Error('expired')));
+    auth.refresh.and.returnValue(throwError(() => new HttpErrorResponse({ status: 401 })));
     let body: unknown;
     http.get('/api/posts').subscribe((value) => (body = value));
 
@@ -91,7 +91,7 @@ describe('authTokenInterceptor', () => {
     expect(retry.request.headers.has('Authorization')).toBe(false);
     retry.flush([]);
 
-    expect(auth.logout).toHaveBeenCalled();
+    expect(auth.logout).toHaveBeenCalledWith({ redirect: false });
     expect(toast.showAuthError).not.toHaveBeenCalled();
     expect(body).toBeDefined();
   });
@@ -112,7 +112,7 @@ describe('authTokenInterceptor', () => {
   });
 
   it('logs out when the refresh fails instead of retrying forever', () => {
-    auth.refresh.and.returnValue(throwError(() => new Error('expired')));
+    auth.refresh.and.returnValue(throwError(() => new HttpErrorResponse({ status: 401 })));
     http.post('/api/posts', {}).subscribe({ error: () => undefined });
 
     const request = httpMock.expectOne('/api/posts');
@@ -122,6 +122,32 @@ describe('authTokenInterceptor', () => {
     expect(auth.logout).toHaveBeenCalledTimes(1);
     expect(toast.showAuthError).toHaveBeenCalledTimes(1);
     httpMock.expectNone('/api/posts');
+  });
+
+  it('does not log out when the refresh fails because the server is unreachable', () => {
+    auth.refresh.and.returnValue(throwError(() => new HttpErrorResponse({ status: 0 })));
+    let received: HttpErrorResponse | undefined;
+    http.post('/api/posts', {}).subscribe({ error: (error: HttpErrorResponse) => (received = error) });
+
+    httpMock.expectOne('/api/posts').flush('Unauthorized', { status: 401, statusText: 'Unauthorized' });
+
+    expect(received?.status).toBe(0);
+    expect(auth.logout).not.toHaveBeenCalled();
+    expect(toast.showAuthError).not.toHaveBeenCalled();
+    httpMock.expectNone('/api/posts');
+  });
+
+  it('does not log out when the retried request fails after a good refresh', () => {
+    auth.getAccessToken.and.returnValues('old-token', 'new-token');
+    let received: HttpErrorResponse | undefined;
+    http.post('/api/posts', {}).subscribe({ error: (error: HttpErrorResponse) => (received = error) });
+
+    httpMock.expectOne('/api/posts').flush('Unauthorized', { status: 401, statusText: 'Unauthorized' });
+    httpMock.expectOne('/api/posts').flush('Boom', { status: 500, statusText: 'Server Error' });
+
+    expect(received?.status).toBe(500);
+    expect(auth.logout).not.toHaveBeenCalled();
+    expect(toast.showAuthError).not.toHaveBeenCalled();
   });
 
   it('does not refresh on non-401 errors', () => {

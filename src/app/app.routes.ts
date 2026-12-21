@@ -134,6 +134,8 @@ export const routes: Routes = [
       {
         path: 'ai-chat',
         loadComponent: () => import('./components/ai-chat/ai-chat.component').then((m) => m.AIChatComponent),
+        // Every AI request is charged to the signed-in user's quota
+        canActivate: [AuthGuard],
       },
 
       {

@@ -45,7 +45,14 @@ describe('app routes (P3-01/P3-02)', () => {
   });
 
   it('guards routes that create or manage user-owned data', () => {
-    const guardedPaths = ['travel-buddies/create', 'local-guides/create', 'itineraries/create', 'profile', 'settings'];
+    const guardedPaths = [
+      'travel-buddies/create',
+      'local-guides/create',
+      'itineraries/create',
+      'profile',
+      'settings',
+      'ai-chat',
+    ];
 
     guardedPaths.forEach((path) => {
       expect(guards(child(path))).toContain(AuthGuard);

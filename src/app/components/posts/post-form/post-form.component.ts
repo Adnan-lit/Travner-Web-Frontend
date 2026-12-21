@@ -1,5 +1,5 @@
 import { logger } from '../../../core/logging/logger';
-import { Component, EventEmitter, Input, Output, OnChanges, inject } from '@angular/core';
+import { Component, EventEmitter, Input, Output, OnChanges, SimpleChanges, inject } from '@angular/core';
 import { LoaderComponent } from '../../../shared/loader.component';
 
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -52,8 +52,9 @@ export class PostFormComponent implements OnChanges {
     });
   }
 
-  ngOnChanges(): void {
-    if (this.initial) {
+  ngOnChanges(changes: SimpleChanges): void {
+    // Only a new post fills the form: other inputs (saving, the media list) must not undo the user's typing
+    if (changes['initial'] && this.initial) {
       this.form.patchValue({
         title: this.initial.title,
         content: this.initial.content,

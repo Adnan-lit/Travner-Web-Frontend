@@ -1,4 +1,4 @@
-import { formatMoney } from '../../../shared/format';
+import { formatMoney, parseServerDate } from '../../../shared/format';
 import { logger } from '../../../core/logging/logger';
 import { Component, OnInit, inject } from '@angular/core';
 import { Router } from '@angular/router';
@@ -169,11 +169,7 @@ export class OrderListComponent implements OnInit {
   }
 
   formatDate(dateString: string): string {
-    const date = new Date(dateString);
-    return date.toLocaleDateString('en-US', {
-      year: 'numeric',
-      month: 'short',
-      day: 'numeric',
-    });
+    const date = parseServerDate(dateString);
+    return date ? date.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' }) : '';
   }
 }
