@@ -34,6 +34,7 @@ import { UserSearchComponent } from './user-search/user-search.component';
 import { ChatAutosizeViewportDirective } from './chat-virtual-scroll';
 import { LoaderComponent } from '../../shared/loader.component';
 import { AvatarComponent } from '../../shared/avatar.component';
+import { parseServerDate } from '../../shared/format';
 
 @Component({
   selector: 'app-chat',
@@ -425,16 +426,16 @@ export class ChatComponent implements OnInit, OnDestroy, AfterViewInit {
   }
 
   getMessageTime(message: ChatMessage): string {
-    const date = new Date(message.createdAt);
-    return date.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+    const date = parseServerDate(message.createdAt);
+    return date ? date.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : '';
   }
 
   /** List timestamp: time today, "Yesterday", weekday this week, otherwise a short date. */
   getConversationTime(conversation: ConversationWithParticipants): string {
-    if (!conversation.lastMessageAt) {
+    const date = parseServerDate(conversation.lastMessageAt);
+    if (!date) {
       return '';
     }
-    const date = new Date(conversation.lastMessageAt);
     const days = dayDiff(date, new Date());
     if (days === 0) {
       return date.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
@@ -463,13 +464,12 @@ export class ChatComponent implements OnInit, OnDestroy, AfterViewInit {
 
   /** "Today", "Yesterday" or a date above the first message of each day. */
   dayLabel(index: number): string | null {
-    const message = this.messages[index];
-    if (!message?.createdAt) {
+    const date = parseServerDate(this.messages[index]?.createdAt);
+    if (!date) {
       return null;
     }
-    const date = new Date(message.createdAt);
-    const previous = this.messages[index - 1];
-    if (previous?.createdAt && dayDiff(new Date(previous.createdAt), date) === 0) {
+    const previous = parseServerDate(this.messages[index - 1]?.createdAt);
+    if (previous && dayDiff(previous, date) === 0) {
       return null;
     }
     const days = dayDiff(date, new Date());

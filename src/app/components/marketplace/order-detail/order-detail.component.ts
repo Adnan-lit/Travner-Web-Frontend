@@ -10,6 +10,7 @@ import { ToastService } from '../../../services/toast.service';
 import { AuthService } from '../../../services/auth.service';
 import { PaymentState, TRANSACTION_ID, bdMobile, paymentState } from '../../../shared/order-payment';
 import { LoaderComponent } from '../../../shared/loader.component';
+import { parseServerDate } from '../../../shared/format';
 
 const STATUS_TEXT: Record<string, string> = {
   PENDING: 'Placed',
@@ -167,19 +168,16 @@ export class OrderDetailComponent implements OnInit {
   }
 
   formatDate(value: string | undefined): string {
-    if (!value) {
-      return '';
-    }
-    const date = new Date(value);
-    return Number.isNaN(date.getTime())
-      ? ''
-      : date.toLocaleString(undefined, {
+    const date = parseServerDate(value);
+    return date
+      ? date.toLocaleString(undefined, {
           day: 'numeric',
           month: 'short',
           year: 'numeric',
           hour: 'numeric',
           minute: '2-digit',
-        });
+        })
+      : '';
   }
 
   shows(name: 'senderNumber' | 'transactionId'): boolean {

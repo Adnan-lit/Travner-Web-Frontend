@@ -9,6 +9,7 @@ import { AdminService } from '../../../services/admin.service';
 import { AuthService } from '../../../services/auth.service';
 import { User, AdminUser } from '../../../models/common.model';
 import { LoaderComponent } from '../../../shared/loader.component';
+import { parseServerDate } from '../../../shared/format';
 
 interface UserFilters {
   search: string;
@@ -236,14 +237,17 @@ export class UserManagementComponent implements OnInit {
     }
   }
 
-  formatDate(date: string): string {
-    return new Date(date).toLocaleDateString('en-US', {
-      year: 'numeric',
-      month: 'short',
-      day: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit',
-    });
+  formatDate(value: string): string {
+    const date = parseServerDate(value);
+    return date
+      ? date.toLocaleDateString('en-US', {
+          year: 'numeric',
+          month: 'short',
+          day: 'numeric',
+          hour: '2-digit',
+          minute: '2-digit',
+        })
+      : '';
   }
 
   getInitials(firstName: string, lastName: string): string {

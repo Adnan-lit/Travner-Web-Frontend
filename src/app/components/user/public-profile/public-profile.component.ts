@@ -11,6 +11,7 @@ import { Post } from '../../../models/post.model';
 import { AvatarComponent } from '../../../shared/avatar.component';
 import { ToastService } from '../../../services/toast.service';
 import { LoaderComponent } from '../../../shared/loader.component';
+import { parseServerDate } from '../../../shared/format';
 
 type Tab = 'stories' | 'followers' | 'following';
 
@@ -168,10 +169,8 @@ export class PublicProfileComponent implements OnInit {
   }
 
   formatDate(value: string): string {
-    const date = new Date(value);
-    return Number.isNaN(date.getTime())
-      ? ''
-      : date.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
+    const date = parseServerDate(value);
+    return date ? date.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }) : '';
   }
 
   private adjustFollowers(delta: number): void {

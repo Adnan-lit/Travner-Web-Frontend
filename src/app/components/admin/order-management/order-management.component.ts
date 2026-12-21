@@ -9,7 +9,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MarketplaceService } from '../../../services/marketplace.service';
 import { AuthService } from '../../../services/auth.service';
 import { Order } from '../../../models/marketplace.model';
-import { formatMoney } from '../../../shared/format';
+import { formatMoney, parseServerDate } from '../../../shared/format';
 import { PaymentState, paymentState } from '../../../shared/order-payment';
 import { User } from '../../../models/common.model';
 import { ApiResponse } from '../../../models/api-response.model';
@@ -33,6 +33,16 @@ interface OrderStats {
   cancelledOrders: number;
   totalRevenue: number;
   averageOrderValue: number;
+}
+
+/** Midnight on this device at the start of a "YYYY-MM-DD" day, or of a later day; null when no day is chosen. */
+function dayStart(day: string, daysLater = 0): Date | null {
+  if (!day) {
+    return null;
+  }
+  const midnight = new Date(`${day}T00:00`);
+  midnight.setDate(midnight.getDate() + daysLater);
+  return midnight;
 }
 
 @Component({
@@ -165,13 +175,14 @@ export class OrderManagementComponent implements OnInit {
       );
     }
 
-    // Apply date filters
-    if (this.filters.dateFrom) {
-      filteredOrders = filteredOrders.filter((order) => new Date(order.orderedAt) >= new Date(this.filters.dateFrom));
-    }
-
-    if (this.filters.dateTo) {
-      filteredOrders = filteredOrders.filter((order) => new Date(order.orderedAt) <= new Date(this.filters.dateTo));
+    // The chosen days are days on this device, from the start of the first to the end of the last
+    const from = dayStart(this.filters.dateFrom);
+    const until = dayStart(this.filters.dateTo, 1);
+    if (from || until) {
+      filteredOrders = filteredOrders.filter((order) => {
+        const placed = parseServerDate(order.orderedAt);
+        return !!placed && (!from || placed >= from) && (!until || placed < until);
+      });
     }
 
     // Apply sorting
@@ -194,7 +205,7 @@ export class OrderManagementComponent implements OnInit {
   private getSortValue(order: Order, sortBy: string): any {
     switch (sortBy) {
       case 'createdAt':
-        return new Date(order.orderedAt).getTime();
+        return parseServerDate(order.orderedAt)?.getTime() ?? 0;
       case 'totalAmount':
         return order.totalAmount || 0;
       case 'status':
@@ -349,14 +360,17 @@ export class OrderManagementComponent implements OnInit {
     }
   }
 
-  formatDate(date: string): string {
-    return new Date(date).toLocaleDateString('en-US', {
-      year: 'numeric',
-      month: 'short',
-      day: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit',
-    });
+  formatDate(value: string): string {
+    const date = parseServerDate(value);
+    return date
+      ? date.toLocaleDateString('en-US', {
+          year: 'numeric',
+          month: 'short',
+          day: 'numeric',
+          hour: '2-digit',
+          minute: '2-digit',
+        })
+      : '';
   }
 
   formatCurrency(amount: number): string {

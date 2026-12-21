@@ -7,7 +7,7 @@ import { DecimalPipe } from '@angular/common';
 import { MarketplaceService } from '../../../services/marketplace.service';
 import { Order } from '../../../models/marketplace.model';
 import { AvatarComponent } from '../../../shared/avatar.component';
-import { formatMoney } from '../../../shared/format';
+import { formatMoney, parseServerDate } from '../../../shared/format';
 import { paymentMethodLabel, paymentState } from '../../../shared/order-payment';
 
 interface DashboardStats {
@@ -115,10 +115,11 @@ export class AdminDashboardComponent implements OnInit {
   }
 
   joined(value: string | undefined): string {
-    if (!value) {
+    const date = parseServerDate(value);
+    if (!date) {
       return '';
     }
-    const days = Math.floor((Date.now() - new Date(value).getTime()) / 86_400_000);
+    const days = Math.floor((Date.now() - date.getTime()) / 86_400_000);
     return days <= 0 ? 'Today' : days === 1 ? 'Yesterday' : `${days} days ago`;
   }
 

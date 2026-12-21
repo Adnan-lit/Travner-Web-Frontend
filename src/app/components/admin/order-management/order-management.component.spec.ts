@@ -81,4 +81,34 @@ describe('OrderManagementComponent (P2-05 order lifecycle)', () => {
     expect(component.orders.length).toBe(1);
     expect(component.orders[0].status).toBe('PAID');
   });
+
+  it('keeps orders placed on the chosen days, first and last included', () => {
+    const placedAt = '2026-12-14T20:30:00'; // the server's time, which is UTC
+    const placed = new Date(`${placedAt}Z`);
+    const localDay = [placed.getFullYear(), placed.getMonth() + 1, placed.getDate()]
+      .map((part) => String(part).padStart(2, '0'))
+      .join('-');
+    component.orders = [{ ...orderWith('PAID'), orderedAt: placedAt } as Order];
+    component.filters.dateFrom = localDay;
+    component.filters.dateTo = localDay;
+
+    component.applyFilters();
+
+    expect(component.orders.map((order) => order.id)).toEqual(['ord1']);
+  });
+
+  it('drops orders placed the day before or after the chosen days', () => {
+    const at = (day: number, hour: number) => new Date(2026, 11, day, hour).toISOString();
+    component.orders = [
+      { ...orderWith('PAID'), id: 'before', orderedAt: at(9, 23) } as Order,
+      { ...orderWith('PAID'), id: 'inside', orderedAt: at(10, 1) } as Order,
+      { ...orderWith('PAID'), id: 'after', orderedAt: at(12, 0) } as Order,
+    ];
+    component.filters.dateFrom = '2026-12-10';
+    component.filters.dateTo = '2026-12-11';
+
+    component.applyFilters();
+
+    expect(component.orders.map((order) => order.id)).toEqual(['inside']);
+  });
 });
