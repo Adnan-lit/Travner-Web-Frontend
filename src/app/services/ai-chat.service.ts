@@ -27,8 +27,24 @@ export interface AIChatSession {
 const LEGACY_STORAGE_KEY = 'travner-ai-sessions';
 /** Older chats are not shown, so only the most recent ones are kept. */
 const MAX_STORED_SESSIONS = 10;
-const UNAVAILABLE_TEXT =
-  'AI service is currently unavailable. Please ensure the backend server is running and the OPENROUTER_API_KEY environment variable is set.';
+const UNAVAILABLE_TEXT = 'The travel assistant is unavailable right now. Please try again in a few minutes.';
+const OFFLINE_TEXT = "Couldn't reach the server. Please check your connection and try again.";
+
+/** "in a minute", "in about 10 minutes", "in about 9 hours", or "later" when the server didn't say. */
+function waitText(seconds: number): string {
+  if (!(seconds > 0)) {
+    return 'later';
+  }
+  if (seconds <= 90) {
+    return 'in a minute';
+  }
+  const minutes = Math.ceil(seconds / 60);
+  if (minutes < 60) {
+    return `in about ${minutes} minutes`;
+  }
+  const hours = Math.ceil(minutes / 60);
+  return `in about ${hours} ${hours === 1 ? 'hour' : 'hours'}`;
+}
 
 @Injectable({
   providedIn: 'root',
@@ -106,15 +122,20 @@ export class AIChatService {
     return assistantMessage;
   }
 
-  /** The server's own words when it says the assistant is unavailable; otherwise the generic text. */
+  /** What the chat shows for a question that failed, in words meant for travelers. */
   private errorText(error: unknown): string {
-    if (
-      error instanceof HttpErrorResponse &&
-      error.status === 503 &&
-      error.error?.code === 'AI_UNAVAILABLE' &&
-      typeof error.error.message === 'string'
-    ) {
-      return error.error.message;
+    if (error instanceof HttpErrorResponse) {
+      if (error.status === 0) {
+        return OFFLINE_TEXT;
+      }
+      if (error.status === 429) {
+        const wait = waitText(Number(error.headers.get('Retry-After')));
+        return `You've reached the question limit for now. Please try again ${wait}.`;
+      }
+      // Only the API's own errors have a code; for the rest, apiEnvelopeInterceptor writes a technical message
+      if (error.error?.code && typeof error.error.message === 'string') {
+        return error.error.message;
+      }
     }
     return UNAVAILABLE_TEXT;
   }

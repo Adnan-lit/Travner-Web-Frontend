@@ -1,5 +1,5 @@
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
-import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { HttpTestingController, TestRequest, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { BehaviorSubject } from 'rxjs';
 import { apiEnvelopeInterceptor } from '../core/http/api-envelope.interceptor';
@@ -134,4 +134,61 @@ describe('AIChatService', () => {
     expect(reply?.role).toBe('assistant');
     expect(reply?.content).not.toBe(unavailable);
   }));
+
+  describe('what a failed question shows', () => {
+    const fallback = 'The travel assistant is unavailable right now. Please try again in a few minutes.';
+
+    function replyAfter(respond: (request: TestRequest) => void): string | undefined {
+      let reply: AIChatMessage | undefined;
+      TestBed.inject(AIChatService)
+        .sendMessage('hi')
+        .subscribe((message) => (reply = message));
+      respond(chatRequest());
+      tick(10_000);
+      return reply?.content;
+    }
+
+    it('says when to ask again after the question limit', fakeAsync(() => {
+      const limited = (headers: Record<string, string>) =>
+        replyAfter((request) =>
+          request.flush(
+            { success: false, code: 'RATE_LIMITED', message: 'Rate limit exceeded. Please try again later.' },
+            { status: 429, statusText: 'Too Many Requests', headers },
+          ),
+        );
+      const text = (when: string) => `You've reached the question limit for now. Please try again ${when}.`;
+
+      expect(limited({ 'Retry-After': '45' })).toBe(text('in a minute'));
+      expect(limited({ 'Retry-After': '600' })).toBe(text('in about 10 minutes'));
+      expect(limited({ 'Retry-After': '3600' })).toBe(text('in about 1 hour'));
+      expect(limited({ 'Retry-After': '30000' })).toBe(text('in about 9 hours'));
+      expect(limited({})).withContext('no Retry-After').toBe(text('later'));
+    }));
+
+    it("repeats the API's own words for its other errors", fakeAsync(() => {
+      const content = replyAfter((request) =>
+        request.flush(
+          { success: false, code: 'VALIDATION_ERROR', message: 'Your message is too long.' },
+          { status: 400, statusText: 'Bad Request' },
+        ),
+      );
+      expect(content).toBe('Your message is too long.');
+    }));
+
+    it('says to check the connection when the server cannot be reached', fakeAsync(() => {
+      const content = replyAfter((request) => request.error(new ProgressEvent('error')));
+      expect(content).toBe("Couldn't reach the server. Please check your connection and try again.");
+    }));
+
+    it('keeps technical messages out of the chat', fakeAsync(() => {
+      const content = replyAfter((request) =>
+        request.flush('<html><body>Bad gateway</body></html>', {
+          status: 502,
+          statusText: 'Bad Gateway',
+          headers: { 'content-type': 'text/html' },
+        }),
+      );
+      expect(content).toBe(fallback);
+    }));
+  });
 });
