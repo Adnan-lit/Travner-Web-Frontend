@@ -15,6 +15,7 @@ import { MediaService } from '../../services/media.service';
 import { LoaderComponent } from '../../shared/loader.component';
 import { AvatarComponent } from '../../shared/avatar.component';
 import { timeAgo } from '../../shared/format';
+import { inPostOrder } from '../../shared/post-media';
 
 interface PostWithExtras extends Post {
   showMenu?: boolean;
@@ -429,7 +430,7 @@ export class PostListComponent implements OnInit {
 
         // Update the post's mediaUrls with the actual media URLs
         if (mediaFiles && mediaFiles.length > 0) {
-          post.mediaUrls = mediaFiles.map((media) => media.downloadUrl);
+          post.mediaUrls = inPostOrder(mediaFiles, post.mediaUrls).map((media) => media.downloadUrl);
           logger.debug('Updated media URLs for post:', post.title, post.mediaUrls);
         }
       },
