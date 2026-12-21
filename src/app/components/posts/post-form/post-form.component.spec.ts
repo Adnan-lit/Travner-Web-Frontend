@@ -62,6 +62,15 @@ describe('PostFormComponent', () => {
       expect(page.querySelector('.existing-media-item video source')?.getAttribute('src')).toBe(clip);
     });
 
+    it('shows photos stored before the server recorded their content type', () => {
+      fixture.componentRef.setInput('existingMedia', [
+        { id: 'm1', originalFilename: 'tea.jpg', contentType: null, type: 'post', url: photo },
+      ] as Media[]);
+      fixture.detectChanges();
+
+      expect(page.querySelector('.existing-media-item img')?.getAttribute('src')).toBe(photo);
+    });
+
     it('asks to delete the photo whose remove button is pressed', () => {
       const deleted: string[] = [];
       fixture.componentInstance.deleteMedia.subscribe((id) => deleted.push(id));

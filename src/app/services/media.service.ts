@@ -9,7 +9,8 @@ export interface MediaFile {
   id: string;
   filename: string;
   originalFilename: string;
-  contentType: string;
+  /** Null on files stored before October 2025. */
+  contentType: string | null;
   size: number;
   uploadedBy: string;
   type: string;
