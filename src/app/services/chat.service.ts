@@ -21,6 +21,13 @@ export interface UserPresence {
   lastSeen?: string | null;
 }
 
+const byTime = (a: ChatMessage, b: ChatMessage): number =>
+  new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime();
+
+/** The same id, or the same text from the same sender within a second. */
+const isSameMessage = (a: ChatMessage, b: ChatMessage): boolean =>
+  a.id === b.id || (a.content === b.content && a.senderId === b.senderId && Math.abs(byTime(a, b)) < 1000);
+
 @Injectable({
   providedIn: 'root',
 })
@@ -151,7 +158,8 @@ export class ChatService {
   }
 
   /**
-   * Get conversation messages
+   * Load a page of a conversation into its cached thread and return the thread, oldest first. Messages that
+   * arrive over the socket while the page loads stay, and a failed load leaves the thread as it was.
    */
   getMessages(conversationId: string, page: number = 0, size: number = 50): Observable<ChatMessage[]> {
     const endpoint = `${this.API_BASE_URL}/api/chat/conversations/${conversationId}/messages`;
@@ -159,24 +167,38 @@ export class ChatService {
 
     return this.http.get<ApiResponse<any>>(endpoint, { params }).pipe(
       map((response) => {
-        if (!response.data || !response.data.content) {
-          return [];
-        }
-        // The API pages newest first; the thread reads oldest to newest.
-        return [...(response.data.content as ChatMessage[])].sort(
-          (a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime(),
-        );
-      }),
-      tap((messages) => {
-        const currentMessages = this.messagesSubject.value;
-        currentMessages.set(conversationId, messages);
-        this.messagesSubject.next(new Map(currentMessages));
+        const loaded: ChatMessage[] = response.data?.content ?? [];
+        this.cacheThread(conversationId, this.withPage(this.getMessagesFromCache(conversationId), loaded, size));
+        return this.getMessagesFromCache(conversationId);
       }),
       catchError((error) => {
         logger.error('Error fetching messages:', error);
-        return of([]);
+        return of(this.getMessagesFromCache(conversationId));
       }),
     );
+  }
+
+  /**
+   * The page plus the cached messages it lacks. If a full page starts with a message that isn't cached, some may be
+   * missing between it and the older cached ones, so those are dropped rather than shown with a hole in the thread.
+   */
+  private withPage(cached: ChatMessage[], page: ChatMessage[], size: number): ChatMessage[] {
+    const oldest = [...page].sort(byTime)[0];
+    const mayMissBefore = page.length >= size && !cached.some((m) => isSameMessage(m, oldest));
+    const kept = cached.filter(
+      (m) => !page.some((loaded) => isSameMessage(m, loaded)) && !(mayMissBefore && byTime(m, oldest) < 0),
+    );
+    return [...kept, ...page].sort(byTime);
+  }
+
+  /** An unchanged thread is not announced: the chat page scrolls to the end on every announcement. */
+  private cacheThread(conversationId: string, thread: ChatMessage[]): void {
+    if (JSON.stringify(thread) === JSON.stringify(this.getMessagesFromCache(conversationId))) {
+      return;
+    }
+    const currentMessages = this.messagesSubject.value;
+    currentMessages.set(conversationId, thread);
+    this.messagesSubject.next(new Map(currentMessages));
   }
 
   /**
@@ -236,25 +258,11 @@ export class ChatService {
    * Add message to cache (for WebSocket updates)
    */
   addMessageToCache(message: ChatMessage): void {
-    const currentMessages = this.messagesSubject.value;
-    const conversationMessages = currentMessages.get(message.conversationId) || [];
+    const thread = this.getMessagesFromCache(message.conversationId);
 
-    // Check if message already exists to prevent duplicates
-    const messageExists = conversationMessages.some(
-      (existingMessage) =>
-        existingMessage.id === message.id ||
-        (existingMessage.content === message.content &&
-          existingMessage.senderId === message.senderId &&
-          Math.abs(new Date(existingMessage.createdAt).getTime() - new Date(message.createdAt).getTime()) < 1000),
-    );
-
-    if (!messageExists) {
+    if (!thread.some((existing) => isSameMessage(existing, message))) {
       // A new array, not push(): the virtual scroller only re-renders when the reference changes.
-      const updated = [...conversationMessages, message].sort(
-        (a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime(),
-      );
-      currentMessages.set(message.conversationId, updated);
-      this.messagesSubject.next(new Map(currentMessages));
+      this.cacheThread(message.conversationId, [...thread, message].sort(byTime));
       logger.debug('Added message to cache:', message.content);
     } else {
       logger.debug('Message already exists, skipping duplicate:', message.content);

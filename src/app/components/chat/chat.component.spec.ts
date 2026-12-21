@@ -104,6 +104,16 @@ describe('ChatComponent', () => {
     expect(mockChatService.getMessages.calls.mostRecent().args).toEqual(['conv1']);
   });
 
+  it('reloads after a reconnect in the background, without the loading screen', () => {
+    fixture.detectChanges();
+    component.selectConversation({ id: 'conv1', type: 'DIRECT', participants: [] } as any);
+    mockChatService.getMessages.and.returnValue(new Subject<ChatMessage[]>());
+
+    reconnected.next();
+
+    expect(component.loadingMessages).toBe(false);
+  });
+
   it('should display correct sender name for other user messages', () => {
     // Setup
     const currentUser: any = {
