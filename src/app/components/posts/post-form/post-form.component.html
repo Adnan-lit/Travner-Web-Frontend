@@ -112,6 +112,7 @@
         [entityType]="'post'"
         [maxFiles]="10"
         (filesUploaded)="onMediaUploaded($event)"
+        (filesRemoved)="onMediaRemoved($event)"
         (uploadComplete)="onMediaUploadComplete()"
         (uploadError)="onMediaUploadError($event)"
       ></app-media-upload>

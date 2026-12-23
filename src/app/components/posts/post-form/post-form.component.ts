@@ -147,6 +147,10 @@ export class PostFormComponent implements OnChanges {
     this.uploadedMedia = [...this.uploadedMedia, ...mediaFiles];
   }
 
+  onMediaRemoved(mediaIds: string[]): void {
+    this.uploadedMedia = this.uploadedMedia.filter((media) => !mediaIds.includes(media.id));
+  }
+
   onMediaUploadComplete(): void {
     // Media upload completed
   }
