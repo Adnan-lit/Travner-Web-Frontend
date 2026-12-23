@@ -31,7 +31,10 @@ export class MediaUploadComponent implements OnInit {
   @Input() maxFiles: number = 10;
   @Input() maxFileSize: number = 20 * 1024 * 1024; // matches backend FileValidationUtil
 
+  /** The files of one pick that were uploaded, once every file of that pick has finished. */
   @Output() filesUploaded = new EventEmitter<MediaFile[]>();
+  /** Ids of uploaded files the user has taken out of the list. */
+  @Output() filesRemoved = new EventEmitter<string[]>();
   @Output() uploadProgress = new EventEmitter<number>();
   @Output() uploadComplete = new EventEmitter<void>();
   @Output() uploadError = new EventEmitter<string>();
@@ -42,6 +45,8 @@ export class MediaUploadComponent implements OnInit {
   overallProgress = 0;
   uploadCount = 0;
   totalFiles = 0;
+  /** Uploads started and not yet finished, across all picks. */
+  private inFlight = 0;
 
   private readonly destroyRef = inject(DestroyRef);
 
@@ -120,12 +125,34 @@ export class MediaUploadComponent implements OnInit {
   }
 
   private uploadFiles(files: MediaUploadItem[]): void {
+    if (this.inFlight === 0) {
+      // Nothing else is uploading, so the progress line starts again from zero
+      this.totalFiles = 0;
+      this.uploadCount = 0;
+      this.overallProgress = 0;
+    }
+    this.inFlight += files.length;
+    this.totalFiles += files.length;
     this.isUploading = true;
-    this.totalFiles = files.length;
-    this.uploadCount = 0;
-    this.overallProgress = 0;
 
+    // This pick counts its own files: another pick can start before this one has finished
     const uploadedMedia: MediaFile[] = [];
+    let settled = 0;
+    const settle = (): void => {
+      settled++;
+      this.inFlight--;
+      this.uploadCount++;
+      this.isUploading = this.inFlight > 0;
+      this.updateOverallProgress();
+      if (settled === files.length) {
+        // Leave out files the user removed while the rest of this pick was uploading
+        const kept = uploadedMedia.filter((media) => this.uploadedFiles.some((item) => item.mediaId === media.id));
+        if (kept.length > 0) {
+          this.filesUploaded.emit(kept);
+        }
+        this.uploadComplete.emit();
+      }
+    };
 
     files.forEach((item) => {
       item.uploading = true;
@@ -147,30 +174,13 @@ export class MediaUploadComponent implements OnInit {
             }
 
             uploadedMedia.push(media.data);
-            this.uploadCount++;
-            this.updateOverallProgress();
-
-            if (this.uploadCount === this.totalFiles) {
-              this.isUploading = false;
-              this.filesUploaded.emit(uploadedMedia);
-              this.uploadComplete.emit();
-            }
+            settle();
           },
           error: () => {
             item.uploading = false;
             item.error = 'Upload failed';
             item.progress = 0;
-
-            this.uploadCount++;
-            this.updateOverallProgress();
-
-            if (this.uploadCount === this.totalFiles) {
-              this.isUploading = false;
-              if (uploadedMedia.length > 0) {
-                this.filesUploaded.emit(uploadedMedia);
-              }
-              this.uploadComplete.emit();
-            }
+            settle();
           },
         });
     });
@@ -183,14 +193,21 @@ export class MediaUploadComponent implements OnInit {
   }
 
   removeFile(index: number): void {
-    this.uploadedFiles.splice(index, 1);
+    const [removed] = this.uploadedFiles.splice(index, 1);
+    if (removed?.mediaId) {
+      this.filesRemoved.emit([removed.mediaId]);
+    }
   }
 
   clearAll(): void {
+    const removedIds = this.uploadedFiles.flatMap((item) => (item.mediaId ? [item.mediaId] : []));
     this.uploadedFiles = [];
     this.overallProgress = 0;
     this.uploadCount = 0;
     this.totalFiles = 0;
+    if (removedIds.length > 0) {
+      this.filesRemoved.emit(removedIds);
+    }
   }
 
   isImage(file: File): boolean {

@@ -99,6 +99,7 @@ import { MediaUploadComponent } from '../../media/media-upload/media-upload.comp
             [entityType]="'post'"
             [maxFiles]="10"
             (filesUploaded)="onMediaUploaded($event)"
+            (filesRemoved)="onMediaRemoved($event)"
             (uploadComplete)="onMediaUploadComplete()"
             (uploadError)="onMediaUploadError($event)"
           ></app-media-upload>
@@ -227,8 +228,13 @@ export class PostCreateComponent implements OnInit {
   }
 
   onMediaUploaded(mediaFiles: MediaFile[]): void {
-    this.uploadedMedia = mediaFiles;
+    // Each pick of files is reported on its own
+    this.uploadedMedia = [...this.uploadedMedia, ...mediaFiles];
     logger.debug('Media uploaded:', mediaFiles);
+  }
+
+  onMediaRemoved(mediaIds: string[]): void {
+    this.uploadedMedia = this.uploadedMedia.filter((media) => !mediaIds.includes(media.id));
   }
 
   onMediaUploadComplete(): void {

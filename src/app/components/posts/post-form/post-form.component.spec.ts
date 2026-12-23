@@ -1,8 +1,9 @@
 import { provideHttpClient } from '@angular/common/http';
-import { provideHttpClientTesting } from '@angular/common/http/testing';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Media } from '../../../models/media.model';
 import { Post } from '../../../models/post.model';
+import { MediaService, MediaUploadResponse } from '../../../services/media.service';
 import { PostFormComponent } from './post-form.component';
 
 describe('PostFormComponent', () => {
@@ -78,6 +79,44 @@ describe('PostFormComponent', () => {
       page.querySelector<HTMLButtonElement>('button[aria-label="Remove tea.jpg"]')?.click();
 
       expect(deleted).toEqual(['m1']);
+    });
+
+    it('leaves out a new photo removed before saving', async () => {
+      // The preview is read from the picked file in the background; this test is about the upload
+      spyOn(TestBed.inject(MediaService), 'createImagePreview').and.resolveTo(photo);
+      const input = page.querySelector<HTMLInputElement>('app-media-upload input[type="file"]')!;
+      const chosen = new DataTransfer();
+      chosen.items.add(new File(['photo'], 'ferry.jpg', { type: 'image/jpeg' }));
+      input.files = chosen.files;
+      input.dispatchEvent(new Event('change'));
+      // Let the preview resolve, so the upload starts
+      await new Promise((resolve) => setTimeout(resolve));
+      TestBed.inject(HttpTestingController)
+        .expectOne((request) => request.url.endsWith('/api/media/upload'))
+        .flush({
+          success: true,
+          message: 'Media uploaded successfully',
+          data: {
+            id: 'm3',
+            filename: '0b6c2f1e_ferry.jpg',
+            originalFilename: 'ferry.jpg',
+            contentType: 'image/jpeg',
+            size: 5,
+            uploadedBy: 'u1',
+            type: 'post',
+            uploadedAt: '2026-12-23T10:00:00',
+            downloadUrl: photo,
+            gridFsId: 'gfs-m3',
+          },
+        } satisfies MediaUploadResponse);
+      fixture.detectChanges();
+
+      page.querySelector<HTMLButtonElement>('button[aria-label="Remove ferry.jpg"]')!.click();
+      const added: string[][] = [];
+      fixture.componentInstance.submitPost.subscribe((event) => added.push(event.uploadedMediaIds));
+      fixture.componentInstance.onSubmit();
+
+      expect(added).toEqual([[]]);
     });
   });
 });
