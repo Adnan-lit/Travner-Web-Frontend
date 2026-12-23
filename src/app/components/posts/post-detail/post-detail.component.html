@@ -86,14 +86,13 @@
             <div class="gallery-container" [class.gallery-grid]="media.length > 1">
               @for (item of media; track item) {
                 <div class="media-item">
-                  @if (item.type === 'image') {
-                    <img [src]="item.url" [alt]="post.title" class="media-image" />
-                  }
-                  @if (item.type === 'video') {
+                  @if (item.kind === 'video') {
                     <video controls class="media-video">
                       <source [src]="item.url" type="video/mp4" />
                       Your browser does not support the video tag.
                     </video>
+                  } @else {
+                    <img [src]="item.url" [alt]="post.title" class="media-image" />
                   }
                 </div>
               }

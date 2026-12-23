@@ -15,7 +15,7 @@ import { MediaService } from '../../services/media.service';
 import { LoaderComponent } from '../../shared/loader.component';
 import { AvatarComponent } from '../../shared/avatar.component';
 import { timeAgo } from '../../shared/format';
-import { inPostOrder } from '../../shared/post-media';
+import { inPostOrder, mediaKind } from '../../shared/post-media';
 
 interface PostWithExtras extends Post {
   showMenu?: boolean;
@@ -70,6 +70,8 @@ export class PostListComponent implements OnInit {
   showMediaViewer = false;
   mediaViewerItems: any[] = [];
   mediaViewerIndex = 0;
+  /** What the server says each listed file is, by the address the feed shows it at. */
+  private readonly contentTypes = new Map<string, string | null>();
 
   ngOnInit(): void {
     this.authService.currentUser$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((user) => {
@@ -331,7 +333,7 @@ export class PostListComponent implements OnInit {
       const processedUrls = this.processMediaUrls(post);
       this.mediaViewerItems = processedUrls.map((url: string, index: number) => ({
         url: url,
-        type: this.getMediaType(url),
+        type: mediaKind(url, this.contentTypes.get(url)),
         caption: `Image ${index + 1} from ${post.title}`,
       }));
       this.mediaViewerIndex = media.index || 0;
@@ -343,13 +345,6 @@ export class PostListComponent implements OnInit {
     this.showMediaViewer = false;
     this.mediaViewerItems = [];
     this.mediaViewerIndex = 0;
-  }
-
-  private getMediaType(url: string): string {
-    if (url.includes('.mp4') || url.includes('.webm') || url.includes('.mov')) {
-      return 'video';
-    }
-    return 'image';
   }
 
   handleImageError(event: any, mediaUrl: string): void {
@@ -430,6 +425,7 @@ export class PostListComponent implements OnInit {
 
         // Update the post's mediaUrls with the actual media URLs
         if (mediaFiles && mediaFiles.length > 0) {
+          mediaFiles.forEach((media) => this.contentTypes.set(media.downloadUrl, media.contentType));
           post.mediaUrls = inPostOrder(mediaFiles, post.mediaUrls).map((media) => media.downloadUrl);
           logger.debug('Updated media URLs for post:', post.title, post.mediaUrls);
         }

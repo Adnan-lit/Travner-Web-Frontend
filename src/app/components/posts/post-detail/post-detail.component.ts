@@ -7,13 +7,13 @@ import { FormBuilder, FormGroup, Validators, ReactiveFormsModule, FormsModule } 
 import { PostService } from '../../../services/post.service';
 import { Post } from '../../../models/post.model';
 import { Comment, CommentCreate } from '../../../models/post.model';
-import { Media } from '../../../models/media.model';
 import { AuthService } from '../../../services/auth.service';
 import { CommentComponent } from '../comment/comment.component';
 import { isPostOwner } from '../../../utils/ownership.util';
 import { ToastService } from '../../../services/toast.service';
 import { AvatarComponent } from '../../../shared/avatar.component';
 import { parseServerDate } from '../../../shared/format';
+import { MediaKind, inPostOrder, mediaKind } from '../../../shared/post-media';
 
 @Component({
   selector: 'app-post-detail',
@@ -33,7 +33,8 @@ export class PostDetailComponent implements OnInit {
   /** Owner's edit/delete menu next to the byline. */
   menuOpen = false;
   post: Post | null = null;
-  media: Media[] = [];
+  /** The post's photos and videos, in the post's own order. */
+  media: { url: string; kind: MediaKind }[] = [];
   comments: Comment[] = [];
 
   loading = true;
@@ -120,29 +121,28 @@ export class PostDetailComponent implements OnInit {
   }
 
   loadMedia(): void {
-    if (!this.postId || !this.post) return;
+    const postId = this.postId;
+    const links = this.post?.mediaUrls ?? [];
+    if (!postId || links.length === 0) return;
 
-    // Get media from post data if available
-    if (this.post.media && this.post.media.length > 0) {
-      this.media = this.post.media;
-    } else if (this.post.mediaUrls && this.post.mediaUrls.length > 0) {
-      // Convert mediaUrls to Media objects for backward compatibility
-      this.media = this.post.mediaUrls.map((url: string, index: number) => ({
-        id: `media-${index}`,
-        filename: url.split('/').pop() || `media-${index}`,
-        originalFilename: url.split('/').pop() || `media-${index}`,
-        contentType: url.match(/\.(jpg|jpeg|png|gif|webp)$/i) ? 'image/jpeg' : 'video/mp4',
-        size: 0,
-        uploadedBy: 'unknown',
-        type: url.match(/\.(jpg|jpeg|png|gif|webp)$/i) ? 'image' : 'video',
-        entityId: this.postId || undefined,
-        uploadedAt: new Date().toISOString(),
-        downloadUrl: url,
-        gridFsId: `gridfs-${index}`,
-        url: url,
-        createdAt: new Date().toISOString(),
-      }));
-    }
+    // The post's own links, typed by their file extension
+    const fromLinks = () => links.map((url) => ({ url, kind: mediaKind(url) }));
+
+    // Uploads are linked as /api/media/{id}, with no file extension, so ask the server what each file is
+    this.postService.getPostMedia(postId).subscribe({
+      next: (files) => {
+        this.media =
+          files.length > 0
+            ? inPostOrder(files, links).map((file) => ({
+                url: file.downloadUrl,
+                kind: mediaKind(file.downloadUrl, file.contentType),
+              }))
+            : // The demo posts link to photos shipped with the site, which have no files on the server
+              fromLinks();
+      },
+      // The media service has logged it; the post's links are still worth showing
+      error: () => (this.media = fromLinks()),
+    });
   }
 
   loadComments(): void {

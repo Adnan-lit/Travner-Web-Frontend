@@ -42,3 +42,31 @@ describe('PostListComponent photos', () => {
     expect(shownPhotos(['/api/media/null', null])).toEqual(['https://cdn.test/m2.jpg', 'https://cdn.test/m1.jpg']);
   });
 });
+
+describe('PostListComponent photo viewer', () => {
+  it('plays an uploaded video, though its link has no file extension', () => {
+    TestBed.configureTestingModule({
+      imports: [PostListComponent],
+      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
+    });
+    TestBed.overrideComponent(PostListComponent, { set: { template: '' } });
+    const component = TestBed.createComponent(PostListComponent).componentInstance;
+    const post = { id: 'p1', title: 'Sajek', mediaUrls: ['/api/media/m1', '/api/media/m2'] } as Post;
+    component.posts = [post];
+
+    component.loadPostMedia(post);
+    TestBed.inject(HttpTestingController)
+      .expectOne((request) => request.url.endsWith('/api/media/posts/p1'))
+      .flush({
+        success: true,
+        // Files kept in the database are served from /api/media/{id}
+        data: [
+          { id: 'm1', contentType: 'image/jpeg', downloadUrl: '/api/media/m1' },
+          { id: 'm2', contentType: 'video/mp4', downloadUrl: '/api/media/m2' },
+        ],
+      });
+    component.openMediaViewer({ url: '/api/media/m1', index: 0 });
+
+    expect(component.mediaViewerItems.map((item) => item.type)).toEqual(['image', 'video']);
+  });
+});
