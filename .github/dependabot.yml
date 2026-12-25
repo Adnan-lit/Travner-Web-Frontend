@@ -1,14 +1,31 @@
+# Version updates: one grouped PR per ecosystem per month.
+# Security updates (only if turned on in the repo's settings) are grouped per
+# ecosystem too, and come whenever an advisory appears.
 version: 2
 updates:
   - package-ecosystem: npm
     directory: /
     schedule:
-      interval: weekly
-    open-pull-requests-limit: 5
+      interval: monthly
     groups:
-      angular:
-        patterns: ["@angular/*", "@angular-devkit/*", "@angular-eslint/*"]
+      npm:
+        patterns: ["*"]
+      npm-security:
+        applies-to: security-updates
+        patterns: ["*"]
+    # Major versions (Angular, jasmine, ...) need migrations, so do them by
+    # hand, Angular with `ng update`. Dependabot then offers the newest minor
+    # or patch instead.
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: monthly
+    groups:
+      github-actions:
+        patterns: ["*"]
+      github-actions-security:
+        applies-to: security-updates
+        patterns: ["*"]
