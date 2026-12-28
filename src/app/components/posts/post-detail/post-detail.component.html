@@ -39,7 +39,7 @@
               <time class="post-date" [attr.datetime]="post.createdAt">{{ formatDate(post.createdAt) }}</time>
             </div>
           </div>
-          @if (canModifyPost()) {
+          @if (canDeletePost()) {
             <div class="post-menu">
               <button
                 type="button"
@@ -52,7 +52,9 @@
               </button>
               @if (menuOpen) {
                 <div class="menu-dropdown">
-                  <button type="button" (click)="menuOpen = false; onEdit()">Edit story</button>
+                  @if (canModifyPost()) {
+                    <button type="button" (click)="menuOpen = false; onEdit()">Edit story</button>
+                  }
                   <button type="button" class="danger" (click)="menuOpen = false; onDelete()">Delete story</button>
                 </div>
               }
