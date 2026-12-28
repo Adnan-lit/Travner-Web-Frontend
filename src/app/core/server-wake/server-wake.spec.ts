@@ -35,6 +35,14 @@ describe('serverWakeInterceptor', () => {
     expect(wake.waking()).toBeFalse();
   }));
 
+  it('does not blame the server while the AI assistant is thinking', fakeAsync(() => {
+    http.post('https://api.example.com/api/ai/chat', {}).subscribe();
+    tick(SLOW_REQUEST_MS * 3);
+
+    expect(wake.waking()).toBeFalse();
+    backend.expectOne('https://api.example.com/api/ai/chat').flush({});
+  }));
+
   it('ignores a fast API call and non-API requests', fakeAsync(() => {
     http.get('/api/posts').subscribe();
     backend.expectOne('/api/posts').flush({});

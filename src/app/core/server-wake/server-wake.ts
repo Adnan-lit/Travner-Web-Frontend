@@ -117,7 +117,8 @@ export class ServerWakeService {
 }
 
 export const serverWakeInterceptor: HttpInterceptorFn = (req, next) => {
-  if (!/(^|\/)api\//.test(req.url)) {
+  // AI answers often take longer than the threshold on a server that is wide awake.
+  if (!/(^|\/)api\/(?!ai\/)/.test(req.url)) {
     return next(req);
   }
   const wake = inject(ServerWakeService);

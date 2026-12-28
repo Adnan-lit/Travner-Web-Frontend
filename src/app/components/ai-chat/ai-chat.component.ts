@@ -6,13 +6,7 @@ import { FormsModule } from '@angular/forms';
 
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AIChatService, AIChatSession } from '../../services/ai-chat.service';
-
-const HTML_ESCAPES: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
-
-/** Replies are model output, and messages are user input: neither may become markup. */
-function escapeHtml(text: string): string {
-  return text.replace(/[&<>"']/g, (char) => HTML_ESCAPES[char]);
-}
+import { formatReply } from './format-reply';
 
 @Component({
   selector: 'app-ai-chat',
@@ -112,12 +106,7 @@ export class AIChatComponent implements OnInit, AfterViewInit {
   }
 
   formatMessage(content: string): string {
-    // Basic markdown-like formatting, applied to escaped text
-    return escapeHtml(content)
-      .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
-      .replace(/\*(.*?)\*/g, '<em>$1</em>')
-      .replace(/\n/g, '<br>')
-      .replace(/^(\d+)\./gm, '<br><strong>$1.</strong>');
+    return formatReply(content);
   }
 
   formatTime(timestamp: Date): string {

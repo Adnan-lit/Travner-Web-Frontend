@@ -238,6 +238,57 @@
   word-wrap: break-word;
 }
 
+/* The reply is set as innerHTML, so its tags don't carry this component's style scope */
+.message-text ::ng-deep :is(p, h4, ul, ol, hr, table) {
+  margin: 0 0 var(--space-3);
+}
+
+.message-text ::ng-deep > :last-child {
+  margin-bottom: 0;
+}
+
+.message-text ::ng-deep h4 {
+  font-size: var(--text-base);
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--text);
+}
+
+.message-text ::ng-deep :is(ul, ol) {
+  padding-left: 1.4em;
+}
+
+.message-text ::ng-deep ul {
+  list-style: disc;
+}
+
+.message-text ::ng-deep ol {
+  list-style: decimal;
+}
+
+.message-text ::ng-deep li + li {
+  margin-top: var(--space-1);
+}
+
+.message-text ::ng-deep hr {
+  border: 0;
+  border-top: 1px solid var(--neutral-200);
+}
+
+.message-text ::ng-deep table {
+  display: block;
+  overflow-x: auto;
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+}
+
+.message-text ::ng-deep :is(th, td) {
+  padding: var(--space-1) var(--space-3) var(--space-1) 0;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--neutral-200);
+}
+
 .user-message .message-text {
   background: var(--raised);
   color: var(--text);
