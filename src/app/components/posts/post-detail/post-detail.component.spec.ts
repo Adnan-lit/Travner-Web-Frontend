@@ -15,8 +15,12 @@ describe('PostDetailComponent photos and videos', () => {
 
   let fixture: ComponentFixture<PostDetailComponent>;
   let http: HttpTestingController;
+  let user: { id: string; userName: string } | null;
+  let isAdmin: boolean;
 
   beforeEach(() => {
+    user = null;
+    isAdmin = false;
     TestBed.configureTestingModule({
       imports: [PostDetailComponent],
       providers: [
@@ -30,7 +34,10 @@ describe('PostDetailComponent photos and videos', () => {
             snapshot: { queryParamMap: convertToParamMap({}) },
           },
         },
-        { provide: AuthService, useValue: { isAuthenticated$: of(false), currentUser$: of(null) } },
+        {
+          provide: AuthService,
+          useFactory: () => ({ isAuthenticated$: of(false), currentUser$: of(user), isAdmin: () => isAdmin }),
+        },
       ],
     });
     http = TestBed.inject(HttpTestingController);
@@ -104,6 +111,34 @@ describe('PostDetailComponent photos and videos', () => {
           : element.getAttribute('src'),
     }));
   }
+
+  /** The entries of the story menu, or none when the page has no menu. */
+  function menuEntries(): string[] {
+    fixture.detectChanges();
+    const page = fixture.nativeElement as HTMLElement;
+    page.querySelector<HTMLButtonElement>('.menu-btn')?.click();
+    fixture.detectChanges();
+    return Array.from(page.querySelectorAll('.menu-dropdown button'), (button) => button.textContent?.trim() ?? '');
+  }
+
+  it('lets the author edit and delete the story', () => {
+    user = { id: 'u1', userName: 'alice' };
+    open([]);
+    expect(menuEntries()).toEqual(['Edit story', 'Delete story']);
+  });
+
+  it('lets an administrator delete a story by someone else, but not edit it', () => {
+    user = { id: 'u2', userName: 'boss' };
+    isAdmin = true;
+    open([]);
+    expect(menuEntries()).toEqual(['Delete story']);
+  });
+
+  it('shows no story menu to other readers', () => {
+    user = { id: 'u3', userName: 'carol' };
+    open([]);
+    expect(menuEntries()).toEqual([]);
+  });
 
   it('shows an uploaded photo as a photo, though its link has no file extension', () => {
     open(['/api/media/m1']);

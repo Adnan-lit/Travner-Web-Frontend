@@ -219,6 +219,11 @@ export class PostDetailComponent implements OnInit {
     return isPostOwner(postOwner, user);
   }
 
+  /** The server lets administrators delete any story, but only authors edit theirs. */
+  canDeletePost(): boolean {
+    return this.canModifyPost() || (!!this.post && this.authService.isAdmin());
+  }
+
   onUpvote(): void {
     if (!this.postId || !this.isAuthenticated) return;
 
